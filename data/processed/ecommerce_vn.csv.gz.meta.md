@@ -1,0 +1,83 @@
+# Dataset `ecommerce_vn`
+
+- anchor: `điện thoại`
+- keywords: `điều hòa`, `tủ lạnh`, `máy giặt`, `điện thoại`, `iphone`, `vàng`, `giá vàng`
+- geos: VN, VN-SG, VN-57, VN-22, VN-59
+- date range: 2021-02-28 .. 2026-11-15 (299 weeks)
+- requested span: 2021-03-01 .. 2026-11-28
+- chunks: 2 request(s) of at most 5 years, each starting and ending on a Sunday: 2021-02-28 .. 2025-02-23, 2025-02-02 .. 2026-11-29
+- seam: Sunday-bounded chunks share exactly 4 weeks (min 4); each following chunk is rescaled by the median of its per-keyword seam ratios (at least 3 live keywords) clamp[0.5, 2] for every non-anchor keyword, the anchor by its own median ratio; a geo is dropped if the anchor stays below 3 over the seam (quantisation floor), the seam is flat, fewer than 3 keywords are live at the seam, any keyword's seam step jumps >4x its local (8-week) median step or bumps and reverts within 2 weeks (level jump)
+- partial weeks (Trends `isPartial`, last whole week): 2026-11-22
+- probe: one anchor request over `today 3-m` per geo, counted on the weekly grid; fewer than 5 non-zero weeks means no provincial-level data
+- fetch: 4 geo workers under one rate limiter, request starts at least 5 s apart (+0-0.5 s jitter); a 429 waits 90/180/300 s then drops the geo; a 400 is not retried
+- validated minimum: 30 weeks (lc + lf)
+- search_filter: search (gprop="" = web search, excludes News/Images/YouTube)
+- fetched_at: 2026-11-28T10:23:03+00:00
+- pytrends: 4.9.2
+- manual_download: false
+
+## Dropped geos
+
+- `VN-13`: per-keyword seam ratio outside [0.5, 2] (chunks not on one scale)
+- `VN-20`: per-keyword seam ratio outside [0.5, 2] (chunks not on one scale)
+- `VN-21`: per-keyword seam ratio outside [0.5, 2] (chunks not on one scale)
+- `VN-26`: per-keyword seam ratio outside [0.5, 2] (chunks not on one scale)
+- `VN-28`: too few live keywords at seam (fewer than 3)
+- `VN-30`: per-keyword seam ratio outside [0.5, 2] (chunks not on one scale)
+- `VN-33`: per-keyword seam ratio outside [0.5, 2] (chunks not on one scale)
+- `VN-34`: per-keyword seam ratio outside [0.5, 2] (chunks not on one scale)
+- `VN-35`: per-keyword seam ratio outside [0.5, 2] (chunks not on one scale)
+- `VN-39`: per-keyword seam ratio outside [0.5, 2] (chunks not on one scale)
+- `VN-43`: per-keyword seam ratio outside [0.5, 2] (chunks not on one scale)
+- `VN-44`: per-keyword seam ratio outside [0.5, 2] (chunks not on one scale)
+- `VN-45`: per-keyword seam ratio outside [0.5, 2] (chunks not on one scale)
+- `VN-47`: per-keyword seam ratio outside [0.5, 2] (chunks not on one scale)
+- `VN-50`: per-keyword seam ratio outside [0.5, 2] (chunks not on one scale)
+- `VN-52`: per-keyword seam ratio outside [0.5, 2] (chunks not on one scale)
+- `VN-CT`: level jump at seam
+- `VN-DN`: per-keyword seam ratio outside [0.5, 2] (chunks not on one scale)
+- `VN-HN`: per-keyword seam ratio outside [0.5, 2] (chunks not on one scale)
+- `VN-HP`: per-keyword seam ratio outside [0.5, 2] (chunks not on one scale)
+
+## Raw batches (sha256)
+
+- `data/raw/ecommerce_vn/batch_1.csv`: `9ebefb393bbc56307a4eb8a1cc94427313e954c3f9786ef7059e5640d83a6258`
+- `data/raw/ecommerce_vn/batch_1.json`: `29950681e0e39c6e197598ef28b2afa4db592c2f36ff6a554165190fcfedab37`
+- `data/raw/ecommerce_vn/batch_2.csv`: `7292f49be0e9a469b64605c1bace9788b0850b37131c5f4979050a35bc465c34`
+- `data/raw/ecommerce_vn/batch_2.json`: `816bcf9f268a6cd522b4fb0835f8830f386c244649bd4e0311c301738538cd66`
+- `data/raw/ecommerce_vn/batch_3.csv`: `6d0334aa38422ebbe3ca32efe885362ec4872eb3b12084c1754dde590e78e90e`
+- `data/raw/ecommerce_vn/batch_3.json`: `20e6a466d252a02ad7c3d31ca4c31a42f4d87ee64fcc057f63fe420a0dc82406`
+- `data/raw/ecommerce_vn/batch_4.csv`: `3d3559d14f65dd2b45c3f681e396f3af753f68d00a5d2f52d235a91607f1511d`
+- `data/raw/ecommerce_vn/batch_4.json`: `55a2ec4a6e7043e617d4e78a82a06383a4c74739b3202b95d0583177375ed0f2`
+- `data/raw/ecommerce_vn/batch_9.csv`: `1b1e6f14f2c7e4728b137b267d1fec76cca03a5bef8ec3c20f276c008b4b2033`
+- `data/raw/ecommerce_vn/batch_9.json`: `527bd147604dfc959abe61e5bd0d849524b91a97ea81546244ce9fa9940a30ba`
+- `data/raw/ecommerce_vn/batch_10.csv`: `a79e260d5f7c9787b14dcf53934bef7753c2fec3d891baf45a04c5b1ae0e800c`
+- `data/raw/ecommerce_vn/batch_10.json`: `694349b3d695aa0a362f0ffef025ab3caa795af2dfd21b836de3478915136f82`
+- `data/raw/ecommerce_vn/batch_11.csv`: `41fb30e2c13dbc232b2c0a02fbc029e0309653f9c4a337199fcc48340b005d21`
+- `data/raw/ecommerce_vn/batch_11.json`: `d2eee3cbc41b60c0ebf496482c9056df69874dedd160d475c095ec65b9f07eb4`
+- `data/raw/ecommerce_vn/batch_12.csv`: `e3973d348fa2c9e6be178a7f5ae0396316bde341c1e8c010a6bd6aa24c4695e6`
+- `data/raw/ecommerce_vn/batch_12.json`: `ad45a0c5d486b98f69f827729226362ededa3a15e5732bf9aa85410cadf00e4e`
+- `data/raw/ecommerce_vn/batch_25.csv`: `8346a2c4a2e1b4875dc00d11e573cc8422a6417dc93157adf91ce91bfaf374a5`
+- `data/raw/ecommerce_vn/batch_25.json`: `5ee7b24f4a347e91790511a2df2407df1a609b11a4fe34c3a0d04cba9d9c6524`
+- `data/raw/ecommerce_vn/batch_26.csv`: `fee30ce4aa6101c38cc0f74f8b4ef466e4f5b055811ecaa8d7c6c1ad08e70845`
+- `data/raw/ecommerce_vn/batch_26.json`: `cd45992ed510c7e1d00ffd1b978d0a99bccf08fc139372d6b3536f0175fe05f3`
+- `data/raw/ecommerce_vn/batch_27.csv`: `6245c7172d1830332d717e0e59e819b9969e3ea91f3f2c3ebeeae0b4cddb7de8`
+- `data/raw/ecommerce_vn/batch_27.json`: `e0c60c4ec62ac585d3e20feafe56a55b86cbac3a5cd14f0914e15017fc1032e0`
+- `data/raw/ecommerce_vn/batch_28.csv`: `725f10a49ea9b9ab14cd3a9db7a68c5ea523e205bc68b10d1402b41a33fafaa3`
+- `data/raw/ecommerce_vn/batch_28.json`: `2f0e4f81e774f05bbca84352908ffa5d02ad60b45a72a685e22960cc56d9b8ad`
+- `data/raw/ecommerce_vn/batch_41.csv`: `7d6d3b551ab58576b08a58fa55f9431539b5e717620296cfd81742f54ac0e61f`
+- `data/raw/ecommerce_vn/batch_41.json`: `6d15278319fa13177d33865d1757d387b8d1928a024fb89c9153b1f5c2c5e09f`
+- `data/raw/ecommerce_vn/batch_42.csv`: `a00f6eaac113bbd28160137d17b7625db09a7f61510f71d38abbbb807936c492`
+- `data/raw/ecommerce_vn/batch_42.json`: `9bd84aa4d07566811571cce32b7006f46ec5e47eb1dd1bf80c4430dccb36da71`
+- `data/raw/ecommerce_vn/batch_43.csv`: `7c8d94380ecf57adcb880ebccf00d4b27c3c466e3aab7a36b9f611bb387dda55`
+- `data/raw/ecommerce_vn/batch_43.json`: `1e0472ec735b2865464095b11924536e7f6be32939e01118f5b6dbbf2e3366cb`
+- `data/raw/ecommerce_vn/batch_44.csv`: `3e899c63c8dea47f95c3f247ad2266f3ab4328397b5947017f4601d206e13414`
+- `data/raw/ecommerce_vn/batch_44.json`: `f7deebfda1859bd47a9771cdf765c09c53887619c45bd0984cd80f074cf4f8bb`
+- `data/raw/ecommerce_vn/batch_73.csv`: `4eebc7bd828b526ca8f115a01ff51c60c7cef2995ad7a5e284736d23dd7c1c9a`
+- `data/raw/ecommerce_vn/batch_73.json`: `6866564a669d2cd25d2bd55f95c9d2084458371698d53dc2082f08fbb0101fe8`
+- `data/raw/ecommerce_vn/batch_74.csv`: `7ae0317d979ab41e4f290da1bf4f9fe5572e6757ade3a19f2e1425323c49617f`
+- `data/raw/ecommerce_vn/batch_74.json`: `d7afa4962fd6a502c34b372d26e93fd667dd7116b1282452cec08eca128c67dc`
+- `data/raw/ecommerce_vn/batch_75.csv`: `9ae2904d1cf46139c24fd76223129f001edf67fa0b0f95fe024c73721d54cfd7`
+- `data/raw/ecommerce_vn/batch_75.json`: `0030fa39a259e56459f2f289437d7ba15a2a0fbb6dfb66c471bfdc34bf4d9c90`
+- `data/raw/ecommerce_vn/batch_76.csv`: `778062841b8629d9170afa6c9bcdd857ca098cb9902c3d75d2cb2bc1215e8a10`
+- `data/raw/ecommerce_vn/batch_76.json`: `e9fcaafe57f3905241ef06335ca030fb6c2881c6798dc8eb240d096e76929eec`

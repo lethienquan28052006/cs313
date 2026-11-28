@@ -34,3 +34,35 @@ Cài đặt đủ các thành phần của mô hình, cung cấp đúng các ch�
 
 - Mô hình chạy được trên ít nhất một dataset của paper và trên dữ liệu demo.
 - Một đoạn mô tả ngắn những chỗ **bản tự cài đặt khác code gốc** (để đưa vào report và slides).
+
+---
+
+## Bản cài đặt hiện tại (nhánh `feat/dtracker-airquality-demo`)
+
+Gói Python thuần (numpy + scipy), không phụ thuộc `tensorly`, `lmfit` hay `statsmodels`.
+
+| File | Paper | Nội dung |
+|---|---|---|
+| `ode.py` | Eq. 3 | Hệ phản ứng–khuếch tán `dw_ij/dt = a_ij w_ij + Σ_j' d_ijj' max(0, w_ij' − w_ij)`, tích phân RK4, chạy theo lô (batched) |
+| `tensor_ops.py` | Eq. 2, 4, 6–8 | Tái tạo Tucker/CP, phân rã cổ điển (thay STL), CP-ALS, NTD và luật nhân cho W_key/W_loc |
+| `mdl.py` | Eq. 10 | `log*`, chi phí tham số (32 bit/số khác 0), chi phí dữ liệu Gauss, làm thưa outlier theo MDL |
+| `model.py` | Alg. 2 | `estimate()`: khởi tạo rồi lặp ALS gồm θ (LM có biên), W (luật nhân), mùa vụ (ALS), outlier (MDL) |
+| `stream.py` | Alg. 1, 3, 4 | `DTrackerStream`: giữ hay chuyển regime theo MDL, RankUpdate ±1, dự báo `lf` bước, có thể resume khi thêm dữ liệu |
+
+```python
+from dtracker import DTrackerStream, StreamConfig
+st = DTrackerStream(StreamConfig(lc=84, lf=14, period=7, dt=7)).extend(X)   # X: (T, K, L) đã chuẩn hóa
+st.steps[-1].forecast        # (lf, K, L)
+st.regimes                   # danh sách regime và tham số
+```
+
+### Khác biệt so với paper và code gốc
+
+1. **ODE**: RK4 bước cố định (2 bước con mỗi đơn vị thời gian) thay cho `odeint`. Khuếch tán chỉ chảy từ nơi cao xuống nơi thấp (`max(0, ·)`), giống code gốc; paper viết `(w_ij' − w_ij)`.
+2. **Bước θ**: `scipy.optimize.least_squares` (trust-region có biên, cùng họ với LM) trên phần dư **rút gọn tương đương**. Với W cố định, ‖X − G×W‖² = ‖L_kᵀ(G − G*)L_l‖² + hằng số, trong đó G* là lõi bình phương tối thiểu và L là Cholesky của W Wᵀ. Jacobian tính bằng sai phân hữu hạn theo lô, chỉ tốn 1 lần mô phỏng. Biên: a ∈ [−0.3, 0.3], d ∈ [0, 1].
+3. **Mùa vụ**: S_time bị ràng buộc tuần hoàn (lưu đúng một chu kỳ) và ALS chạy trên phần dư đã gấp theo pha. Dự báo lặp lại chu kỳ, giống code gốc.
+4. **Khởi tạo**: phân rã trung bình trượt thay cho STL. NTD khởi tạo bằng k-means (gom nhóm gần cứng), vì khởi tạo bằng SVD cho ra các nhóm trộn lẫn nên ODE khớp kém.
+5. **Chuẩn hóa scale**: sau mỗi lần cập nhật, hàng W_key được đưa về max = 1 và scale chuyển vào w0. Cách này đúng chính xác vì hệ thuần nhất theo từng lát khóa. W_loc không chuẩn hóa từng hàng được, vì khuếch tán liên kết các nhóm vùng.
+6. **Chặn dưới số nhóm**: `StreamConfig.min_dk/min_dl/min_ds`. Dataset ecommerce nhỏ (104 × 7 × 5) nên MDL thuần sẽ co về 1 nhóm. Demo phụ giữ ≥ 2 nhóm, theo cận dưới lưới khởi tạo của paper.
+
+Kiểm thử: `pytest tests/dtracker`, trên dữ liệu tổng hợp có lời giải biết trước. Các test kiểm tra: khôi phục nhóm từ khóa/địa điểm, dự báo tốt hơn ít nhất 3 lần so với cách giữ nguyên giá trị cuối, phát hiện đổi regime, giữ được spike làm outlier, và serialise/khôi phục.

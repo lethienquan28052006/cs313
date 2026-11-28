@@ -6,6 +6,18 @@ Nhóm 7 người tái hiện (reimplement) paper:
 > Shingo Higashiguchi, Yasuko Matsubara, Koki Kawabata, Taichi Murayama, Yasushi Sakurai — KDD '25, Toronto.
 > Paper: https://arxiv.org/abs/2505.00242 · DOI: 10.1145/3690624.3709192 · Code gốc: https://github.com/Higashiguchi-Shingo/D-Tracker
 
+## Chạy demo (một lệnh)
+
+```bash
+./run.sh            # cần Python >= 3.10; tự tạo .venv, cài thư viện, cập nhật dữ liệu, mở http://localhost:8000
+```
+
+- **Demo chính — Chất lượng không khí 34 tỉnh/thành**: lấy dữ liệu thật từ Open-Meteo (PM2.5, PM10, NO₂, O₃, CO, SO₂, trung bình ngày). Bấm **"Cập nhật dữ liệu mới"** trên web để tải các ngày còn thiếu, rồi stream D-Tracker chạy tiếp.
+- **Demo phụ — Mức quan tâm mua sắm**: Google Trends theo tuần, phát lại dữ liệu lịch sử.
+- Kết quả stream được lưu trong `data/processed/state/`. Lần chạy sau chỉ tính thêm các bước mới.
+- Biến môi trường: `PORT=8080`, `SKIP_FETCH=1` (không gọi mạng), `NO_BROWSER=1`.
+- Chi tiết: `web/README.md` (demo) và `dtracker/README.md` (thuật toán, khác biệt so với paper).
+
 ## Sản phẩm cần nộp
 
 | Sản phẩm | Yêu cầu | Nằm ở đâu |
