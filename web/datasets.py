@@ -38,7 +38,7 @@ class DatasetSpec:
 
 
 ECOM_LOCATIONS = (
-    ("VN", "Cả nước", 16.0, 106.0, "Cả nước"),
+    ("VN", "Cả nước", 14.6, 108.1, "Cả nước"),
     ("VN-SG", "TP. Hồ Chí Minh", 10.776, 106.700, "Đông Nam Bộ"),
     ("VN-57", "Bình Dương (cũ)", 10.980, 106.650, "Đông Nam Bộ"),
     ("VN-22", "Nghệ An", 18.679, 105.681, "Bắc Trung Bộ"),

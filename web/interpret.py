@@ -115,13 +115,14 @@ def analyse(spec: DatasetSpec, dates: list, raw: np.ndarray, X: np.ndarray, lo, 
                                    "rel": float(rel)})
     arrows.sort(key=lambda a: -a["flux"])
 
-    # centroids of location groups for drawing arrows on the map
+    # anchor of each location group on the map: its most representative member
+    # (highest W_loc loading); a geographic mean of a nation-wide group lands in
+    # the middle of the country and hides the arrows
     cents = []
     for g in lgroups:
-        vs = g["members"]
-        if vs:
-            cents.append([float(np.mean([spec.locations[v][2] for v in vs])),
-                          float(np.mean([spec.locations[v][3] for v in vs]))])
+        if g["members"]:
+            v = g["members"][0]          # members are sorted by loading
+            cents.append([float(spec.locations[v][2]), float(spec.locations[v][3])])
         else:
             cents.append(None)
 
