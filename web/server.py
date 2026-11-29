@@ -19,6 +19,21 @@ from .interpret import analyse, future_dates, groups, step_summary
 
 STATIC = Path(__file__).parent / "static"
 app = FastAPI(title="D-Tracker demo")
+
+
+@app.middleware("http")
+async def no_stale_pages(request, call_next):
+    """Make the browser revalidate the page and its scripts on every load.
+
+    Without this Chrome keeps an old index.html / app.js after the code changes
+    (the server sends no cache headers), so new features silently do not show.
+    Unchanged files still come back as a cheap 304 thanks to their ETag.
+    """
+    response = await call_next(request)
+    path = request.url.path
+    if path == "/" or path.endswith((".html", ".js", ".css")) and "/vendor/" not in path:
+        response.headers["Cache-Control"] = "no-cache"
+    return response
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 _cache: dict = {}

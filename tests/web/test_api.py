@@ -31,3 +31,8 @@ def test_series_and_errors():
     assert len(r["dates"]) == len(r["values"]) and r["rolling"]
     assert client.get("/api/nope/meta").status_code == 404
     assert client.get("/api/ecommerce/step/9999").status_code == 404
+
+
+def test_page_and_scripts_are_not_cached_stale():
+    for path in ("/", "/static/app.js", "/static/style.css"):
+        assert client.get(path).headers.get("cache-control") == "no-cache"
