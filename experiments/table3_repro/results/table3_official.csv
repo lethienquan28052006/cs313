@@ -1,0 +1,325 @@
+dataset,method,horizon,metric,value
+device,D-Tracker (official reproduction),13,MAE,0.86568574
+device,D-Tracker (official reproduction),13,RMSE,1.91046019
+device,D-Tracker (paper),13,MAE,0.84
+device,D-Tracker (paper),13,RMSE,1.82
+device,DISMO (paper),13,MAE,1.08
+device,DISMO (paper),13,RMSE,2.18
+device,FluxCube (paper),13,MAE,3.86
+device,FluxCube (paper),13,RMSE,7.2
+device,PatchTST (paper),13,MAE,1.39
+device,PatchTST (paper),13,RMSE,3.2
+device,Autoformer (paper),13,MAE,1.21
+device,Autoformer (paper),13,RMSE,2.03
+device,DeepAR (paper),13,MAE,2.14
+device,DeepAR (paper),13,RMSE,2.99
+device,LaST (paper),13,MAE,1.91
+device,LaST (paper),13,RMSE,4.0
+device,CoST (paper),13,MAE,1.63
+device,CoST (paper),13,RMSE,3.45
+device,D-Tracker (official reproduction),26,MAE,0.95169687
+device,D-Tracker (official reproduction),26,RMSE,2.13309942
+device,D-Tracker (paper),26,MAE,0.90
+device,D-Tracker (paper),26,RMSE,1.95
+device,DISMO (paper),26,MAE,1.19
+device,DISMO (paper),26,RMSE,2.45
+device,FluxCube (paper),26,MAE,3.85
+device,FluxCube (paper),26,RMSE,7.26
+device,PatchTST (paper),26,MAE,1.54
+device,PatchTST (paper),26,RMSE,3.19
+device,Autoformer (paper),26,MAE,1.31
+device,Autoformer (paper),26,RMSE,2.13
+device,DeepAR (paper),26,MAE,2.21
+device,DeepAR (paper),26,RMSE,3.16
+device,LaST (paper),26,MAE,2.07
+device,LaST (paper),26,RMSE,4.31
+device,CoST (paper),26,MAE,1.8
+device,CoST (paper),26,RMSE,3.79
+device,D-Tracker (official reproduction),39,MAE,1.02302651
+device,D-Tracker (official reproduction),39,RMSE,2.36859980
+device,D-Tracker (paper),39,MAE,0.97
+device,D-Tracker (paper),39,RMSE,2.18
+device,DISMO (paper),39,MAE,1.22
+device,DISMO (paper),39,RMSE,2.6
+device,FluxCube (paper),39,MAE,3.97
+device,FluxCube (paper),39,RMSE,7.63
+device,PatchTST (paper),39,MAE,1.21
+device,PatchTST (paper),39,RMSE,2.76
+device,Autoformer (paper),39,MAE,1.34
+device,Autoformer (paper),39,RMSE,2.22
+device,DeepAR (paper),39,MAE,2.37
+device,DeepAR (paper),39,RMSE,3.34
+device,LaST (paper),39,MAE,2.37
+device,LaST (paper),39,RMSE,5.83
+device,CoST (paper),39,MAE,1.74
+device,CoST (paper),39,RMSE,3.77
+pythonlib,D-Tracker (official reproduction),13,MAE,0.30028804
+pythonlib,D-Tracker (official reproduction),13,RMSE,1.41124286
+pythonlib,D-Tracker (paper),13,MAE,0.27
+pythonlib,D-Tracker (paper),13,RMSE,1.42
+pythonlib,DISMO (paper),13,MAE,0.47
+pythonlib,DISMO (paper),13,RMSE,1.74
+pythonlib,FluxCube (paper),13,MAE,0.86
+pythonlib,FluxCube (paper),13,RMSE,3.57
+pythonlib,PatchTST (paper),13,MAE,0.89
+pythonlib,PatchTST (paper),13,RMSE,4.26
+pythonlib,Autoformer (paper),13,MAE,0.49
+pythonlib,Autoformer (paper),13,RMSE,1.45
+pythonlib,DeepAR (paper),13,MAE,2.01
+pythonlib,DeepAR (paper),13,RMSE,3.84
+pythonlib,LaST (paper),13,MAE,0.71
+pythonlib,LaST (paper),13,RMSE,2.54
+pythonlib,CoST (paper),13,MAE,0.4
+pythonlib,CoST (paper),13,RMSE,2.46
+pythonlib,D-Tracker (official reproduction),26,MAE,0.32560231
+pythonlib,D-Tracker (official reproduction),26,RMSE,1.54279938
+pythonlib,D-Tracker (paper),26,MAE,0.32
+pythonlib,D-Tracker (paper),26,RMSE,1.54
+pythonlib,DISMO (paper),26,MAE,0.52
+pythonlib,DISMO (paper),26,RMSE,1.96
+pythonlib,FluxCube (paper),26,MAE,0.93
+pythonlib,FluxCube (paper),26,RMSE,3.68
+pythonlib,PatchTST (paper),26,MAE,0.95
+pythonlib,PatchTST (paper),26,RMSE,4.17
+pythonlib,Autoformer (paper),26,MAE,0.47
+pythonlib,Autoformer (paper),26,RMSE,1.35
+pythonlib,DeepAR (paper),26,MAE,2.01
+pythonlib,DeepAR (paper),26,RMSE,3.84
+pythonlib,LaST (paper),26,MAE,0.86
+pythonlib,LaST (paper),26,RMSE,2.8
+pythonlib,CoST (paper),26,MAE,0.45
+pythonlib,CoST (paper),26,RMSE,2.76
+pythonlib,D-Tracker (official reproduction),39,MAE,0.37015536
+pythonlib,D-Tracker (official reproduction),39,RMSE,1.78161085
+pythonlib,D-Tracker (paper),39,MAE,0.37
+pythonlib,D-Tracker (paper),39,RMSE,1.78
+pythonlib,DISMO (paper),39,MAE,0.57
+pythonlib,DISMO (paper),39,RMSE,2.22
+pythonlib,FluxCube (paper),39,MAE,1.09
+pythonlib,FluxCube (paper),39,RMSE,4.08
+pythonlib,PatchTST (paper),39,MAE,0.83
+pythonlib,PatchTST (paper),39,RMSE,3.33
+pythonlib,Autoformer (paper),39,MAE,0.42
+pythonlib,Autoformer (paper),39,RMSE,1.52
+pythonlib,DeepAR (paper),39,MAE,2.01
+pythonlib,DeepAR (paper),39,RMSE,3.86
+pythonlib,LaST (paper),39,MAE,0.92
+pythonlib,LaST (paper),39,RMSE,2.99
+pythonlib,CoST (paper),39,MAE,0.47
+pythonlib,CoST (paper),39,RMSE,3.08
+vod,D-Tracker (official reproduction),13,MAE,0.57236620
+vod,D-Tracker (official reproduction),13,RMSE,1.75646413
+vod,D-Tracker (paper),13,MAE,0.53
+vod,D-Tracker (paper),13,RMSE,1.58
+vod,DISMO (paper),13,MAE,0.56
+vod,DISMO (paper),13,RMSE,1.64
+vod,FluxCube (paper),13,MAE,2.83
+vod,FluxCube (paper),13,RMSE,6.96
+vod,PatchTST (paper),13,MAE,0.95
+vod,PatchTST (paper),13,RMSE,2.17
+vod,Autoformer (paper),13,MAE,0.56
+vod,Autoformer (paper),13,RMSE,1.33
+vod,DeepAR (paper),13,MAE,1.77
+vod,DeepAR (paper),13,RMSE,2.23
+vod,LaST (paper),13,MAE,2.91
+vod,LaST (paper),13,RMSE,13.26
+vod,CoST (paper),13,MAE,2.98
+vod,CoST (paper),13,RMSE,14.29
+vod,D-Tracker (official reproduction),26,MAE,0.65513860
+vod,D-Tracker (official reproduction),26,RMSE,2.08025665
+vod,D-Tracker (paper),26,MAE,0.59
+vod,D-Tracker (paper),26,RMSE,1.83
+vod,DISMO (paper),26,MAE,0.66
+vod,DISMO (paper),26,RMSE,1.91
+vod,FluxCube (paper),26,MAE,2.83
+vod,FluxCube (paper),26,RMSE,6.95
+vod,PatchTST (paper),26,MAE,0.84
+vod,PatchTST (paper),26,RMSE,1.82
+vod,Autoformer (paper),26,MAE,0.74
+vod,Autoformer (paper),26,RMSE,1.63
+vod,DeepAR (paper),26,MAE,1.88
+vod,DeepAR (paper),26,RMSE,2.42
+vod,LaST (paper),26,MAE,2.53
+vod,LaST (paper),26,RMSE,11.42
+vod,CoST (paper),26,MAE,2.36
+vod,CoST (paper),26,RMSE,11.17
+vod,D-Tracker (official reproduction),39,MAE,0.71819073
+vod,D-Tracker (official reproduction),39,RMSE,2.36000782
+vod,D-Tracker (paper),39,MAE,0.63
+vod,D-Tracker (paper),39,RMSE,2.02
+vod,DISMO (paper),39,MAE,0.78
+vod,DISMO (paper),39,RMSE,2.22
+vod,FluxCube (paper),39,MAE,2.79
+vod,FluxCube (paper),39,RMSE,6.84
+vod,PatchTST (paper),39,MAE,1.69
+vod,PatchTST (paper),39,RMSE,2.57
+vod,Autoformer (paper),39,MAE,1.13
+vod,Autoformer (paper),39,RMSE,2.07
+vod,DeepAR (paper),39,MAE,1.98
+vod,DeepAR (paper),39,RMSE,2.61
+vod,LaST (paper),39,MAE,1.55
+vod,LaST (paper),39,RMSE,5.5
+vod,CoST (paper),39,MAE,3.27
+vod,CoST (paper),39,RMSE,15.18
+chatapp,D-Tracker (official reproduction),13,MAE,0.30124859
+chatapp,D-Tracker (official reproduction),13,RMSE,0.88649078
+chatapp,D-Tracker (paper),13,MAE,0.28
+chatapp,D-Tracker (paper),13,RMSE,0.83
+chatapp,DISMO (paper),13,MAE,0.47
+chatapp,DISMO (paper),13,RMSE,1.16
+chatapp,FluxCube (paper),13,MAE,1.47
+chatapp,FluxCube (paper),13,RMSE,4.06
+chatapp,PatchTST (paper),13,MAE,0.47
+chatapp,PatchTST (paper),13,RMSE,0.81
+chatapp,Autoformer (paper),13,MAE,0.84
+chatapp,Autoformer (paper),13,RMSE,1.34
+chatapp,DeepAR (paper),13,MAE,1.85
+chatapp,DeepAR (paper),13,RMSE,2.35
+chatapp,LaST (paper),13,MAE,2.66
+chatapp,LaST (paper),13,RMSE,13.16
+chatapp,CoST (paper),13,MAE,1.76
+chatapp,CoST (paper),13,RMSE,7.3
+chatapp,D-Tracker (official reproduction),26,MAE,0.37812358
+chatapp,D-Tracker (official reproduction),26,RMSE,1.21433856
+chatapp,D-Tracker (paper),26,MAE,0.34
+chatapp,D-Tracker (paper),26,RMSE,1.01
+chatapp,DISMO (paper),26,MAE,0.48
+chatapp,DISMO (paper),26,RMSE,1.21
+chatapp,FluxCube (paper),26,MAE,1.48
+chatapp,FluxCube (paper),26,RMSE,4.02
+chatapp,PatchTST (paper),26,MAE,0.74
+chatapp,PatchTST (paper),26,RMSE,1.13
+chatapp,Autoformer (paper),26,MAE,0.81
+chatapp,Autoformer (paper),26,RMSE,1.43
+chatapp,DeepAR (paper),26,MAE,2.16
+chatapp,DeepAR (paper),26,RMSE,3.04
+chatapp,LaST (paper),26,MAE,2.34
+chatapp,LaST (paper),26,RMSE,9.91
+chatapp,CoST (paper),26,MAE,2.09
+chatapp,CoST (paper),26,RMSE,9.11
+chatapp,D-Tracker (official reproduction),39,MAE,0.45954966
+chatapp,D-Tracker (official reproduction),39,RMSE,1.59481559
+chatapp,D-Tracker (paper),39,MAE,0.41
+chatapp,D-Tracker (paper),39,RMSE,1.24
+chatapp,DISMO (paper),39,MAE,0.5
+chatapp,DISMO (paper),39,RMSE,1.27
+chatapp,FluxCube (paper),39,MAE,1.47
+chatapp,FluxCube (paper),39,RMSE,3.93
+chatapp,PatchTST (paper),39,MAE,0.88
+chatapp,PatchTST (paper),39,RMSE,1.53
+chatapp,Autoformer (paper),39,MAE,0.54
+chatapp,Autoformer (paper),39,RMSE,1.41
+chatapp,DeepAR (paper),39,MAE,1.93
+chatapp,DeepAR (paper),39,RMSE,2.61
+chatapp,LaST (paper),39,MAE,2.18
+chatapp,LaST (paper),39,RMSE,8.59
+chatapp,CoST (paper),39,MAE,2.18
+chatapp,CoST (paper),39,RMSE,7.48
+programming,D-Tracker (official reproduction),13,MAE,0.30840447
+programming,D-Tracker (official reproduction),13,RMSE,0.98522202
+programming,D-Tracker (paper),13,MAE,0.31
+programming,D-Tracker (paper),13,RMSE,0.97
+programming,DISMO (paper),13,MAE,0.94
+programming,DISMO (paper),13,RMSE,2.25
+programming,FluxCube (paper),13,MAE,1.38
+programming,FluxCube (paper),13,RMSE,3.34
+programming,PatchTST (paper),13,MAE,0.41
+programming,PatchTST (paper),13,RMSE,1.47
+programming,Autoformer (paper),13,MAE,0.37
+programming,Autoformer (paper),13,RMSE,0.85
+programming,DeepAR (paper),13,MAE,1.98
+programming,DeepAR (paper),13,RMSE,3.63
+programming,LaST (paper),13,MAE,0.74
+programming,LaST (paper),13,RMSE,1.94
+programming,CoST (paper),13,MAE,0.4
+programming,CoST (paper),13,RMSE,1.5
+programming,D-Tracker (official reproduction),26,MAE,0.34569829
+programming,D-Tracker (official reproduction),26,RMSE,1.22832160
+programming,D-Tracker (paper),26,MAE,0.35
+programming,D-Tracker (paper),26,RMSE,1.14
+programming,DISMO (paper),26,MAE,1.12
+programming,DISMO (paper),26,RMSE,2.68
+programming,FluxCube (paper),26,MAE,1.42
+programming,FluxCube (paper),26,RMSE,3.33
+programming,PatchTST (paper),26,MAE,0.5
+programming,PatchTST (paper),26,RMSE,1.97
+programming,Autoformer (paper),26,MAE,0.41
+programming,Autoformer (paper),26,RMSE,0.93
+programming,DeepAR (paper),26,MAE,2.03
+programming,DeepAR (paper),26,RMSE,3.65
+programming,LaST (paper),26,MAE,0.8
+programming,LaST (paper),26,RMSE,2.13
+programming,CoST (paper),26,MAE,0.47
+programming,CoST (paper),26,RMSE,1.73
+programming,D-Tracker (official reproduction),39,MAE,0.38564583
+programming,D-Tracker (official reproduction),39,RMSE,1.48549061
+programming,D-Tracker (paper),39,MAE,0.40
+programming,D-Tracker (paper),39,RMSE,1.32
+programming,DISMO (paper),39,MAE,1.36
+programming,DISMO (paper),39,RMSE,3.19
+programming,FluxCube (paper),39,MAE,1.51
+programming,FluxCube (paper),39,RMSE,3.44
+programming,PatchTST (paper),39,MAE,0.51
+programming,PatchTST (paper),39,RMSE,2.5
+programming,Autoformer (paper),39,MAE,0.54
+programming,Autoformer (paper),39,RMSE,1.08
+programming,DeepAR (paper),39,MAE,2.01
+programming,DeepAR (paper),39,RMSE,3.55
+programming,LaST (paper),39,MAE,0.81
+programming,LaST (paper),39,RMSE,2.13
+programming,CoST (paper),39,MAE,0.49
+programming,CoST (paper),39,RMSE,1.79
+covid,D-Tracker (official reproduction),7,MAE,0.51500578
+covid,D-Tracker (official reproduction),7,RMSE,1.48379566
+covid,D-Tracker (paper),7,MAE,0.47
+covid,D-Tracker (paper),7,RMSE,1.40
+covid,DISMO (paper),7,MAE,1.12
+covid,DISMO (paper),7,RMSE,2.87
+covid,FluxCube (paper),7,MAE,1.95
+covid,FluxCube (paper),7,RMSE,2.75
+covid,PatchTST (paper),7,MAE,1.6
+covid,PatchTST (paper),7,RMSE,5.55
+covid,Autoformer (paper),7,MAE,1.1
+covid,Autoformer (paper),7,RMSE,2.39
+covid,DeepAR (paper),7,MAE,4.6
+covid,DeepAR (paper),7,RMSE,5.41
+covid,LaST (paper),7,MAE,2.39
+covid,LaST (paper),7,RMSE,7.91
+covid,CoST (paper),7,MAE,1.23
+covid,CoST (paper),7,RMSE,7.07
+covid,D-Tracker (official reproduction),14,MAE,0.74239481
+covid,D-Tracker (official reproduction),14,RMSE,2.51773387
+covid,D-Tracker (paper),14,MAE,0.70
+covid,D-Tracker (paper),14,RMSE,2.42
+covid,DISMO (paper),14,MAE,1.33
+covid,DISMO (paper),14,RMSE,3.94
+covid,FluxCube (paper),14,MAE,1.97
+covid,FluxCube (paper),14,RMSE,2.85
+covid,PatchTST (paper),14,MAE,2.04
+covid,PatchTST (paper),14,RMSE,7.64
+covid,Autoformer (paper),14,MAE,1.18
+covid,Autoformer (paper),14,RMSE,2.97
+covid,DeepAR (paper),14,MAE,2.3
+covid,DeepAR (paper),14,RMSE,3.88
+covid,LaST (paper),14,MAE,2.1
+covid,LaST (paper),14,RMSE,6.78
+covid,CoST (paper),14,MAE,1.45
+covid,CoST (paper),14,RMSE,8.5
+covid,D-Tracker (official reproduction),21,MAE,1.01207724
+covid,D-Tracker (official reproduction),21,RMSE,3.77193091
+covid,D-Tracker (paper),21,MAE,0.98
+covid,D-Tracker (paper),21,RMSE,3.65
+covid,DISMO (paper),21,MAE,1.58
+covid,DISMO (paper),21,RMSE,5.83
+covid,FluxCube (paper),21,MAE,1.98
+covid,FluxCube (paper),21,RMSE,3.08
+covid,PatchTST (paper),21,MAE,2.24
+covid,PatchTST (paper),21,RMSE,17.3
+covid,Autoformer (paper),21,MAE,1.25
+covid,Autoformer (paper),21,RMSE,3.25
+covid,DeepAR (paper),21,MAE,2.61
+covid,DeepAR (paper),21,RMSE,4.4
+covid,LaST (paper),21,MAE,1.74
+covid,LaST (paper),21,RMSE,5.71
+covid,CoST (paper),21,MAE,1.72
+covid,CoST (paper),21,RMSE,9.14
