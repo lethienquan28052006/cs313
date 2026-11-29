@@ -20,13 +20,16 @@ def _r(a, n=4):
 
 
 def future_dates(last: str, n: int, freq: str) -> list[str]:
+    if freq == "H":
+        t0 = dt.datetime.fromisoformat(last)
+        return [(t0 + dt.timedelta(hours=i + 1)).strftime("%Y-%m-%dT%H:00") for i in range(n)]
     step = dt.timedelta(days=7 if freq == "W" else 1)
-    d0 = dt.date.fromisoformat(last)
+    d0 = dt.date.fromisoformat(last[:10])
     return [(d0 + step * (i + 1)).isoformat() for i in range(n)]
 
 
-def _scale(spec_lo, spec_hi, u):
-    return float(spec_hi[u] - spec_lo[u]), float(spec_lo[u])
+def _scale(lo, hi, u, v):
+    return float(hi[u, v] - lo[u, v]), float(lo[u, v])
 
 
 def groups(W: np.ndarray) -> list[int]:
@@ -51,7 +54,7 @@ def group_labels(W: np.ndarray, names: list[str], max_names: int = 3) -> list[di
 
 
 def noun(spec: DatasetSpec) -> str:
-    return "nồng độ" if spec.id == "airquality" else "mức quan tâm"
+    return spec.noun
 
 
 def analyse(spec: DatasetSpec, dates: list, raw: np.ndarray, X: np.ndarray, lo, hi,
@@ -67,7 +70,7 @@ def analyse(spec: DatasetSpec, dates: list, raw: np.ndarray, X: np.ndarray, lo, 
     fut_dates = fut_avail + future_dates(fut_avail[-1] if fut_avail else win_dates[-1],
                                          lf - len(fut_avail), spec.freq)
 
-    sc, off = _scale(lo, hi, kw)
+    sc, off = _scale(lo, hi, kw, loc)
     actual = raw[t - lc: t + lf, kw, loc]
     series = {
         "dates": win_dates + fut_dates,
@@ -99,8 +102,8 @@ def analyse(spec: DatasetSpec, dates: list, raw: np.ndarray, X: np.ndarray, lo, 
             vs = [v for v, g in enumerate(lg_of) if g == j]
             if not vs:
                 continue
-            now = np.mean([trend[lc - 1, u, v] * (hi[u] - lo[u]) + lo[u] for u in ks for v in vs])
-            then = np.mean([trend[L - 1, u, v] * (hi[u] - lo[u]) + lo[u] for u in ks for v in vs])
+            now = np.mean([trend[lc - 1, u, v] * (hi[u, v] - lo[u, v]) + lo[u, v] for u in ks for v in vs])
+            then = np.mean([trend[L - 1, u, v] * (hi[u, v] - lo[u, v]) + lo[u, v] for u in ks for v in vs])
             pct = (then - now) / max(abs(now), 1e-9) * 100
             cells.append({"key_group": i, "loc_group": j, "growth": float(m.A[i, j]),
                           "trend_now": float(now), "trend_end": float(then), "pct": float(pct)})
@@ -127,7 +130,7 @@ def analyse(spec: DatasetSpec, dates: list, raw: np.ndarray, X: np.ndarray, lo, 
             cents.append(None)
 
     h = max(1, min(horizon, lf))
-    fc_h = fit[lc + h - 1, kw] * sc + off
+    fc_h = fit[lc + h - 1, kw] * (hi[kw] - lo[kw]) + lo[kw]   # every location on its own scale
     have_future = t + h - 1 < raw.shape[0]
     mapdata = [{"id": l[0], "name": l[1], "lat": l[2], "lon": l[3], "group": lg_of[v],
                 "now": float(raw[t - 1, kw, v]), "forecast": float(fc_h[v]),
@@ -153,7 +156,7 @@ def analyse(spec: DatasetSpec, dates: list, raw: np.ndarray, X: np.ndarray, lo, 
 
 
 def sentences(spec, kgroups, lgroups, cells, arrows, lf) -> list[str]:
-    unit = "ngày" if spec.freq == "D" else "tuần"
+    unit = {"H": "giờ", "D": "ngày"}.get(spec.freq, "tuần")
     n = noun(spec)
     out = []
     for c in sorted(cells, key=lambda c: -abs(c["pct"])):

@@ -40,6 +40,7 @@ class StreamConfig:
     n_iter: int = 4
     diffusion: bool = True
     rank_update: bool = True
+    time_scale: int = 1         # observation steps per ODE time unit (dense data)
 
 
 @dataclass
@@ -82,7 +83,8 @@ class DTrackerStream:
     def _fit(self, Xc, t0, ranks, n_total):
         dk, dl, ds = ranks
         return estimate(Xc, dk, dl, ds, self.cfg.period, t0=t0, n_total=n_total,
-                        n_iter=self.cfg.n_iter, diffusion=self.cfg.diffusion)
+                        n_iter=self.cfg.n_iter, diffusion=self.cfg.diffusion,
+                        time_scale=self.cfg.time_scale)
 
     def _valid(self, ranks, K, L):
         dk, dl, ds = ranks

@@ -52,6 +52,26 @@ def simulate(w0: np.ndarray, A: np.ndarray, D: np.ndarray, length: int,
     return out if batched else out[0]
 
 
+def simulate_scaled(w0: np.ndarray, A: np.ndarray, D: np.ndarray, length: int,
+                    time_scale: int = 1) -> np.ndarray:
+    """Like ``simulate`` but one ODE time unit spans ``time_scale`` observation steps.
+
+    The system is integrated on the coarse grid and linearly interpolated back
+    to every step.  Used for dense (hourly) data, whose latent trend is smooth
+    over a few steps; it divides the integration cost by ``time_scale``.
+    """
+    if time_scale <= 1:
+        return simulate(w0, A, D, length)
+    n = int(np.ceil((length - 1) / time_scale)) + 1
+    coarse = simulate(w0, A, D, n)
+    axis = 1 if w0.ndim == 3 else 0
+    pos = np.arange(length) / time_scale
+    i0 = np.minimum(np.floor(pos).astype(int), n - 1)
+    i1 = np.minimum(i0 + 1, n - 1)
+    f = (pos - i0).reshape((-1,) + (1,) * (coarse.ndim - axis - 1))
+    return np.take(coarse, i0, axis=axis) * (1 - f) + np.take(coarse, i1, axis=axis) * f
+
+
 def flux(w: np.ndarray, D: np.ndarray) -> np.ndarray:
     """Instantaneous flow F[i, j, j'] = d_ijj' * max(0, w_ij' - w_ij) at state ``w`` (dk, dl)."""
     gap = w[:, None, :] - w[:, :, None]

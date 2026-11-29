@@ -36,7 +36,7 @@ if [ "${SKIP_FETCH:-0}" != "1" ]; then
 fi
 
 # 4. run / resume the D-Tracker stream (cached in data/processed/state/)
-for ds in airquality ecommerce; do
+for ds in aq_hourly aq_daily covid ecommerce; do
   echo "==> D-Tracker stream: $ds"
   "$VPY" -m web.store "$ds"
 done

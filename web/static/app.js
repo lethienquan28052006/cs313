@@ -8,9 +8,14 @@ const S = { ds: null, meta: null, kw: 0, loc: 0, h: 7, step: 0, detail: null, se
 const $ = (id) => document.getElementById(id);
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const GC = () => [0, 1, 2, 3, 4, 5].map((i) => css(`--g${i}`));
-const unitWord = () => (S.meta.freq === "D" ? "ngày" : "tuần");
+const unitWord = () => ({ H: "giờ", D: "ngày" }[S.meta.freq] || "tuần");
+const STEP_MS = () => ({ H: 36e5, D: 864e5 }[S.meta.freq] || 6048e5);
 const fmt = (x, d = 1) => (x == null || Number.isNaN(x) ? "–" : Number(x).toLocaleString("vi-VN", { minimumFractionDigits: d, maximumFractionDigits: d }));
-const fmtDate = (s) => { if (!s) return "–"; const [y, m, d] = s.split("-"); return `${d}/${m}/${y}`; };
+const fmtDate = (s) => {
+  if (!s) return "–";
+  const [day, time] = s.split("T"); const [y, m, d] = day.split("-");
+  return time ? `${time.slice(0, 2)}h ${d}/${m}` : `${d}/${m}/${y}`;
+};
 const VALUE_SCALE = [[0, "#ecfdf5"], [0.25, "#fde68a"], [0.5, "#fb923c"], [0.75, "#ef4444"], [1, "#7f1d1d"]];
 
 async function api(path, opts) {
@@ -26,7 +31,8 @@ function layout(extra = {}) {
     font: { color: "#475569", size: 11.5, family: "ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" },
     margin: { l: 44, r: 8, t: 6, b: 30 },
     xaxis: { gridcolor: grid, showgrid: false, zeroline: false, linecolor: "#e2e8f0", ticks: "", automargin: true,
-             tickformat: S.meta && S.meta.freq === "W" ? "%m/%Y" : "%d/%m\n%Y", hoverformat: "%d/%m/%Y" },
+             tickformat: ({ W: "%m/%Y", H: "%d/%m\n%Hh" }[S.meta && S.meta.freq] || "%d/%m\n%Y"),
+             hoverformat: S.meta && S.meta.freq === "H" ? "%Hh %d/%m/%Y" : "%d/%m/%Y" },
     yaxis: { gridcolor: grid, zeroline: false, ticks: "", automargin: true },
     legend: { orientation: "h", y: -0.16, x: 0, font: { size: 11.5 } },
     hovermode: "x unified",
@@ -44,7 +50,7 @@ const plot = (id, data, lay) => Plotly.react($(id), data, lay, PCFG);
 async function init() {
   const list = await api("/api/datasets");
   $("dsSwitch").innerHTML = list.map((d) =>
-    `<button data-ds="${d.id}" title="${d.subtitle}">${d.id === "airquality" ? "Không khí · 34 tỉnh" : "Mua sắm · Trends"}${d.ready ? "" : " (chưa có)"}</button>`).join("");
+    `<button data-ds="${d.id}" title="${d.subtitle}">${d.short}${d.ready ? "" : " (chưa có)"}</button>`).join("");
   $("dsSwitch").querySelectorAll("button").forEach((b) => (b.onclick = () => loadDataset(b.dataset.ds)));
   document.querySelectorAll(".tab").forEach((b) => (b.onclick = () => setView(b.dataset.view)));
   document.querySelectorAll("#mapMode button").forEach((b) => (b.onclick = () => {
@@ -56,7 +62,7 @@ async function init() {
   $("stepRange").oninput = (e) => { S.step = +e.target.value; updateStepLabel(); debounceDetail(); };
   $("playBtn").onclick = togglePlay;
   $("refreshBtn").onclick = startRefresh;
-  const first = list.find((d) => d.ready && d.id === "airquality") || list.find((d) => d.ready) || list[0];
+  const first = list.find((d) => d.ready && d.id === "aq_hourly") || list.find((d) => d.ready) || list[0];
   if (first) loadDataset(first.id);
 }
 
@@ -81,18 +87,19 @@ async function loadDataset(ds) {
   $("kwChips").innerHTML = m.keywords.map((k, i) => `<button class="chip" data-i="${i}">${k.label}</button>`).join("");
   $("kwChips").querySelectorAll(".chip").forEach((c) => (c.onclick = () => { S.kw = +c.dataset.i; syncChips(); refreshAll(); }));
   $("locSel").innerHTML = m.locations.map((l, i) => `<option value="${i}">${l.name}</option>`).join("");
-  const hs = m.freq === "D" ? [1, 3, 7, 14] : [1, 4, 8, 13];
+  const hs = { H: [1, 6, 24, 48], D: m.lf > 14 ? [1, 7, 14, 21] : [1, 3, 7, 14] }[m.freq] || [1, 4, 8, 13];
   const H = hs.filter((x) => x <= m.lf);
   $("hSeg").innerHTML = H.map((h) => `<button data-h="${h}">${h} ${unitWord()}</button>`).join("");
   $("hSeg").querySelectorAll("button").forEach((b) => (b.onclick = () => { S.h = +b.dataset.h; syncH(); refreshAll(); }));
 
   S.kw = 0;
-  S.loc = Math.max(0, m.locations.findIndex((l) => /Hà Nội|Cả nước/.test(l.name)));
+  S.loc = Math.max(0, m.locations.findIndex((l) => /Hà Nội|Cả nước|Việt Nam/.test(l.name)));
   S.h = H[Math.min(2, H.length - 1)];
   syncChips(); syncH();
   $("locSel").value = S.loc;
   $("stepRange").max = Math.max(0, m.steps.length - 1);
   S.step = m.steps.length - 1;
+  if (m.start_at) { const i = m.steps.findIndex((s) => s.date >= m.start_at); if (i >= 0) S.step = i; }
   $("stepRange").value = S.step;
   $("lcTxt").textContent = `${m.lc} ${unitWord()}`;
   updateStepLabel();
@@ -186,6 +193,12 @@ function pollJob() {
 
 /* ================================================================= map */
 function geo() {
+  if (S.meta && S.meta.map_view === "world") {
+    return { scope: "world", resolution: 50, projection: { type: "natural earth" },
+      showland: true, landcolor: "#f1f5f9", showocean: true, oceancolor: "#ffffff",
+      showcountries: true, countrycolor: "#cbd5e1", countrywidth: 0.6, coastlinecolor: "#cbd5e1",
+      showframe: false, lataxis: { range: [-50, 75] }, bgcolor: "rgba(0,0,0,0)" };
+  }
   return {
     scope: "world", resolution: 50, projection: { type: "mercator" },
     lonaxis: { range: [95.5, 116.5] }, lataxis: { range: [7.6, 23.8] },
@@ -209,7 +222,7 @@ function drawMap() {
     const all = pts.flatMap((p) => [p.now, p.forecast]);
     cmin = Math.min(...all); cmax = Math.max(...all);
     $("mapTitle").textContent = S.mapMode === "now" ? `${kwl} · ${fmtDate(d.window[1])}` : `${kwl} dự báo · ${fmtDate(d.horizon_date)}`;
-    $("mapSub").textContent = S.mapMode === "now" ? `Giá trị trung bình cuối cửa sổ (${m.unit}).`
+    $("mapSub").textContent = S.mapMode === "now" ? (m.freq === "H" ? `Giá trị giờ cuối cùng của cửa sổ (${m.unit}).` : `Giá trị cuối cửa sổ (${m.unit}).`)
       : `Dự báo trước ${d.horizon} ${unitWord()} (${m.unit}).`;
   }
   const text = pts.map((p) => `<b>${p.name}</b><br>Hiện tại: ${fmt(p.now)} ${m.unit}<br>Dự báo +${d.horizon}: ${fmt(p.forecast)}`
@@ -246,12 +259,15 @@ function drawLocCard() {
   $("stFcK").textContent = `Dự báo +${d.horizon} ${unitWord()}`;
   $("stFc").innerHTML = `${fmt(p.forecast)}${unit}`;
   $("stFcD").textContent = p.actual_h != null ? `thực tế ${fmt(p.actual_h)}` : fmtDate(d.horizon_date);
-  const chg = (p.forecast - p.now) / Math.max(Math.abs(p.now), 1e-9) * 100;
-  $("stChg").innerHTML = `<span class="${chg > 0 ? "up" : "down"}">${chg > 0 ? "▲" : "▼"} ${fmt(Math.abs(chg), 0)}%</span>`;
+  const base = Math.abs(p.now);
+  const chg = (p.forecast - p.now) / Math.max(base, 1e-9) * 100;
+  $("stChg").innerHTML = base < 1e-6 || Math.abs(chg) > 999
+    ? `<span class="${p.forecast > p.now ? "up" : "down"}">${p.forecast > p.now ? "▲" : "▼"}</span> <small>từ mức gần 0</small>`
+    : `<span class="${chg > 0 ? "up" : "down"}">${chg > 0 ? "▲" : "▼"} ${fmt(Math.abs(chg), 0)}%</span>`;
   const badge = $("aqiBadge");
   if (m.keywords[S.kw].id === "pm2_5") {
     const c = pm25Category(p.now);
-    badge.textContent = `PM2.5: ${c[1]}`; badge.style.background = c[2]; badge.style.color = c[3];
+    badge.textContent = `PM2.5${m.freq === "H" ? " (giờ)" : ""}: ${c[1]}`; badge.style.background = c[2]; badge.style.color = c[3];
     badge.title = "Phân loại theo ngưỡng PM2.5 trung bình 24 giờ của US EPA (2024)";
     badge.classList.remove("hidden");
   } else badge.classList.add("hidden");
@@ -425,7 +441,7 @@ function drawRegimes() {
   const g = GC(), R = S.meta.regimes;
   $("regimeSub").textContent = `${R.length} regime do MDL phát hiện. Mỗi thanh là một khoảng thời gian dùng chung một mô hình.`;
   plot("regimePlot", R.map((r) => ({ type: "bar", orientation: "h", y: [""], base: [r.start],
-    x: [new Date(r.end) - new Date(r.start) + 864e5], marker: { color: g[r.id % g.length], line: { color: "#fff", width: 1 } },
+    x: [new Date(r.end) - new Date(r.start) + STEP_MS()], marker: { color: g[r.id % g.length], line: { color: "#fff", width: 1 } },
     hovertemplate: `Regime #${r.id + 1}<br>${fmtDate(r.start)} → ${fmtDate(r.end)}<br>(dk, dl, ds) = (${r.ranks.join(", ")})<extra></extra>` })),
   layout({ barmode: "overlay", xaxis: { type: "date" }, yaxis: { visible: false }, showlegend: false, hovermode: "closest",
     margin: { l: 8, r: 8, t: 8, b: 30 }, shapes: stepLine(), bargap: 0.25 }));

@@ -12,8 +12,10 @@ Nhóm 7 người tái hiện (reimplement) paper:
 ./run.sh            # cần Python >= 3.10; tự tạo .venv, cài thư viện, cập nhật dữ liệu, mở http://localhost:8000
 ```
 
-- **Demo chính — Chất lượng không khí 34 tỉnh/thành**: lấy dữ liệu thật từ Open-Meteo (PM2.5, PM10, NO₂, O₃, CO, SO₂, trung bình ngày). Bấm **"Cập nhật dữ liệu mới"** trên web để tải các ngày còn thiếu, rồi stream D-Tracker chạy tiếp.
-- **Demo phụ — Mức quan tâm mua sắm**: Google Trends theo tuần, phát lại dữ liệu lịch sử.
+- **Demo chính, không khí theo giờ, 63 tỉnh**: dữ liệu thật từ Open-Meteo gồm PM2.5, PM10, NO₂, O₃, CO, SO₂. Cửa sổ 14 ngày, dự báo 48 giờ, chu kỳ ngày–đêm 24h. Bấm **"Cập nhật dữ liệu"** để tải các giờ còn thiếu, sau đó stream D-Tracker chạy tiếp.
+- **Không khí theo ngày, 63 tỉnh**: trung bình ngày từ 08/2022, dùng để xem xu hướng và các regime dài hạn. Bộ này lấy từ cùng một lần tải với bộ theo giờ.
+- **COVID-19, 48 quốc gia (dataset của paper)**: ca mắc và tử vong mới mỗi ngày giai đoạn 2020–2022. Dữ liệu tải lại từ nguồn gốc Google COVID-19 Open Data (CC BY 4.0), khớp 99,95% với file của tác giả, cấu hình như paper (cửa sổ 56 ngày, dự báo 7/14/21 ngày). Demo này chỉ phát lại dữ liệu lịch sử.
+- **Demo phụ, mức quan tâm mua sắm**: Google Trends theo tuần, phát lại dữ liệu lịch sử.
 - Kết quả stream được lưu trong `data/processed/state/`. Lần chạy sau chỉ tính thêm các bước mới.
 - Biến môi trường: `PORT=8080`, `SKIP_FETCH=1` (không gọi mạng), `NO_BROWSER=1`.
 - Chi tiết: `web/README.md` (demo) và `dtracker/README.md` (thuật toán, khác biệt so với paper).

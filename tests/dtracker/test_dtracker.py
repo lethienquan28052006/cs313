@@ -79,3 +79,15 @@ def test_stream_resumes_and_always_forecasts_from_newest_point():
     n = len(s.state.steps)
     s.extend(X)                                  # live update: 20 new observations
     assert [r.t for r in s.state.steps[n:]] == [114, 120]
+
+
+def test_time_scale_matches_fine_integration():
+    from dtracker.ode import simulate_scaled
+    w0 = np.array([[0.5, 0.1, 0.3]])
+    A = np.array([[0.01, -0.005, 0.0]])
+    D = np.zeros((1, 3, 3)); D[0, 1, 0] = 0.02
+    # one coarse unit = 6 steps: rates per unit are 6x the per-step rates
+    fine = simulate(w0, A, D, 61)
+    coarse = simulate_scaled(w0, A * 6, D * 6, 61, time_scale=6)
+    assert coarse.shape == fine.shape
+    np.testing.assert_allclose(coarse, fine, atol=2e-3)

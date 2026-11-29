@@ -19,7 +19,7 @@ import numpy as np
 
 from dtracker import DTrackerStream, Regime, StepRecord, StreamConfig, StreamState
 
-from .datasets import DATASETS, ROOT, DatasetSpec, load_tensor, norm_constants, normalize
+from .datasets import DATASETS, ROOT, DatasetSpec, as_kl, load_tensor, norm_constants, normalize
 
 STATE_DIR = ROOT / "data" / "processed" / "state"
 
@@ -32,7 +32,7 @@ def _config(spec: DatasetSpec) -> StreamConfig:
     return StreamConfig(lc=spec.lc, lf=spec.lf, period=spec.period, dt=spec.dt,
                         rank_grid_dk=spec.rank_grid_dk, rank_grid_dl=spec.rank_grid_dl,
                         rank_grid_ds=spec.rank_grid_ds, min_dk=spec.min_ranks[0],
-                        min_dl=spec.min_ranks[1], min_ds=spec.min_ranks[2])
+                        min_dl=spec.min_ranks[1], min_ds=spec.min_ranks[2], time_scale=spec.time_scale)
 
 
 def _state_to_json(st: StreamState) -> dict:
@@ -75,7 +75,8 @@ def load(ds: str) -> dict | None:
         return None
     with gzip.open(p, "rt", encoding="utf-8") as f:
         d = json.load(f)
-    return {"dates": d["dates"], "lo": np.asarray(d["lo"]), "hi": np.asarray(d["hi"]),
+    L = len(DATASETS[ds].locations)
+    return {"dates": d["dates"], "lo": as_kl(d["lo"], L), "hi": as_kl(d["hi"], L),
             "stream": _state_from_json(d["stream"])}
 
 

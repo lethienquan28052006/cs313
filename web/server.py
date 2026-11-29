@@ -56,7 +56,7 @@ def index():
 def datasets():
     out = []
     for ds, spec in DATASETS.items():
-        out.append({"id": ds, "title": spec.title, "subtitle": spec.subtitle, "live": spec.live,
+        out.append({"id": ds, "short": spec.short, "title": spec.title, "subtitle": spec.subtitle, "live": spec.live,
                     "ready": store.state_path(ds).exists()})
     return out
 
@@ -70,9 +70,9 @@ def meta(ds: str):
                 "start_t": r.start, "end_t": r.end,
                 "ranks": [r.model["dk"], r.model["dl"], r.model["ds"]]} for r in st.regimes]
     return {
-        "id": ds, "title": spec.title, "subtitle": spec.subtitle, "source": spec.source,
+        "id": ds, "short": spec.short, "title": spec.title, "subtitle": spec.subtitle, "source": spec.source,
         "unit": spec.unit, "freq": spec.freq, "lc": spec.lc, "lf": spec.lf, "period": spec.period,
-        "dt": spec.dt, "live": spec.live,
+        "dt": spec.dt, "live": spec.live, "map_view": spec.map_view, "start_at": spec.start_at,
         "keywords": [{"id": k[0], "label": k[1]} for k in spec.keywords],
         "locations": [{"id": l[0], "name": l[1], "lat": l[2], "lon": l[3], "region": l[4]}
                       for l in spec.locations],
@@ -105,7 +105,7 @@ def series(ds: str, kw: int = 0, loc: int = 0, h: int = 7):
     """Whole observed series plus, for every step, the forecast made h steps ahead."""
     e = _get(ds)
     spec = e["spec"]
-    sc, off = float(e["hi"][kw] - e["lo"][kw]), float(e["lo"][kw])
+    sc, off = float(e["hi"][kw, loc] - e["lo"][kw, loc]), float(e["lo"][kw, loc])
     h = max(1, min(h, spec.lf))
     rolling = []
     for s in e["stream"].steps:
@@ -136,11 +136,14 @@ def _refresh_job(ds: str):
         job["log"] = (job["log"] + [f"{dt.datetime.now():%H:%M:%S} {msg}"])[-200:]
 
     try:
+        targets = [ds]
         if DATASETS[ds].live:
             airquality.update(log=log)
-        store.build(ds, progress=log)
-        with _lock:
-            _cache.pop(ds, None)
+            targets = [d for d, sp in DATASETS.items() if sp.live]   # one fetch feeds every live dataset
+        for d in targets:
+            store.build(d, progress=log)
+            with _lock:
+                _cache.pop(d, None)
     except Exception as exc:  # surfaced in the UI
         job["error"] = f"{exc}"
         log(traceback.format_exc(limit=2))
