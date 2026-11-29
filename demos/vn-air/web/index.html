@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Không khí Việt Nam × D-Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="vendor/plotly.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">◎</span>
+      <div>
+        <strong>D-Tracker · Không khí Việt Nam</strong>
+        <small>CS313 – Nhóm 3 · Demo khai phá tensor stream</small>
+      </div>
+    </div>
+    <nav id="tabs" role="tablist">
+      <button data-tab="overview" class="active">Tổng quan</button>
+      <button data-tab="data">Dữ liệu</button>
+      <button data-tab="diffusion">Lan truyền</button>
+      <button data-tab="decomp">Phân rã</button>
+      <button data-tab="forecast">Dự báo & Streaming</button>
+      <button data-tab="method">Phương pháp</button>
+    </nav>
+    <button id="theme" class="ghost" title="Đổi giao diện sáng/tối" aria-label="Đổi giao diện sáng/tối">◐</button>
+  </header>
+
+  <main>
+    <div id="loading" class="card">Đang tải <code>data/results.json</code>…</div>
+
+    <!-- ============================================================ OVERVIEW -->
+    <section id="overview" class="tab active">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">Ứng dụng D-Tracker (KDD 2025) vào dữ liệu Việt Nam</p>
+          <h1>Ô nhiễm không khí ở Việt Nam <em>đi từ đâu tới đâu?</em></h1>
+          <p class="lead">Paper mô hình hóa <b>mức quan tâm (từ khóa × quốc gia × tuần)</b>. Demo này giữ nguyên mô hình,
+            thay bằng tensor <b>chất ô nhiễm × tỉnh/thành × tuần</b> lấy từ Copernicus CAMS, rồi để D-Tracker tự tìm
+            nhóm vùng, xu hướng, mùa vụ, sự kiện bất thường và hướng lan giữa các nhóm vùng.</p>
+        </div>
+        <div class="mapping">
+          <div class="map-row head"><span>Paper</span><span></span><span>Demo này</span></div>
+          <div class="map-row"><span>Từ khóa (k)</span><span>→</span><span>Chất: PM2.5, PM10, NO₂, CO, O₃</span></div>
+          <div class="map-row"><span>Quốc gia (l)</span><span>→</span><span>63 tỉnh/thành (mã ISO, kèm tỉnh mới 2025)</span></div>
+          <div class="map-row"><span>Tuần (t)</span><span>→</span><span>Tuần, 08/2022 → nay</span></div>
+          <div class="map-row"><span>Google Trends</span><span>→</span><span>Copernicus CAMS + NASA FIRMS</span></div>
+        </div>
+      </div>
+      <div id="kpis" class="kpis"></div>
+      <div class="grid2">
+        <div class="card">
+          <h2>Phát hiện chính <span class="tag">tự sinh từ kết quả</span></h2>
+          <ul id="findings" class="findings"></ul>
+        </div>
+        <div class="card">
+          <h2>Quy trình</h2>
+          <ol class="pipeline">
+            <li><b>Thu thập</b> CAMS theo giờ tại tỉnh lỵ của 63 tỉnh/thành → trung bình theo tuần</li>
+            <li><b>Tensor</b> X ∈ ℝ<sup>T×5×63</sup>, min-max theo từng chất</li>
+            <li><b>MDL</b> chọn số nhóm chất d<sub>k</sub>, nhóm tỉnh d<sub>l</sub>, mùa vụ d<sub>s</sub></li>
+            <li><b>Streaming</b> cửa sổ L<sub>c</sub>=104 tuần, mỗi 4 tuần cập nhật, MDL quyết định chuyển regime</li>
+            <li><b>Diễn giải</b> W<sub>key</sub>, W<sub>loc</sub>, A, D, trend/seasonal/outlier · <b>Dự báo</b> 4/8/13 tuần</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ DATA -->
+    <section id="data" class="tab">
+      <div class="filters">
+        <label>Chất <select id="d-pol"></select></label>
+        <label>Tỉnh <select id="d-prov"></select></label>
+        <span class="hint">Bấm vào ô của heatmap hoặc chấm trên bản đồ để chọn tỉnh.</span>
+      </div>
+      <div class="grid-map">
+        <div class="card"><h2>Nồng độ trung bình theo tỉnh</h2><div id="d-map" class="plot tall"></div></div>
+        <div class="card"><h2>Heatmap tỉnh (Bắc → Nam) × tuần</h2>
+          <p class="note">Mùa khô (tháng 11–4) sáng lên đồng loạt ở miền Bắc: đó là <b>mùa vụ</b> mà D-Tracker cần tách ra.</p>
+          <div id="d-heat" class="plot tall"></div></div>
+      </div>
+      <div class="card"><h2 id="d-line-title">Chuỗi thời gian</h2><div id="d-line" class="plot"></div></div>
+    </section>
+
+    <!-- ============================================================ DIFFUSION -->
+    <section id="diffusion" class="tab">
+      <div class="filters">
+        <label>Mô hình <select id="f-model"></select></label>
+        <label>Nhóm chất <select id="f-kgroup"></select></label>
+        <label class="grow">Cửa sổ streaming <input type="range" id="f-win" min="0" max="0" value="0"><output id="f-win-out"></output></label>
+        <button id="f-play" class="ghost">▶ Chạy</button>
+      </div>
+      <div class="grid-map">
+        <div class="card">
+          <h2>Nhóm tỉnh ẩn W<sub>loc</sub></h2>
+          <p class="note">Màu = nhóm trội của tỉnh; kích thước = mức thuộc nhóm. Nhóm do mô hình tự học từ dữ liệu, không dùng tọa độ.</p>
+          <div id="f-map" class="plot tall"></div>
+        </div>
+        <div class="stack">
+          <div class="card"><h2>Nhóm chất ẩn W<sub>key</sub></h2><div id="f-wkey" class="plot small"></div></div>
+          <div class="card"><h2>Tốc độ tăng/giảm A</h2>
+            <p class="note">A &gt; 0: nhóm đang xấu đi trong cửa sổ · A &lt; 0: đang cải thiện.</p>
+            <div id="f-A" class="plot small"></div></div>
+          <div class="card"><h2>Dòng khuếch tán giữa các nhóm tỉnh</h2>
+            <p class="note">Mũi tên m → j: dòng D<sub>i</sub>[j,m]·max(V<sub>m</sub>−V<sub>j</sub>, 0) trung bình trên cửa sổ, độ dày ∝ cường độ.</p>
+            <div id="f-flux" class="plot"></div></div>
+        </div>
+      </div>
+      <div class="card"><h2>Quỹ đạo ẩn V(t) của từng nhóm tỉnh (reaction-diffusion)</h2><div id="f-V" class="plot"></div></div>
+      <div class="callout">⚠️ Khuếch tán trong D-Tracker là <b>mô tả</b> giữa các <b>nhóm ẩn</b>, không phải quan hệ nhân quả
+        và mô hình không biết tỉnh nào kề tỉnh nào. Đối chiếu thêm với gió mùa Đông Bắc (mùa khô) để kiểm chứng.</div>
+    </section>
+
+    <!-- ============================================================ DECOMPOSITION -->
+    <section id="decomp" class="tab">
+      <div class="filters">
+        <label>Mô hình (regime) <select id="c-model"></select></label>
+        <label>Chất <select id="c-pol"></select></label>
+        <label>Tỉnh <select id="c-prov"></select></label>
+      </div>
+      <div class="card"><h2>X ≈ trend + seasonal + outlier</h2><div id="c-main" class="plot"></div></div>
+      <div class="grid3">
+        <div class="card"><h3>Trend (Tucker + reaction-diffusion)</h3><div id="c-trend" class="plot small"></div></div>
+        <div class="card"><h3>Seasonal (CP, chu kỳ 52 tuần)</h3><div id="c-seas" class="plot small"></div></div>
+        <div class="card"><h3>Phần dư X − trend − seasonal (✕ = outlier MDL chọn)</h3><div id="c-out" class="plot small"></div></div>
+      </div>
+      <div class="card"><h2>Tuần bất thường nhất & điểm cháy vệ tinh NASA FIRMS cùng tuần</h2>
+        <p class="note">Xếp theo z-score của phần dư (theo từng chất). Cột “MDL” cho biết ô đó có được D-Tracker mã hóa thành outlier thưa hay không: MDL chỉ chọn khi phần dư đủ lớn để bù chi phí mô tả ~42 bit/ô, còn các ô lệch vừa phải được để lại trong phần dư. Bấm một dòng để xem trên biểu đồ. FIRMS chỉ có file năm đến năm trước, nên năm hiện tại hiện “—”.</p>
+        <div class="table-wrap"><table id="c-table"></table></div></div>
+    </section>
+
+    <!-- ============================================================ FORECAST -->
+    <section id="forecast" class="tab">
+      <div class="filters">
+        <label>Chất <select id="p-pol"></select></label>
+        <label>Tỉnh <select id="p-prov"></select></label>
+        <label>Tầm dự báo <select id="p-h"></select></label>
+      </div>
+      <div class="card"><h2>Dự báo streaming so với thực tế</h2>
+        <p class="note">Mỗi điểm = dự báo h tuần trước đó. Vạch tím = điểm bắt đầu regime mới do MDL phát hiện. Phần tô bên phải = dự báo tiến 13 tuần (chưa có dữ liệu thật).</p>
+        <div id="p-main" class="plot"></div></div>
+      <div class="grid2">
+        <div class="card"><h2>Sai số trên toàn tensor (dữ liệu chuẩn hóa)</h2><div class="table-wrap"><table id="p-table"></table></div>
+          <p class="note">Cùng giao thức với Table 3 của paper: sai số tại đúng bước t<sub>c</sub>+h, trung bình trên các cửa sổ. In đậm = tốt nhất.</p></div>
+        <div class="card"><h2>MDL: giữ mô hình cũ hay chuyển regime?</h2><div id="p-mdl" class="plot small"></div></div>
+      </div>
+      <div class="card"><h2>Thời gian xử lý mỗi bước streaming</h2>
+        <p class="note">Mỗi bước chỉ fit lại cửa sổ L<sub>c</sub> tuần nên thời gian không tăng theo độ dài chuỗi (trừ bước có RankUpdate).</p>
+        <div id="p-time" class="plot small"></div></div>
+    </section>
+
+    <!-- ============================================================ METHOD -->
+    <section id="method" class="tab">
+      <div class="grid2">
+        <div class="card prose">
+          <h2>Mô hình D-Tracker</h2>
+          <p><code>X̂(t) = X<sub>trend</sub>(t) + X<sub>seasonal</sub>(t) + X<sub>outlier</sub>(t)</code></p>
+          <ul>
+            <li><b>Trend</b>: <code>W<sub>key</sub> · V(t) · W<sub>loc</sub>ᵀ</code>, lõi V(t) (d<sub>k</sub>×d<sub>l</sub>) tiến hóa theo
+              <code>dV<sub>ij</sub>/dt = A<sub>ij</sub>V<sub>ij</sub> + Σ<sub>m</sub> D<sub>i</sub>[j,m]·max(V<sub>im</sub>−V<sub>ij</sub>, 0)</code>.</li>
+            <li><b>Seasonal</b>: phân rã CP bậc d<sub>s</sub>, lặp chu kỳ 52 tuần khi dự báo.</li>
+            <li><b>Outlier</b>: tensor thưa, thêm từng ô khi việc đó làm giảm chi phí MDL.</li>
+            <li><b>Ước lượng</b>: ALS – least squares cho (A, D, V₀), multiplicative update cho W, CP-ALS cho seasonal.</li>
+            <li><b>MDL</b> = chi phí mô hình + chi phí sai số: chọn rank, chọn outlier, quyết định chuyển regime → “parameter-free”
+              (không có ngưỡng do người dùng đặt, nhưng vẫn phải fit tham số).</li>
+          </ul>
+        </div>
+        <div class="card prose">
+          <h2>Vì sao chọn dữ liệu này?</h2>
+          <ul>
+            <li><b>Nguồn chính thức</b>: Copernicus CAMS (EU) – miễn phí, không cần key, không có ô trống; NASA FIRMS để kiểm chứng outlier.</li>
+            <li><b>Cùng cấu trúc với paper</b>: vài “từ khóa” × nhiều địa điểm × tuần, có trend, mùa vụ, sự kiện bất thường.</li>
+            <li><b>Có câu chuyện “từ đâu tới đâu”</b>: bụi mùa khô miền Bắc, mùa đốt đồng tháng 3–4, khác biệt Bắc–Nam.</li>
+            <li><b>Dữ liệu dày</b>: khác Google Trends theo tỉnh (tỉnh nhỏ toàn 0), mọi tỉnh đều có số liệu.</li>
+            <li><b>63 địa điểm</b> (gần l ≈ 50 quốc gia của paper): khi gộp thành 34 tỉnh mới, MDL bỏ thành phần mùa vụ vì không đủ dữ liệu để “trả” chi phí tham số.</li>
+          </ul>
+          <h2>Giới hạn cần nói rõ</h2>
+          <ul>
+            <li>CAMS là dữ liệu <b>mô hình hóa + đồng hóa vệ tinh</b> (~40 km), không phải số đo trạm.</li>
+            <li>Chỉ ~4 năm dữ liệu → ít cửa sổ đánh giá. Đây là demo thu nhỏ, không phải tái hiện Table 3.</li>
+            <li>Dùng bản tự cài đặt rút gọn <code>demos/common/dtracker_lite</code> (RK4 thay odeint, giới hạn số vòng ALS).</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card"><h2>MDL chọn cấu trúc trên cửa sổ đầu tiên</h2>
+        <p class="note">Tổ hợp có tổng chi phí nhỏ nhất được chọn – mô hình lớn hơn chỉ thắng khi giảm chi phí sai số nhiều hơn phần chi phí tham số phải trả thêm.</p>
+        <div id="m-grid" class="plot small"></div></div>
+    </section>
+  </main>
+  <footer>Nguồn: Copernicus Atmosphere Monitoring Service (qua Open-Meteo) · NASA FIRMS · Mô hình: Higashiguchi et al., KDD 2025 · <span id="meta"></span></footer>
+  <div id="tooltip-portal"></div>
+  <script src="js/app.js"></script>
+</body>
+</html>

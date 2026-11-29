@@ -1,0 +1,31 @@
+dataset,method,horizon,metric,value
+vn_air,D-Tracker,4,MAE,0.06455070994512499
+vn_air,D-Tracker,4,RMSE,0.08865147977652349
+vn_air,D-Tracker,8,MAE,0.06780061810499995
+vn_air,D-Tracker,8,RMSE,0.09318784692700134
+vn_air,D-Tracker,13,MAE,0.0710478662356592
+vn_air,D-Tracker,13,RMSE,0.09766789529989083
+vn_air,D-Tracker (bỏ diffusion),4,MAE,0.06458695035924115
+vn_air,D-Tracker (bỏ diffusion),4,RMSE,0.08891415939404894
+vn_air,D-Tracker (bỏ diffusion),8,MAE,0.06762972194689743
+vn_air,D-Tracker (bỏ diffusion),8,RMSE,0.09308304400364308
+vn_air,D-Tracker (bỏ diffusion),13,MAE,0.07083623404397989
+vn_air,D-Tracker (bỏ diffusion),13,RMSE,0.09759269254736347
+vn_air,Naive,4,MAE,0.06010133943833944
+vn_air,Naive,4,RMSE,0.08614696991773042
+vn_air,Naive,8,MAE,0.07668367777777778
+vn_air,Naive,8,RMSE,0.10658620161216248
+vn_air,Naive,13,MAE,0.07930995592185593
+vn_air,Naive,13,RMSE,0.10802485855428547
+vn_air,Seasonal naive,4,MAE,0.06279868986568987
+vn_air,Seasonal naive,4,RMSE,0.09048448030249552
+vn_air,Seasonal naive,8,MAE,0.06397976483516483
+vn_air,Seasonal naive,8,RMSE,0.09192312612969557
+vn_air,Seasonal naive,13,MAE,0.06865136752136751
+vn_air,Seasonal naive,13,RMSE,0.09735933281644346
+vn_air,ETS (Holt damped),4,MAE,0.0581547355154338
+vn_air,ETS (Holt damped),4,RMSE,0.0816458538881528
+vn_air,ETS (Holt damped),8,MAE,0.07247221538827901
+vn_air,ETS (Holt damped),8,RMSE,0.10027909653458268
+vn_air,ETS (Holt damped),13,MAE,0.07802770211607578
+vn_air,ETS (Holt damped),13,RMSE,0.10596159106466913

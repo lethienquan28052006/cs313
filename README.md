@@ -11,7 +11,7 @@ Nhóm 7 người tái hiện (reimplement) paper:
 | Sản phẩm | Yêu cầu | Nằm ở đâu |
 |---|---|---|
 | Implement lại phương pháp | Tự cài đặt, so sánh với code gốc | `dtracker/`, `experiments/` |
-| Demo | Trường Giang (VN, theo tỉnh) và GTA VI (quốc tế, theo quốc gia) | `demos/` |
+| Demo | Trường Giang (VN, theo tỉnh), GTA VI (quốc tế, theo quốc gia), Không khí Việt Nam (63 tỉnh, có giao diện web) | `demos/` |
 | Thuyết trình | 30–35 phút: problem, method, experiments, key findings | Slides làm ngoài repo; dàn ý, script, hình ở `slides/` |
 | Report | 4 trang, tiếng Anh, LaTeX: intro, problem setup, method, experiments, conclusion, tasks của từng thành viên | `report/` |
 

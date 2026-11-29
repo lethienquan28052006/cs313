@@ -17,3 +17,10 @@
 - [ ] Chức năng tải dữ liệu và ghép thang đo
 - [ ] Chức năng dựng tensor; kiểm tra bằng cách chạy code gốc trên dữ liệu vừa dựng
 - [ ] Chức năng vẽ 4 loại hình ở trên, dùng chung màu sắc và phong cách cho cả hai demo
+
+## `dtracker_lite/` – bản tự cài đặt rút gọn dùng cho demo
+
+Gói Python nhỏ (do nhóm tự viết, **không** copy code gốc) để demo chạy được trong lúc `dtracker/` chưa xong:
+`model.py` (trend reaction-diffusion + seasonal CP + outlier MDL, ước lượng ALS), `stream.py` (streaming, chuyển regime, RankUpdate),
+`mdl.py` (chi phí MDL), `baselines.py` (Naive, Seasonal naive, ETS). Đang được dùng bởi `demos/vn-air/`.
+Khác biệt với code gốc: RK4 vector hóa thay `odeint` + `lmfit`, Jacobian sai phân theo lô, giới hạn số vòng ALS.

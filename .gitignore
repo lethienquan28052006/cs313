@@ -38,3 +38,6 @@ report/*.fls
 report/*.fdb_latexmk
 report/*.synctex.gz
 report/main.pdf
+
+# Demo web vendor files (copied/downloaded by demos/*/src/serve.py)
+demos/*/web/vendor/

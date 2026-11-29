@@ -17,6 +17,7 @@ Hai thư mục con này sẽ được tạo khi có dữ liệu đầu tiên.
 |---|---|---|---|---|
 | `truong_giang` | #5 | Trường Giang, Nhà ba tôi một phòng, 2 ngày 1 đêm, Trấn Thành (neo) | Các tỉnh/thành Việt Nam có đủ dữ liệu (~15–20) hoặc gộp theo vùng | ~5 năm gần nhất, theo tuần |
 | `gta6` | #6 | GTA 6, GTA 5 (neo), Rockstar Games, PS5, Xbox, Nintendo Switch 2, Steam | ~30–40 quốc gia trên các châu lục | 12/2021 → nay, theo tuần |
+| `vn_air` | #5 + #6 | PM2.5, PM10, NO2, CO, O3 (nồng độ, không phải từ khóa) | 63 tỉnh/thành VN (mã ISO 3166-2, kèm tỉnh mới 2025) | 08/2022 → nay, theo tuần; nguồn Copernicus CAMS + NASA FIRMS, chi tiết ở `processed/vn_air.meta.md` |
 | `ai_chatbot` (dự phòng) | #6 | ChatGPT, Gemini, Claude, DeepSeek, Copilot | như `gta6` | như `gta6` |
 
 ## Lưu ý khi tải Google Trends

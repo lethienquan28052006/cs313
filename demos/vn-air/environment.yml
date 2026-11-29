@@ -1,0 +1,20 @@
+# Môi trường cho demo "Không khí Việt Nam × D-Tracker" (chỉ cần CPU)
+#   conda env create -f environment.yml
+#   conda activate dtracker-vn-air
+name: dtracker-vn-air
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - numpy==1.26.4
+      - scipy==1.13.1
+      - pandas==2.2.3
+      - tensorly==0.9.0
+      - statsmodels==0.14.4
+      - matplotlib==3.9.2
+      - joblib==1.4.2
+      - psutil==6.1.0
+      - requests==2.32.3
+      - plotly==5.24.1   # chỉ dùng để lấy file plotly.min.js cho giao diện web (chạy offline)

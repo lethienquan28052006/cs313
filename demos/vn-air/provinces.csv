@@ -1,0 +1,64 @@
+geo,province,new_geo,new_province,region,point,lat,lon
+VN-02,Lào Cai,VN-02,Lào Cai,Bắc Bộ,Lào Cai,22.4856,103.9707
+VN-06,Yên Bái,VN-02,Lào Cai,Bắc Bộ,Yên Bái,21.7229,104.9113
+VN-01,Lai Châu,VN-01,Lai Châu,Bắc Bộ,Lai Châu,22.3964,103.4582
+VN-71,Điện Biên,VN-71,Điện Biên,Bắc Bộ,Điện Biên Phủ,21.3860,103.0230
+VN-05,Sơn La,VN-05,Sơn La,Bắc Bộ,Sơn La,21.3256,103.9188
+VN-07,Tuyên Quang,VN-07,Tuyên Quang,Bắc Bộ,Tuyên Quang,21.8236,105.2140
+VN-03,Hà Giang,VN-07,Tuyên Quang,Bắc Bộ,Hà Giang,22.8233,104.9836
+VN-04,Cao Bằng,VN-04,Cao Bằng,Bắc Bộ,Cao Bằng,22.6657,106.2577
+VN-09,Lạng Sơn,VN-09,Lạng Sơn,Bắc Bộ,Lạng Sơn,21.8537,106.7615
+VN-69,Thái Nguyên,VN-69,Thái Nguyên,Bắc Bộ,Thái Nguyên,21.5942,105.8482
+VN-53,Bắc Kạn,VN-69,Thái Nguyên,Bắc Bộ,Bắc Kạn,22.1470,105.8348
+VN-68,Phú Thọ,VN-68,Phú Thọ,Bắc Bộ,Việt Trì,21.3227,105.4020
+VN-70,Vĩnh Phúc,VN-68,Phú Thọ,Bắc Bộ,Vĩnh Yên,21.3089,105.6049
+VN-14,Hòa Bình,VN-68,Phú Thọ,Bắc Bộ,Hòa Bình,20.8171,105.3376
+VN-HN,Hà Nội,VN-HN,Hà Nội,Bắc Bộ,Hà Nội,21.0285,105.8542
+VN-56,Bắc Ninh,VN-56,Bắc Ninh,Bắc Bộ,Bắc Ninh,21.1861,106.0763
+VN-54,Bắc Giang,VN-56,Bắc Ninh,Bắc Bộ,Bắc Giang,21.2731,106.1946
+VN-13,Quảng Ninh,VN-13,Quảng Ninh,Bắc Bộ,Hạ Long,20.9590,107.0448
+VN-HP,Hải Phòng,VN-HP,Hải Phòng,Bắc Bộ,Hải Phòng,20.8449,106.6881
+VN-61,Hải Dương,VN-HP,Hải Phòng,Bắc Bộ,Hải Dương,20.9373,106.3146
+VN-66,Hưng Yên,VN-66,Hưng Yên,Bắc Bộ,Hưng Yên,20.6464,106.0511
+VN-20,Thái Bình,VN-66,Hưng Yên,Bắc Bộ,Thái Bình,20.4463,106.3366
+VN-18,Ninh Bình,VN-18,Ninh Bình,Bắc Bộ,Ninh Bình,20.2506,105.9745
+VN-63,Hà Nam,VN-18,Ninh Bình,Bắc Bộ,Phủ Lý,20.5411,105.9139
+VN-67,Nam Định,VN-18,Ninh Bình,Bắc Bộ,Nam Định,20.4200,106.1683
+VN-21,Thanh Hóa,VN-21,Thanh Hóa,Bắc Trung Bộ,Thanh Hóa,19.8067,105.7852
+VN-22,Nghệ An,VN-22,Nghệ An,Bắc Trung Bộ,Vinh,18.6796,105.6813
+VN-23,Hà Tĩnh,VN-23,Hà Tĩnh,Bắc Trung Bộ,Hà Tĩnh,18.3428,105.9057
+VN-25,Quảng Trị,VN-25,Quảng Trị,Bắc Trung Bộ,Đông Hà,16.8163,107.1003
+VN-24,Quảng Bình,VN-25,Quảng Trị,Bắc Trung Bộ,Đồng Hới,17.4689,106.6223
+VN-26,Thừa Thiên Huế,VN-26,Huế,Bắc Trung Bộ,Huế,16.4637,107.5909
+VN-DN,Đà Nẵng,VN-DN,Đà Nẵng,Nam Trung Bộ,Đà Nẵng,16.0544,108.2022
+VN-27,Quảng Nam,VN-DN,Đà Nẵng,Nam Trung Bộ,Tam Kỳ,15.5736,108.4740
+VN-29,Quảng Ngãi,VN-29,Quảng Ngãi,Nam Trung Bộ,Quảng Ngãi,15.1214,108.8044
+VN-28,Kon Tum,VN-29,Quảng Ngãi,Nam Trung Bộ,Kon Tum,14.3497,108.0005
+VN-30,Gia Lai,VN-30,Gia Lai,Nam Trung Bộ,Pleiku,13.9833,108.0000
+VN-31,Bình Định,VN-30,Gia Lai,Nam Trung Bộ,Quy Nhơn,13.7820,109.2197
+VN-33,Đắk Lắk,VN-33,Đắk Lắk,Nam Trung Bộ,Buôn Ma Thuột,12.6667,108.0500
+VN-32,Phú Yên,VN-33,Đắk Lắk,Nam Trung Bộ,Tuy Hòa,13.0882,109.0929
+VN-34,Khánh Hòa,VN-34,Khánh Hòa,Nam Trung Bộ,Nha Trang,12.2388,109.1967
+VN-36,Ninh Thuận,VN-34,Khánh Hòa,Nam Trung Bộ,Phan Rang,11.5643,108.9886
+VN-35,Lâm Đồng,VN-35,Lâm Đồng,Nam Trung Bộ,Đà Lạt,11.9404,108.4583
+VN-72,Đắk Nông,VN-35,Lâm Đồng,Nam Trung Bộ,Gia Nghĩa,12.0042,107.6907
+VN-40,Bình Thuận,VN-35,Lâm Đồng,Nam Trung Bộ,Phan Thiết,10.9289,108.1021
+VN-39,Đồng Nai,VN-39,Đồng Nai,Nam Bộ,Biên Hòa,10.9574,106.8427
+VN-58,Bình Phước,VN-39,Đồng Nai,Nam Bộ,Đồng Xoài,11.5349,106.8832
+VN-37,Tây Ninh,VN-37,Tây Ninh,Nam Bộ,Tây Ninh,11.3100,106.0983
+VN-41,Long An,VN-37,Tây Ninh,Nam Bộ,Tân An,10.5359,106.4137
+VN-SG,TP. Hồ Chí Minh,VN-SG,TP. Hồ Chí Minh,Nam Bộ,TP. Hồ Chí Minh,10.7769,106.7009
+VN-57,Bình Dương,VN-SG,TP. Hồ Chí Minh,Nam Bộ,Thủ Dầu Một,10.9804,106.6519
+VN-43,Bà Rịa – Vũng Tàu,VN-SG,TP. Hồ Chí Minh,Nam Bộ,Bà Rịa,10.4963,107.1684
+VN-45,Đồng Tháp,VN-45,Đồng Tháp,Nam Bộ,Cao Lãnh,10.4602,105.6329
+VN-46,Tiền Giang,VN-45,Đồng Tháp,Nam Bộ,Mỹ Tho,10.3600,106.3600
+VN-49,Vĩnh Long,VN-49,Vĩnh Long,Nam Bộ,Vĩnh Long,10.2537,105.9722
+VN-50,Bến Tre,VN-49,Vĩnh Long,Nam Bộ,Bến Tre,10.2434,106.3756
+VN-51,Trà Vinh,VN-49,Vĩnh Long,Nam Bộ,Trà Vinh,9.9347,106.3455
+VN-44,An Giang,VN-44,An Giang,Nam Bộ,Long Xuyên,10.3866,105.4352
+VN-47,Kiên Giang,VN-44,An Giang,Nam Bộ,Rạch Giá,10.0125,105.0809
+VN-CT,Cần Thơ,VN-CT,Cần Thơ,Nam Bộ,Cần Thơ,10.0452,105.7469
+VN-52,Sóc Trăng,VN-CT,Cần Thơ,Nam Bộ,Sóc Trăng,9.6025,105.9739
+VN-73,Hậu Giang,VN-CT,Cần Thơ,Nam Bộ,Vị Thanh,9.7845,105.4701
+VN-59,Cà Mau,VN-59,Cà Mau,Nam Bộ,Cà Mau,9.1769,105.1524
+VN-55,Bạc Liêu,VN-59,Cà Mau,Nam Bộ,Bạc Liêu,9.2941,105.7278

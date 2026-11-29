@@ -1,0 +1,68 @@
+{
+  "dataset": "vn_air",
+  "start_date": "2022-08-08",
+  "end_date": "auto",
+  "pollutants": {
+    "PM2.5": "pm2_5",
+    "PM10": "pm10",
+    "NO2": "nitrogen_dioxide",
+    "CO": "carbon_monoxide",
+    "O3": "ozone"
+  },
+  "lc": 104,
+  "lf": 13,
+  "dt": 4,
+  "horizons": [
+    4,
+    8,
+    13
+  ],
+  "seasonal_period": 52,
+  "periodic_seasonal": true,
+  "rank_grid": {
+    "dk": [
+      2,
+      3
+    ],
+    "dl": [
+      2,
+      3,
+      4
+    ],
+    "ds": [
+      0,
+      1,
+      2
+    ]
+  },
+  "rank_bounds": {
+    "dk": [
+      1,
+      3
+    ],
+    "dl": [
+      2,
+      5
+    ],
+    "ds": [
+      0,
+      2
+    ]
+  },
+  "max_iter": 12,
+  "quick": {
+    "dt": 8,
+    "rank_grid": {
+      "dk": [
+        2
+      ],
+      "dl": [
+        3
+      ],
+      "ds": [
+        1
+      ]
+    },
+    "max_iter": 6
+  }
+}
