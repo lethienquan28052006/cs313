@@ -26,7 +26,7 @@ Full write-up of the D-Tracker part: [`REPORT.md`](REPORT.md). Results table: [`
 
 ## Results (MAE / RMSE, ×10⁻², lower is better)
 
-Bold = best MAE in the row among our runs. `not run (paper MAE x)` = not run by us; the paper's MAE is shown for reference only (not ranked). `running` = job still in progress. † = DISMO forecasts diverged; scored after clipping to [0,1] (our post-processing, not DISMO's). Covid D-Tracker = seasonal period 52. Naive = repeat the last observed week (reference only, not in the paper).
+Bold = best MAE in the row among our runs. `not run (paper MAE x)` = not run by us; the paper's MAE is shown for reference only (not ranked). † = DISMO forecasts diverged; scored after clipping to [0,1] (our post-processing, not DISMO's). Covid D-Tracker = seasonal period 52. Naive = repeat the last observed week (reference only, not in the paper).
 
 | Dataset | lf | D-Tracker (init=0) | D-Tracker (init=1) | DISMO | PatchTST | Autoformer | Autoformer (small) | DeepAR | LaST | CoST | Naive: last value |
 |---|---|---|---|---|---|---|---|---|---|---|---|
