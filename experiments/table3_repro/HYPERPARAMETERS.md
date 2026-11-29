@@ -121,11 +121,11 @@ Chosen values per dataset (from `results/baselines/<method>/<ds>/best_hp.json`):
 | Device | 16, 8, 0, 52 | 8, 2, 2, 3, 1e-3, 52 | 3, 256, 1e-3, 0.1, 104 |
 | Pythonlib | 16, 8, 0, 52 | 8, 3, 2, 3, 1e-4, 52 | 4, 32, 5e-3, 0, 52 |
 | VoD | 16, 8, 0, 52 | 4, 2, 1, 2, 1e-4, 52 | 2, 32, 1e-4, 0.3, 104 |
-| Chatapp | 16, 8, 0, 52 | (running) | 3, 32, 1e-4, 0, 156 |
+| Chatapp | 16, 8, 0, 52 | 4, 3, 1, 3, 1e-3, 52 | 3, 32, 1e-4, 0, 156 |
 | Language | 4, 4, 0.1, 104 | 8, 3, 2, 3, 1e-4, 52 | 3, 128, 5e-3, 0.3, 104 |
 | Covid-19 | 4, 16, 0.3, 56 | 8, 1, 1, 2, 1e-3, 56 | 2, 128, 1e-4, 0.2, 56 |
 
-PatchTST chose lr = 1e-3 everywhere. Run time per dataset (all tuning + refits, 1 CPU thread): DeepAR 1.5–7.9 h, Autoformer d512 11–15 h.
+PatchTST chose lr = 1e-3 everywhere. Run time per dataset (all tuning + refits, 1 CPU thread): DeepAR 1.5–7.9 h, Autoformer d512 8.5–15 h.
 
 ---
 
