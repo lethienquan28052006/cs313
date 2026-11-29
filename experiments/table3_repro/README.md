@@ -23,6 +23,7 @@ Full write-up of the D-Tracker part: [`REPORT.md`](REPORT.md). Results table: [`
 | Fig. 3 ablation (24 runs: w/o diffusion / seasonal / outlier / RankUpdate × 6 datasets) | done |
 | Paper-style Fig. 1, 3, 5 + Table 3 chart | done → [`FIGURES.md`](FIGURES.md), files in `figures/` |
 | Hyperparameter guide | [`HYPERPARAMETERS.md`](HYPERPARAMETERS.md) |
+| Hyperparameters per method (table) | [`results/hyperparameters.md`](results/hyperparameters.md) |
 
 ## Results (MAE / RMSE, ×10⁻², lower is better)
 
