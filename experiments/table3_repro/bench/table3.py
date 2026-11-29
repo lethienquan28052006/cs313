@@ -16,8 +16,19 @@ from parse_results import PAPER, BASE_NAMES, BASE_MAE, parse_log  # noqa: E402
 DS = ["device", "pythonlib", "vod", "chatapp", "programming", "covid"]
 NAME = {"device": "Device", "pythonlib": "Pythonlib", "vod": "VoD", "chatapp": "Chatapp",
         "programming": "Language", "covid": "Covid-19"}
-BL = ["dismo", "patchtst", "autoformer", "last", "cost"]
-BLN = {"dismo": "DISMO", "patchtst": "PatchTST", "autoformer": "Autoformer", "last": "LaST", "cost": "CoST"}
+BL = ["dismo", "patchtst", "autoformer", "autoformer_small", "deepar", "last", "cost"]
+BLN = {"dismo": "DISMO", "patchtst": "PatchTST", "autoformer": "Autoformer", "autoformer_small": "Autoformer (small)",
+       "last": "LaST", "cost": "CoST", "deepar": "DeepAR"}
+# where each column's outputs live (autoformer_small = first run with d_model 64, kept for comparison)
+OUTDIR = {"autoformer_small": os.path.join("bench_out_v1", "autoformer_dmodel64")}
+SKIP = {"cost"}   # dropped by the team (2026-11-29): paper values only
+
+
+def running(m, ds):
+    """True only if the job's process is alive right now."""
+    import subprocess
+    r = subprocess.run(["pgrep", "-f", f"bench.run --method {m} --dataset {ds}( |$)"], capture_output=True)
+    return r.returncode == 0
 
 
 def dtracker(ds, init1):
@@ -30,14 +41,17 @@ def dtracker(ds, init1):
 
 def baseline(m, ds):
     """{lf: (mae, rmse, flag)}; flag '†' = forecasts clipped to [0,1] because raw diverged."""
-    f = os.path.join(W, "bench_out", m, ds, "score.json")
+    if m in SKIP:
+        return None
+    base = os.path.join(W, OUTDIR.get(m, os.path.join("bench_out", m)), ds)
+    f = os.path.join(base, "score.json")
     if not os.path.exists(f):
         return None
     sc = {int(k): tuple(v) for k, v in json.load(open(f)).items()}
     bad = any(not math.isfinite(v[0]) or v[0] > 10 for v in sc.values())
     if not bad:
         return {k: (a, b, "") for k, (a, b) in sc.items()}
-    p = np.load(os.path.join(W, "bench_out", m, ds, "preds.npz"))
+    p = np.load(os.path.join(base, "preds.npz"))
     preds = {int(t): np.clip(np.nan_to_num(p[t], nan=0.0, posinf=1.0, neginf=0.0), 0, 1) for t in p.files}
     cl = protocol.score(preds, data.load(ds), data.horizons(ds))
     return {k: (a, b, "†") for k, (a, b) in cl.items()}
@@ -72,7 +86,10 @@ def main():
             for ci, v in enumerate(vals):
                 if not v:
                     col = cols[ci]
-                    if col in BASE_NAMES:      # not run by us (user decision): show paper MAE, marked
+                    key = {n: k for k, n in BLN.items()}.get(col)
+                    if key and running(key, ds):
+                        cells.append("running")
+                    elif col in BASE_NAMES:      # not run by us (user decision): show paper MAE, marked
                         pm = BASE_MAE[ds][PAPER[ds][0].index(lf)][BASE_NAMES.index(col)]
                         cells.append(f"not run (paper MAE {pm:.2f})")
                     else:

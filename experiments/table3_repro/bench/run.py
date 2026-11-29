@@ -20,6 +20,7 @@ SPACE = {   # paper Sec.5 search ranges
                        lr=[1e-3, 1e-4]),
     "last": dict(latent=[16, 32, 64, 128], dropout=[.1, .2, .3], lr=[1e-3]),
     "cost": dict(repr=[160, 320, 640], alpha=[5e-4, 5e-3, 5e-2]),
+    "deepar": dict(layers=[2, 3, 4], hidden=[32, 64, 128, 256], lr=[1e-3, 5e-3, 1e-4], dropout=[0, .1, .2, .3]),
 }
 
 

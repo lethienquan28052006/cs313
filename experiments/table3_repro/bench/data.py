@@ -70,4 +70,4 @@ def split(ds):
 def lc_choices(ds, method):
     if ds == "covid":
         return [56]
-    return [52, 104, 156] if method in ("patchtst", "autoformer") else [104]
+    return [52, 104, 156] if method in ("patchtst", "autoformer", "deepar") else [104]

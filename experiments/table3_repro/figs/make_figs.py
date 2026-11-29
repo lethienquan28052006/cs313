@@ -289,7 +289,7 @@ def fig_table3():
     naive = json.load(open(os.path.join(W, "logs", "naive.json")))
     fig, axs = plt.subplots(2, 3, figsize=(13, 7))
     order = ["Paper: D-Tracker", "D-Tracker (init=0)", "D-Tracker (init=1)", "DISMO", "PatchTST",
-             "Autoformer", "CoST", "Naive: last value"]
+             "Autoformer", "Autoformer (small)", "DeepAR", "LaST", "Naive: last value"]
     for ax, ds in zip(axs.ravel(), DSN):
         h = 14 if ds == "covid" else 26
         sub = csv[(csv.dataset == ds) & (csv.horizon == h) & (csv.metric == "MAE")]

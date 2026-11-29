@@ -124,7 +124,7 @@ class Autoformer(Neural):
         self.label_len = self.lc // 2
         cfg = types.SimpleNamespace(
             seq_len=self.lc, label_len=self.label_len, pred_len=self.lf, output_attention=False,
-            moving_avg=25, enc_in=self.C, dec_in=self.C, c_out=self.C, d_model=64, d_ff=128,
+            moving_avg=25, enc_in=self.C, dec_in=self.C, c_out=self.C, d_model=512, d_ff=2048,   # repo defaults
             embed="timeF", freq=self.freq, dropout=0.05, factor=h["factor"], n_heads=h["n_heads"],
             e_layers=h["e_layers"], d_layers=h["d_layers"], activation="gelu")
         return Model(cfg)
@@ -194,7 +194,6 @@ class CoST:
         torch.manual_seed(0)
         self.m = M(input_dims=C, kernels=[1, 2, 4, 8, 16, 32, 64, 128], alpha=hp["alpha"],
                    max_train_length=lc, device="cpu", output_dims=hp["repr"], lr=1e-3, batch_size=8)
-        self.epochs = 600
 
     def _repr(self, Y):
         return self.m.encode(Y[None], mode="forecasting", casual=True, sliding_length=1,
@@ -202,7 +201,11 @@ class CoST:
 
     def fit(self, Y, val_start, max_epochs=None):
         from sklearn.linear_model import Ridge
-        self.m.fit(Y[None, :val_start], n_epochs=max_epochs or self.epochs)
+        if max_epochs:
+            self.m.fit(Y[None, :val_start], n_epochs=max_epochs)
+        else:   # repo default: n_iters = 200 if data.size <= 100000 else 600 (cost.py:254)
+            self.m.fit(Y[None, :val_start])
+        self.epochs_run = self.m.n_iters
         R = self._repr(Y)
         tr = np.arange(self.lc, val_start - self.lf + 1)
         va = np.arange(max(val_start, self.lc), len(Y) - self.lf + 1)
@@ -223,4 +226,70 @@ class CoST:
         return self.ridge.predict(self._cache_R[tau - 1][None])[0].reshape(self.lf, self.C)
 
 
-METHODS = {"patchtst": PatchTST, "autoformer": Autoformer, "last": LaST, "cost": CoST}
+# ---------------------------------------------------------------- DeepAR (GluonTS, torch)
+class DeepAR:
+    """GluonTS DeepAREstimator: one global autoregressive LSTM over all k*l series (each series = one item).
+    Point forecast = median of 100 sample paths. Early stopping on GluonTS validation loss (NLL);
+    tuning metric = MAE at origins inside the validation period (same as the other baselines)."""
+    num_samples = 100
+    patience = 10
+
+    def __init__(self, hp, lc, lf, C, dates=None):
+        import logging
+        for n in ("lightning", "lightning.pytorch", "pytorch_lightning", "gluonts"):
+            logging.getLogger(n).setLevel(logging.ERROR)
+        self.hp, self.lc, self.lf, self.C, self.dates = hp, lc, lf, C, dates
+        self.freq = "D" if hp.get("freq", "w") == "d" else "W-SUN"
+        self.start = __import__("pandas").Period(dates[0], freq=self.freq)
+
+    def _ds(self, Y, ends):
+        from gluonts.dataset.common import ListDataset
+        return ListDataset([{"target": Y[:e, c].astype("float32"), "start": self.start, "item_id": f"{c}@{e}"}
+                            for e in ends for c in range(self.C)], freq=self.freq)
+
+    def fit(self, Y, val_start, max_epochs=None):
+        import lightning.pytorch as pl
+        from lightning.pytorch.callbacks import EarlyStopping
+        from gluonts.torch import DeepAREstimator
+        import shutil
+        import tempfile
+        pl.seed_everything(0, workers=True)
+        ckpt = tempfile.mkdtemp(prefix="deepar_ckpt_", dir=os.path.join(os.path.dirname(BASE), "bench_out"))
+        h = self.hp
+        est = DeepAREstimator(
+            freq=self.freq, prediction_length=self.lf, context_length=self.lc,
+            num_layers=h["layers"], hidden_size=h["hidden"], dropout_rate=h["dropout"], lr=h["lr"],
+            batch_size=32, num_batches_per_epoch=50,
+            trainer_kwargs=dict(max_epochs=max_epochs or 100, accelerator="cpu", devices=1,
+                                enable_progress_bar=False, enable_model_summary=False, logger=False,
+                                default_root_dir=ckpt,
+                                callbacks=[EarlyStopping(monitor="val_loss", patience=self.patience)]))
+        T = len(Y)
+        # train items end before val_start; GluonTS validation = last lf steps of the full history
+        try:
+            self.predictor = est.train(self._ds(Y, [val_start]), validation_data=self._ds(Y, [T]))
+        finally:
+            shutil.rmtree(ckpt, ignore_errors=True)
+        try:
+            self.epochs_run = self.predictor.prediction_net.trainer.current_epoch  # may not exist
+        except Exception:
+            self.epochs_run = "-"
+        origins = list(range(max(val_start, self.lc), T - self.lf + 1, 4))
+        if not origins:
+            return float("inf")
+        errs = [np.mean(np.abs(self.predict(Y, t) - Y[t:t + self.lf])) for t in origins]
+        self.best_val = float(np.mean(errs))
+        return self.best_val
+
+    def predict(self, Y, tau):
+        """Forecast Y[tau:tau+lf] using only Y[:tau]."""
+        out = np.zeros((self.lf, self.C))
+        torch.manual_seed(0)           # sample paths are random: same seed -> reproducible median
+        np.random.seed(0)
+        for f in self.predictor.predict(self._ds(Y, [tau]), num_samples=self.num_samples):
+            c = int(f.item_id.split("@")[0])
+            out[:, c] = f.quantile(0.5)
+        return out
+
+
+METHODS = {"patchtst": PatchTST, "autoformer": Autoformer, "last": LaST, "cost": CoST, "deepar": DeepAR}

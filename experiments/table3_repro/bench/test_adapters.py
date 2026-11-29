@@ -10,7 +10,8 @@ from bench import data, protocol
 HP = {"patchtst": dict(n_heads=4, patch=8, lr=1e-3, dropout=0.1),
       "autoformer": dict(n_heads=4, e_layers=1, d_layers=1, factor=1, lr=1e-3),
       "last": dict(latent=16, dropout=0.1, lr=1e-3),
-      "cost": dict(repr=160, alpha=5e-4)}
+      "cost": dict(repr=160, alpha=5e-4),
+      "deepar": dict(layers=2, hidden=32, lr=1e-3, dropout=0.1)}
 
 if __name__ == "__main__":
     m = sys.argv[1]

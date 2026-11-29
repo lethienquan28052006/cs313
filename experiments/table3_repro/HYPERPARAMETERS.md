@@ -103,28 +103,29 @@ The trend tensor is then `trend[t, keyword, country] = Σ_i Σ_g  W(key)[keyword
 
 ## 4. Baseline hyperparameters (our Table 3 runs)
 
-Search spaces follow Sec. 5 of the paper. Tuning: Optuna TPE (seed 0), trained before 2015, validated on 2015 (Covid: Jan 2021), early stopping on validation MAE, Adam, batch 32. **Reduced budget** (user-approved): PatchTST / LaST / CoST 5 trials, ≤ 30 epochs, patience 5. Autoformer: 20 trials, ≤ 100 epochs, patience 10.
+Search spaces follow Sec. 5 of the paper. Tuning: Optuna TPE (seed 0), trained before 2015, validated on 2015 (Covid: Jan 2021), early stopping on validation MAE (DeepAR: on its validation loss), Adam, batch 32. **Full budget** (20 trials, ≤ 100 epochs, patience 10): Autoformer, DeepAR. **Reduced budget** (user-approved; 5 trials, ≤ 30 epochs, patience 5): PatchTST, LaST. CoST was dropped (paper numbers only).
 
 | Method | Tuned (search space) | Fixed by us | What the tuned knobs do |
 |---|---|---|---|
 | PatchTST | patch ∈ {2,4,8,16,24}, heads ∈ {4,8,16}, lr ∈ {1e-3,1e-4}, dropout ∈ {0,.1,.2,.3}, lc ∈ {52,104,156} | d_model 16, d_ff 128, 3 layers, stride = patch, RevIN on | patch = how many weeks form one input "token"; heads = parallel attention views; RevIN normalises each series by its own recent level (this is why it behaves close to "repeat the last value") |
-| Autoformer | heads ∈ {2,4,8,16}, enc layers ∈ {1,2,3}, dec layers ∈ {1,2,3}, factor ∈ {1,2,3}, lr, lc ∈ {52,104,156} | d_model 64, d_ff 128, moving avg 25, calendar features | factor = how many top autocorrelation lags are used; layers = depth |
+| Autoformer | heads ∈ {2,4,8,16}, enc layers ∈ {1,2,3}, dec layers ∈ {1,2,3}, factor ∈ {1,2,3}, lr ∈ {1e-3,1e-4}, lc ∈ {52,104,156} | **d_model 512, d_ff 2048 (repo default)**; first run used d_model 64, d_ff 128 ("Autoformer (small)"); moving avg 25, dropout 0.05, calendar features | factor = how many top autocorrelation lags are used; layers = depth; d_model = width of every layer (bigger = more capacity, more overfitting on small data) |
+| DeepAR | layers ∈ {2,3,4}, hidden ∈ {32,64,128,256}, lr ∈ {1e-3,5e-3,1e-4}, dropout ∈ {0,.1,.2,.3}, lc ∈ {52,104,156} | GluonTS defaults: Student-t output, mean scaling, lag and calendar features, 50 batches/epoch; 100 sample paths, median = forecast | layers/hidden = depth/width of the LSTM; it learns one model shared by all K·L series and outputs a probability distribution, not one number |
 | LaST | latent ∈ {16,32,64,128}, dropout ∈ {.1,.2,.3}, lr 1e-3, lc 104 | float64 | latent = size of the seasonal/trend latent space. **latent 128 needs ~24 GB RAM per job** |
-| CoST | repr ∈ {160,320,640}, alpha ∈ {5e-4,5e-3,5e-2}, lc 104 | 600 epochs (≤30 in reduced budget), ridge α grid from the repo | repr = size of the learned representation; alpha = weight of the seasonal contrastive loss |
+| CoST (dropped) | repr ∈ {160,320,640}, alpha ∈ {5e-4,5e-3,5e-2}, lc 104 | repo trains 200–600 steps (`cost.py:254`); our first run did only 30 | repr = size of the learned representation; alpha = weight of the seasonal contrastive loss |
 | DISMO | repo grid: c, s ∈ [2, 8], n_season 52 (Covid 7), window 104 (Covid 56) | repo defaults from `run_dismo_stream.sh` | c, s = number of latent components (picked by its own grid search) |
 
 Chosen values per dataset (from `results/baselines/<method>/<ds>/best_hp.json`):
 
-| Dataset | PatchTST (patch, heads, dropout, lc) | Autoformer (heads, enc, dec, factor, lc) | CoST (repr, alpha) |
+| Dataset | PatchTST (patch, heads, dropout, lc) | Autoformer d512 (heads, enc, dec, factor, lr, lc) | DeepAR (layers, hidden, lr, dropout, lc) |
 |---|---|---|---|
-| Device | 16, 8, 0, 52 | 4, 1, 3, 3, 104 | 640, 0.005 |
-| Pythonlib | 16, 8, 0, 52 | 4, 3, 1, 2, 52 | 640, 0.005 |
-| VoD | 16, 8, 0, 52 | 4, 1, 1, 3, 52 | 640, 0.005 |
-| Chatapp | 16, 8, 0, 52 | 4, 1, 1, 2, 52 | 320, 0.05 |
-| Language | 4, 4, 0.1, 104 | 16, 3, 2, 3, 104 | 640, 0.005 |
-| Covid-19 | 4, 16, 0.3, 56 | 4, 2, 1, 2, 56 | 640, 0.005 |
+| Device | 16, 8, 0, 52 | 8, 2, 2, 3, 1e-3, 52 | 3, 256, 1e-3, 0.1, 104 |
+| Pythonlib | 16, 8, 0, 52 | 8, 3, 2, 3, 1e-4, 52 | 4, 32, 5e-3, 0, 52 |
+| VoD | 16, 8, 0, 52 | 4, 2, 1, 2, 1e-4, 52 | 2, 32, 1e-4, 0.3, 104 |
+| Chatapp | 16, 8, 0, 52 | (running) | 3, 32, 1e-4, 0, 156 |
+| Language | 4, 4, 0.1, 104 | 8, 3, 2, 3, 1e-4, 52 | 3, 128, 5e-3, 0.3, 104 |
+| Covid-19 | 4, 16, 0.3, 56 | 8, 1, 1, 2, 1e-3, 56 | 2, 128, 1e-4, 0.2, 56 |
 
-lr = 1e-3 was chosen everywhere.
+PatchTST chose lr = 1e-3 everywhere. Run time per dataset (all tuning + refits, 1 CPU thread): DeepAR 1.5–7.9 h, Autoformer d512 11–15 h.
 
 ---
 
