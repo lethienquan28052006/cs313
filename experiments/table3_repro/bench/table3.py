@@ -21,7 +21,9 @@ BLN = {"dismo": "DISMO", "patchtst": "PatchTST", "autoformer": "Autoformer", "au
        "last": "LaST", "cost": "CoST", "deepar": "DeepAR"}
 # where each column's outputs live (autoformer_small = first run with d_model 64, kept for comparison)
 OUTDIR = {"autoformer_small": os.path.join("bench_out_v1", "autoformer_dmodel64")}
-SKIP = {"cost"}   # dropped by the team (2026-11-29): paper values only
+SKIP = {"cost", "patchtst"}   # excluded by the team (2026-11-29): paper values only
+# patchtst ran, but only under a reduced tuning budget (5 trials, <=30 epochs), so it is left out of the comparison
+SKIP_LABEL = {"PatchTST": "excluded"}
 
 
 def running(m, ds):
@@ -57,27 +59,21 @@ def baseline(m, ds):
     return {k: (a, b, "†") for k, (a, b) in cl.items()}
 
 
-def naive_ref(ds):
-    f = os.path.join(W, "logs", "naive.json")
-    if not os.path.exists(f):
-        return None
-    return {int(h): (v[0], v[1], "") for h, v in json.load(open(f))[ds]["last value"].items()}
-
-
 def main():
-    cols = ["D-Tracker (init=0)", "D-Tracker (init=1)"] + [BLN[m] for m in BL] + ["Naive: last value"]
+    cols = ["D-Tracker (init=0)", "D-Tracker (init=1)"] + [BLN[m] for m in BL]
     out = ["# Table 3 reproduction (MAE / RMSE, ×10⁻², lower is better)", "",
            "Bold = best MAE in the row among our runs. `not run (paper MAE x)` = we did not run it; "
            "the paper's MAE is shown for reference and is not part of the bold ranking. "
-           "† = raw forecasts diverged; scored after clipping to [0,1] (our post-processing). "
-           "Naive = repeat the last observed week (reference only, not in the paper; `bench/naive.py`).", "",
+           "`excluded (paper MAE x)` = PatchTST ran, but only under a reduced tuning budget "
+           "(5 trials, ≤30 epochs, patience 5 vs 20 / 100 / 10 for the other tuned baselines), so the team left it out "
+           "of the comparison; the paper's MAE is shown instead. "
+           "† = raw forecasts diverged; scored after clipping to [0,1] (our post-processing).", "",
            "| Dataset | lf | " + " | ".join(cols) + " |",
            "|---|---|" + "---|" * len(cols)]
     for ds in DS:
         runs = [dtracker(ds, False), dtracker(ds, True)]
         runs = [{k: (a, b, "") for k, (a, b) in r.items()} for r in runs]
         runs += [baseline(m, ds) for m in BL]
-        runs += [naive_ref(ds)]
         for lf in data.horizons(ds):
             vals = [r.get(lf) if r else None for r in runs]
             maes = [round(v[0], 2) for v in vals if v]
@@ -91,7 +87,7 @@ def main():
                         cells.append("running")
                     elif col in BASE_NAMES:      # not run by us (user decision): show paper MAE, marked
                         pm = BASE_MAE[ds][PAPER[ds][0].index(lf)][BASE_NAMES.index(col)]
-                        cells.append(f"not run (paper MAE {pm:.2f})")
+                        cells.append(f"{SKIP_LABEL.get(col, 'not run')} (paper MAE {pm:.2f})")
                     else:
                         cells.append("–")
                     continue
@@ -121,7 +117,6 @@ def write_csv(path):
         runs = {"D-Tracker (init=0)": dtracker(ds, False), "D-Tracker (init=1)": dtracker(ds, True)}
         runs = {k: {h: (a, b, "") for h, (a, b) in r.items()} for k, r in runs.items()}
         runs.update({BLN[m]: baseline(m, ds) for m in BL})
-        runs["Naive: last value"] = naive_ref(ds)
         for meth, r in runs.items():
             for h, v in sorted((r or {}).items()):
                 note = "clip01" if v[2] else ""

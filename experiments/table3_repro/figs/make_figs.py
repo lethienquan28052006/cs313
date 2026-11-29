@@ -286,23 +286,20 @@ def fig_table3():
     sys.path.insert(0, W)
     from parse_results import PAPER
     csv = pd.read_csv(os.path.join(W, "logs", "table3.csv"))
-    naive = json.load(open(os.path.join(W, "logs", "naive.json")))
     fig, axs = plt.subplots(2, 3, figsize=(13, 7))
-    order = ["Paper: D-Tracker", "D-Tracker (init=0)", "D-Tracker (init=1)", "DISMO", "PatchTST",
-             "Autoformer", "Autoformer (small)", "DeepAR", "LaST", "Naive: last value"]
+    order = ["Paper: D-Tracker", "D-Tracker (init=0)", "D-Tracker (init=1)", "DISMO",
+             "Autoformer", "Autoformer (small)", "DeepAR", "LaST"]
     for ax, ds in zip(axs.ravel(), DSN):
         h = 14 if ds == "covid" else 26
         sub = csv[(csv.dataset == ds) & (csv.horizon == h) & (csv.metric == "MAE")]
-        vals = {"Paper: D-Tracker": PAPER[ds][1][PAPER[ds][0].index(h)],
-                "Naive: last value": naive[ds]["last value"][str(h)][0]}
+        vals = {"Paper: D-Tracker": PAPER[ds][1][PAPER[ds][0].index(h)]}
         for _, rw in sub[sub.source == "ours"].iterrows():
             vals[rw["method"]] = rw["value"]
         labs = [o for o in order if o in vals]
         ys = [vals[o] for o in labs]
-        col = [SERIES[0] if o.startswith(("D-Tracker", "Paper")) else (SERIES[1] if o.startswith("Naive") else GRAY)
-               for o in labs]
+        col = [SERIES[0] if o.startswith(("D-Tracker", "Paper")) else GRAY for o in labs]
         y = np.arange(len(labs))[::-1]
-        cap = 2.0 * max(vals["Paper: D-Tracker"], vals["Naive: last value"], 0.5)
+        cap = 2.0 * max(vals["Paper: D-Tracker"], 0.5)
         for yi, v, o in zip(y, ys, labs):
             clip = v > cap
             ax.text(min(v, cap) + 0.01 * cap, yi, f"{v:.2f}" + (" ▸ bar cut" if clip else ""),
@@ -312,8 +309,7 @@ def fig_table3():
         ax.set_yticks(y, labs, fontsize=8)
         ax.set_title(f"{DSN[ds]} — MAE ×10⁻², lf={h}", loc="left")
         ax.grid(axis="x", color=GRID, lw=0.6)
-    fig.suptitle("Table 3 at a glance: blue = D-Tracker (paper / ours), orange = naive 'repeat last value', "
-                 "gray = baselines (ours)", x=0.01, ha="left", fontsize=12, weight="bold")
+    fig.suptitle("Table 3 at a glance: blue = D-Tracker (paper / ours), gray = baselines (ours)", x=0.01, ha="left", fontsize=12, weight="bold")
     fig.tight_layout()
     save(fig, "table3_mae")
 

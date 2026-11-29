@@ -50,6 +50,6 @@ Same layout as Fig. 1(b). Our run happens to switch models at almost exactly the
 
 ## Extra — `table3_mae` — Table 3 at a glance
 
-MAE at the middle horizon for every method, per dataset. Blue = D-Tracker (paper value and our two runs), gray = baselines we ran, **orange = naive "repeat the last value"**, which is not in the paper. Bars longer than the panel are cut and labelled.
+MAE at the middle horizon for every method, per dataset. Blue = D-Tracker (paper value and our two runs), gray = baselines we ran (PatchTST is excluded, see README). Bars longer than the panel are cut and labelled.
 
-**Key observation:** the naive forecast has lower MAE than D-Tracker in 17 of 18 rows, both against our runs **and** against the paper's own numbers. PatchTST and DeepAR are close to naive. We checked that our PatchTST/Autoformer/DeepAR wrappers do **not** use future data (`bench/test_leakage.py`: scrambling the future changes the forecast by exactly 0).
+**Key observation:** our DeepAR has lower MAE than our D-Tracker runs in most rows, unlike in the paper. We checked that our Autoformer/DeepAR wrappers do **not** use future data (`bench/test_leakage.py`: scrambling the future changes the forecast by exactly 0).

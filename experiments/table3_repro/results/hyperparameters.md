@@ -15,12 +15,11 @@ Every value here was read from our code (`bench/run.py`, `bench/adapters.py`, `r
 | D-Tracker (init=0) | authors' `bin/run.sh`, unchanged | streaming, no tuning | 104 (Covid 56) |
 | D-Tracker (init=1) | same flags, but `--init 1` (MDL grid search for starting ranks) | streaming, no tuning | 104 (Covid 56) |
 | DISMO | repo defaults (`run_dismo_stream.sh`), own grid search inside | streaming, no tuning | 104 (Covid 56) |
-| PatchTST | Optuna TPE (seed 0) over paper search space | **reduced**: 5 trials, ≤ 30 epochs, patience 5 | tuned |
+| PatchTST (**excluded from Table 3**) | Optuna TPE (seed 0) over paper search space | **reduced**: 5 trials, ≤ 30 epochs, patience 5 | tuned |
 | Autoformer (d_model 512) | Optuna TPE (seed 0) over paper search space | full: 20 trials, ≤ 100 epochs, patience 10 | tuned |
 | Autoformer (small, d_model 64) | same search, first run with smaller width | full: 20 trials, ≤ 100 epochs, patience 10 | tuned |
 | DeepAR (GluonTS 0.17) | Optuna TPE (seed 0) over paper search space | full: 20 trials, ≤ 100 epochs, patience 10 (on val_loss) | tuned |
 | LaST | Optuna TPE (seed 0), **Language only** | reduced: 5 trials, ≤ 30 epochs, patience 5 | 104 |
-| Naive: last value | no hyperparameters | – | 1 |
 
 All tuned methods share these settings:
 - Training data: everything before 2015.
@@ -63,7 +62,9 @@ Fig. 3 ablation changes only one flag from the init=0 column:
 
 The DISMO forecasts diverged on some datasets. Those scores were computed after clipping the forecasts to [0, 1], marked † in Table 3.
 
-## 4. PatchTST
+## 4. PatchTST (excluded from Table 3)
+
+PatchTST ran on all 6 datasets, but only under the reduced budget. The team therefore left it out of the comparison, and Table 3 shows the paper's values in its column. Its settings are kept here for the record.
 
 **Search space:** patch ∈ {2,4,8,16,24}, heads ∈ {4,8,16}, lr ∈ {1e-3,1e-4}, dropout ∈ {0,.1,.2,.3}, lc ∈ {52,104,156}.
 
