@@ -1,5 +1,7 @@
 # D-Tracker hyperparameters and parameters — what each one is and why it exists
 
+> **Bản đơn giản, dễ đọc hơn:** [`results/hyperparameters.md`](results/hyperparameters.md). File này là bản kỹ thuật chi tiết (tham chiếu code, hằng số nội bộ, MDL).
+
 Sources: the paper (KDD '25, Table 2 notation, Sec. 3–5) and the official code (`src/main.py`, `src/dtracker.py`, `src/rank.py`, `src/MDL.py`, commit `11c181d`). Where the code and paper differ, both are given. Line numbers refer to the official code.
 
 ## 0. The model in one picture
