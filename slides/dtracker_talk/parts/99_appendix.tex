@@ -5,9 +5,9 @@
 % SLIDE S5
 % ============================================================
 \SectionSlide{A}{PHỤ LỤC}{Chi tiết toán học}{Dành cho người muốn đọc thêm}{%
-  \SecItem{A1--A2}{Tucker và diễn giải}
-  \SecItem{A3--A5}{Các bước cập nhật trong ALS}
-  \SecItem{A6--A8}{MDL, Algorithm 2--4}}
+  \SecItem{A1}{Mode product và unfolding}
+  \SecItem{A2}{Hàm cost MDL đầy đủ}
+  \SecItem{A3--A4}{Algorithm 2--4}}
 
 
 % ============================================================
@@ -54,120 +54,7 @@
 % ============================================================
 % SLIDE A2
 % ============================================================
-\begin{frame}{A2. Diễn giải: chiếu hệ ẩn về từng chuỗi thật}{Interpretability of $\theta_d$}
-\small Với từ khóa $u$ và địa điểm $v$ bất kỳ, kết hợp Eq.~(2) và (3):
-\formula{\frac{d\,\mathcal X_{uv}}{dt}=
-\underbrace{\sum_{i=1}^{d_k}\sum_{j=1}^{d_l}W^{(\mathrm{key})}_{iu}W^{(\mathrm{loc})}_{jv}}_{\text{chiếu đa tuyến tính}}
-\underbrace{\Big(a_{ij}w_{ij}+\sum_{j'=1}^{d_l}d_{ijj'}(w_{ij'}-w_{ij})\Big)}_{\text{hệ phản ứng--khuếch tán ẩn}}}
-\vspace{2mm}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{0.48\textwidth}
-\begin{intuition}[Ý nghĩa]
-  Hệ ẩn mô tả $d_k\cdot d_l$ động thái quan trọng: $d_k$ nhóm từ khóa ẩn, $d_l$ nhóm vùng ẩn.
-  Phép chiếu cho biết mỗi nhóm \textbf{đóng góp bao nhiêu} vào chuỗi thật của từ khóa $u$ tại địa điểm $v$.
-\end{intuition}
-\end{column}
-\begin{column}{0.48\textwidth}
-\begin{takeaway}[Vì sao vẫn diễn giải được]
-  Hai ma trận chiếu \textbf{không âm}, nên không đảo chiều quan hệ giữa các động thái ẩn.
-  ``Nhóm $j'$ lan sang nhóm $j$'' vẫn giữ nguyên chiều khi nhìn ở các nước thuộc hai nhóm đó.
-\end{takeaway}
-\end{column}
-\end{columns}
-\vfill
-\papersource{§3.3, đoạn ``Interpretability of $\theta_d$'' sau Def.~2.}
-\end{frame}
-
-% ============================================================
-% SLIDE A3
-% ============================================================
-\begin{frame}{A3. Cập nhật hệ phản ứng--khuếch tán $\theta$}{ModelEstimation --- §4.1.1}
-\formula[5]{\{\theta,w_0\}=\arg\min_{\theta',w_0'}\Big\|\mathcal X_c-\widehat{\mathcal X}_s-\widehat{\mathcal X}_o
--f_\theta(\theta',w_0',L_c)\times_{\mathrm{key}}W^{(\mathrm{key})}\times_{\mathrm{loc}}W^{(\mathrm{loc})}\Big\|}
-\vspace{3mm}
-\begin{itemize}\small
-  \item Cố định $W^{(\mathrm{key})},W^{(\mathrm{loc})}$, $\theta_s$, $\widehat{\mathcal X}_o$; chỉ tối ưu $A$, $\mathcal D$ và trạng thái đầu $w_0$.
-  \item $f_\theta$ là nghiệm số của ODE, phi tuyến theo tham số $\Rightarrow$ bài toán \textbf{bình phương tối thiểu phi tuyến}.
-  \item Paper giải bằng \textbf{Levenberg--Marquardt}: lai giữa Gauss--Newton (gần nghiệm) và gradient descent (xa nghiệm).
-  \item Số tham số: $|A|+|\mathcal D| = d_k d_l + d_k d_l^2$ $\Rightarrow$ chi phí $O(d_k d_l^2)$.
-\end{itemize}
-\vfill
-\papersource{Eq.~(5), footnote 1; Algorithm 2 dòng 3--4; Appendix A.3.}
-\end{frame}
-
-% ============================================================
-% SLIDE A4
-% ============================================================
-\begin{frame}{A4. Cập nhật $W^{(\mathrm{key})}$, $W^{(\mathrm{loc})}$ (multiplicative update)}{ModelEstimation --- §4.1.1}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{0.56\textwidth}
-\begin{mathcard}[Cập nhật nhân]
-  \small
-  \eqline[6]{
-  \begin{aligned}
-  P^{(\mathrm{m})}&=\max\!\big(\epsilon,\;X_d^{(\mathrm{m})}\cdot G^{(\mathrm{m})\top}\big)\\
-  Q^{(\mathrm{m})}&=\max\!\big(\epsilon,\;W^{(\mathrm{m})}\cdot G^{(\mathrm{m})}\cdot G^{(\mathrm{m})\top}\big)\\
-  W^{(\mathrm{m})}&\leftarrow W^{(\mathrm{m})}\otimes P^{(\mathrm{m})}\oslash Q^{(\mathrm{m})}
-  \end{aligned}}
-\end{mathcard}
-\vspace{1mm}
-\begin{mathcard}[Các ma trận unfold]
-  \small
-  \eqline[7]{\begin{aligned}
-  X_d^{(\mathrm{m})}&=\mathrm{unfold}(\mathcal X_c-\widehat{\mathcal X}_s-\widehat{\mathcal X}_o,\ \mathrm{m})\\
-  G^{(\mathrm{m})}&=\mathrm{unfold}(\mathcal W^{(\mathrm{core})}\times_{\bar{\mathrm m}}W^{(\bar{\mathrm m})},\ \mathrm{m})
-  \end{aligned}}
-\end{mathcard}
-\end{column}
-\begin{column}{0.41\textwidth}
-\small
-\begin{itemize}
-  \item $\mathrm m\in\{\mathrm{key},\mathrm{loc}\}$; $\bar{\mathrm m}$ là mode còn lại.
-  \item $\otimes$: nhân từng phần tử; $\oslash$: chia từng phần tử; $\epsilon$: hằng số nhỏ.
-  \item Nhân với tỉ số của hai đại lượng không âm $\Rightarrow$ $W$ \textbf{luôn không âm}, không cần chiếu.
-  \item Khởi tạo bằng \textbf{Nonnegative Tucker Decomposition} (NTD) trên $\widehat{\mathcal X}_d$.
-  \item Chi phí $O(k d_k + l d_l)$.
-\end{itemize}
-\end{column}
-\end{columns}
-\vfill
-\papersource{Eq.~(6)(7), dựa trên [24]; Appendix A.1, A.3.}
-\end{frame}
-
-% ============================================================
-% SLIDE A5
-% ============================================================
-\begin{frame}{A5. Cập nhật seasonal factors (CP-ALS)}{ModelEstimation --- §4.1.2}
-\formula[8]{U^{(\mathrm m)}=\bigodot_{i\neq \mathrm m}S^{(i)},\qquad
-V^{(\mathrm m)}=\mathop{\scalebox{1.3}{$\ast$}}_{i\neq \mathrm m}S^{(i)\top}S^{(i)},\qquad
-S^{(\mathrm m)}=X_s^{(\mathrm m)}\,U^{(\mathrm m)}\,V^{(\mathrm m)\dagger}}
-\vspace{3mm}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{0.50\textwidth}
-\small
-\begin{itemize}
-  \item $\mathrm m\in M=\{\mathrm{time},\mathrm{key},\mathrm{loc}\}$, cập nhật lần lượt từng mode.
-  \item $\bigodot$: tích Khatri--Rao; $\ast$: tích Hadamard; $\dagger$: giả nghịch đảo Moore--Penrose.
-\end{itemize}
-\eqline[9]{X_s^{(\mathrm m)}=\mathrm{unfold}(\mathcal X_c-\widehat{\mathcal X}_d-\widehat{\mathcal X}_o,\ \mathrm m)}
-\end{column}
-\begin{column}{0.46\textwidth}
-\begin{intuition}[Ý tưởng]
-  \small Cố định hai ma trận, ma trận thứ ba là nghiệm của một bài \textbf{bình phương tối thiểu tuyến tính}, có nghiệm đóng.
-  Xoay vòng ba mode đến khi hội tụ.
-\end{intuition}
-\vspace{1mm}
-{\small\color{DTMuted}Ghi chú: $\theta_s$ thực chất là phân rã CP (PARAFAC) rank $d_s$.\par}
-\end{column}
-\end{columns}
-\vfill
-\papersource{Eq.~(8)(9), dựa trên [25] (Kolda \& Bader).}
-\end{frame}
-
-% ============================================================
-% SLIDE A6
-% ============================================================
-\begin{frame}{A6. Hàm cost MDL đầy đủ}{Automatic tensor compression --- §4.2}
+\begin{frame}{A2. Hàm cost MDL đầy đủ}{Automatic tensor compression --- §4.2}
 \begin{columns}[T,onlytextwidth]
 \begin{column}{0.52\textwidth}
 \begin{mathcard}[Model description cost]
@@ -206,9 +93,9 @@ S^{(\mathrm m)}=X_s^{(\mathrm m)}\,U^{(\mathrm m)}\,V^{(\mathrm m)\dagger}}
 \end{frame}
 
 % ============================================================
-% SLIDE A7
+% SLIDE A3
 % ============================================================
-\begin{frame}[fragile]{A7. Algorithm 2 --- ModelEstimation}{Appendix A.2}
+\begin{frame}[fragile]{A3. Algorithm 2 --- ModelEstimation}{Appendix A.2}
 \begin{columns}[T,onlytextwidth]
 \begin{column}{0.60\textwidth}
 \begin{questioncard}
@@ -245,9 +132,9 @@ S^{(\mathrm m)}=X_s^{(\mathrm m)}\,U^{(\mathrm m)}\,V^{(\mathrm m)\dagger}}
 \end{frame}
 
 % ============================================================
-% SLIDE A8
+% SLIDE A4
 % ============================================================
-\begin{frame}{A8. ModelUpdate và RankUpdate}{Appendix A.4}
+\begin{frame}{A4. ModelUpdate và RankUpdate}{Appendix A.4}
 \begin{columns}[T,onlytextwidth]
 \begin{column}{0.49\textwidth}
 \begin{mathcard}[ModelUpdate (Algorithm 3)]

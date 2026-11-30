@@ -7,7 +7,7 @@
 3. Main document: `main.tex`.
 4. Bấm **Recompile**.
 
-Kết quả mong đợi: **51 trang**, 16:9.
+Kết quả mong đợi: **54 trang**, 16:9.
 
 ## Cấu trúc ZIP
 
@@ -23,8 +23,8 @@ OVERLEAF.md   # hướng dẫn này
 
 ## Chỉnh nội dung
 
-- Slide 1 (cover) và S0 (Nội dung) ở `00_cover`; 2–6 ở `01_problem`; 7–24 ở `02_model`; 25–27 ở `03_estimation`; 28–35 ở `04_experiments` (slide 34 = kết quả nhóm reproduce); 36–37 ở `05_demo_qa`; A1–A8 ở `99_appendix`.
-- Slide 36 (Demo) là slide chia chương “05 Demo”, cố ý không có nội dung.
+- Slide 1 (cover) và S0 (Nội dung) ở `00_cover`; 2–6 ở `01_problem`; 7–24 ở `02_model`; 25–34 ở `03_estimation`; 35–42 ở `04_experiments` (slide 41 = kết quả nhóm reproduce); 43–44 ở `05_demo_qa`; A1–A4 ở `99_appendix`.
+- Slide 43 (Demo) là slide chia chương “05 Demo”, cố ý không có nội dung.
 - Font Be Vietnam Pro nằm trong `fonts/`, nên không cần cài thêm font trên Overleaf; chỉ cần compiler là XeLaTeX.
 - Dòng “Nguồn: …” ở chân slide do macro `\papersource{}` vẽ ở vị trí cố định, nên không chiếm chỗ của nội dung. Nếu nội dung quá dài, nó sẽ đè lên dòng nguồn; khi đó hãy cắt bớt chữ, đừng dùng `shrink`.
 - Nếu Overleaf báo thiếu font: kiểm tra lại compiler đã là XeLaTeX chưa.

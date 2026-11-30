@@ -49,23 +49,30 @@
 | 23 | Outlier tensor | II | 0:25 | 14:15 |
 | 24 | Tổng hợp tham số (Def. 4, 5) | II | 0:35 | 14:50 |
 | S3 | Chương 03 | III. Tìm tham số | 0:05 | 14:55 |
-| 25 | Vòng lặp streaming | III | 0:40 | 15:35 |
-| 26 | ModelEstimation | III | 0:50 | 16:25 |
-| 27 | MDL và ModelUpdate | III | 0:50 | 17:15 |
-| S4 | Chương 04 | IV. Thực nghiệm | 0:05 | 17:20 |
-| 28 | Thiết lập thực nghiệm | IV | 0:30 | 17:50 |
-| 29 | Kết quả đầy đủ: Table 3 | IV | 0:25 | 18:15 |
-| 30 | Q1: đọc bảng | IV | 0:25 | 18:40 |
-| 31 | Q2: tốc độ | IV | 0:25 | 19:05 |
-| 32 | Q3: câu chuyện lan truyền | IV | 0:40 | 19:45 |
-| 33 | Ablation | IV | 0:20 | 20:05 |
-| 34 | Kết quả nhóm reproduce | IV | 0:40 | 20:45 |
-| 35 | Takeaways và hạn chế | IV | 0:30 | 21:15 |
-| 36 | **Demo** (slide chương 05) | — | 15:00 | 36:15 |
-| 37 | Cảm ơn / Q&A | — | — | — |
-| S5, A1–A8 | Phụ lục (không tính giờ) | — | — | — |
+| 25 | Cần ước lượng những gì? | III | 0:40 | 15:35 |
+| 26 | Vòng lặp streaming | III | 0:35 | 16:10 |
+| 27 | ModelEstimation (ALS) | III | 0:45 | 16:55 |
+| 28 | Cập nhật θ, w₀ (5) | III | 0:50 | 17:45 |
+| 29 | Cập nhật W(key), W(loc) (6)(7) | III | 0:50 | 18:35 |
+| 30 | Cập nhật θ_s (8)(9) | III | 0:45 | 19:20 |
+| 31 | MDL (10) | III | 0:50 | 20:10 |
+| 32 | Outlier bằng MDL | III | 0:45 | 20:55 |
+| 33 | ModelUpdate và RankUpdate | III | 0:40 | 21:35 |
+| 34 | Pipeline tổng | III | 0:45 | 22:20 |
+| S4 | Chương 04 | IV. Thực nghiệm | 0:05 | 22:25 |
+| 35 | Thiết lập thực nghiệm | IV | 0:30 | 22:55 |
+| 36 | Kết quả đầy đủ: Table 3 | IV | 0:25 | 23:20 |
+| 37 | Q1: đọc bảng | IV | 0:25 | 23:45 |
+| 38 | Q2: tốc độ | IV | 0:25 | 24:10 |
+| 39 | Q3: câu chuyện lan truyền | IV | 0:40 | 24:50 |
+| 40 | Ablation | IV | 0:20 | 25:10 |
+| 41 | Kết quả nhóm reproduce | IV | 0:40 | 25:50 |
+| 42 | Takeaways và hạn chế | IV | 0:30 | 26:20 |
+| 43 | **Demo** (slide chương 05) | — | 15:00 | 41:20 |
+| 44 | Cảm ơn / Q&A | — | — | — |
+| S5, A1–A4 | Phụ lục (không tính giờ) | — | — | — |
 
-Phần paper ước lượng khoảng 21 phút. Chỗ cắt để về 20 phút: slide 11 chỉ nói ví dụ iPhone, slide 15 nói gộp với slide 14, slide 30 chỉ đọc hai hộp kết luận, slide 33 lướt nhanh.
+Phần paper ước lượng khoảng 26 phút (nhóm đã quyết định không giới hạn thời lượng).
 
 ---
 
@@ -147,24 +154,42 @@ Màu dùng thống nhất trong mọi hình: W(core) xanh dương, W(key)/S(key)
 ## PHẦN III — TÌM THAM SỐ
 
 ### Slide S3 — Chương 03: Tìm tham số
-### Slide 25 — Vòng lặp streaming
-### Slide 26 — ModelEstimation: sửa từng nhóm, giữ cố định phần còn lại
-### Slide 27 — MDL và ModelUpdate
+### Slide 25 — Cần ước lượng những gì?
+- Hình Θ = {θ_d, θ_s, X̂_o} tách thành ba nhánh (trend: A, 𝒟, w₀, W(key), W(loc); seasonal: S(time), S(key), S(loc); outlier: phần tử nào khác 0) và khối “cấu trúc” (d_k, d_l, d_s, N).
+- Hai loại ẩn số: giá trị (ModelEstimation, mục 3.2) và cấu trúc (MDL + ModelUpdate, mục 3.3–3.4).
+### Slide 26 — Vòng lặp streaming
+- Giữ như bản của nhóm (Algorithm 1).
+### Slide 27 — ModelEstimation: sửa từng nhóm, giữ cố định phần còn lại
+- Vòng 4 bước, mỗi bước ghi rõ công thức và phần dư nó khớp: θ, w₀ (5); W(key), W(loc) (6)(7); S(·) (8)(9); X̂_o (MDL). Lemma 1.
+### Slide 28 — Cập nhật θ_d (1/2): θ và w₀
+- Công thức (5) toàn chiều ngang với hai ngoặc “trend còn lại của dữ liệu” và “trend do mô hình sinh ra”. Hình vòng lặp đoán → mô phỏng → so sánh → chỉnh; hình đường mô phỏng tiến dần tới dữ liệu qua 3 vòng (minh họa). Levenberg–Marquardt.
+### Slide 29 — Cập nhật θ_d (2/2): W(key) và W(loc)
+- Ý tự nhiên: nhân mỗi phần tử với tỉ số P/Q (thiếu thì tăng, thừa thì giảm, luôn ≥ 0); ví dụ 0.40 × 1.5 = 0.60. Công thức (6)(7) đúng như paper; hình unfold. Nguồn [24] Kim & Choi, CVPR 2007.
+### Slide 30 — Cập nhật θ_s
+- Ý tự nhiên: khóa hai ma trận, ma trận thứ ba là bình phương tối thiểu tuyến tính có nghiệm đóng; hình 3 lượt khóa/giải. Công thức (8)(9). Nguồn [25] Kolda & Bader, SIAM Review 2009.
+### Slide 31 — MDL: nén được càng nhiều thì hiểu được càng nhiều
+- Ý tự nhiên (gửi mô hình + phần sai lệch); công thức (10) với hai ngoặc; biểu đồ cột bit mô hình / bit sai số cho mô hình quá đơn giản, vừa đủ, quá phức tạp; MDL dùng ở ba chỗ. Cost chi tiết ở Phụ lục A2.
+### Slide 32 — Outlier: chỉ giữ những điểm “đáng tiền”
+- Chuỗi phần dư (minh họa) với điểm A (đỉnh lớn) và B (hơi lớn); so sánh bit phải trả để lưu với bit tiết kiệm ở phần sai số: A giữ, B đặt về 0. Công thức ⟨X̂_o⟩; ngưỡng tự xuất hiện.
+### Slide 33 — ModelUpdate và RankUpdate
+- ModelUpdate: so ⟨X;𝓕⟩ với ⟨X;𝓕 ∪ {Θ′}⟩; RankUpdate: 6 ứng viên ±1 quanh (d_k, d_l, d_s); khởi tạo grid search; không cần hyperparameter.
+### Slide 34 — Pipeline tổng của D-Tracker
+- Hình toàn bộ vòng: dữ liệu mới → cửa sổ X_c → ModelEstimation (ALS 4 bước) → Θ′ → ModelUpdate (cost (10), RankUpdate) → 𝓕 → Forecast (f_θ chạy tiếp, Tucker, + seasonal) → X̂_{t_c+L_f} → tuần sau lặp lại. Ba thẻ tóm tắt: ước lượng, cấu trúc, dự báo.
 
 ## PHẦN IV — THỰC NGHIỆM
 
 ### Slide S4 — Chương 04: Thực nghiệm
-### Slide 28 — Thiết lập thực nghiệm
-### Slide 29 — Kết quả đầy đủ: Table 3
-### Slide 30 — Q1: Độ chính xác (đọc bảng)
-### Slide 31 — Q2: Tốc độ
-### Slide 32 — Q3: Đọc được câu chuyện lan truyền
-### Slide 33 — Ablation
-### Slide 34 — Kết quả nhóm reproduce
-### Slide 35 — Takeaways và hạn chế
+### Slide 35 — Thiết lập thực nghiệm
+### Slide 36 — Kết quả đầy đủ: Table 3
+### Slide 37 — Q1: Độ chính xác (đọc bảng)
+### Slide 38 — Q2: Tốc độ
+### Slide 39 — Q3: Đọc được câu chuyện lan truyền
+### Slide 40 — Ablation
+### Slide 41 — Kết quả nhóm reproduce
+### Slide 42 — Takeaways và hạn chế
 
-### Slide 36 — Demo (slide chương 05)
-### Slide 37 — Cảm ơn / Q&A
+### Slide 43 — Demo (slide chương 05)
+### Slide 44 — Cảm ơn / Q&A
 
 ---
 
@@ -172,13 +197,9 @@ Màu dùng thống nhất trong mọi hình: W(core) xanh dương, W(key)/S(key)
 
 ### Slide S5 — Phụ lục (slide chia chương)
 ### Slide A1 — Mode product & unfolding
-### Slide A2 — Interpretability của θ_d
-### Slide A3 — Cập nhật θ, w_0 (5)
-### Slide A4 — Cập nhật W^(key), W^(loc) (6)(7)
-### Slide A5 — Cập nhật S^(·) (8)(9)
-### Slide A6 — Cost MDL đầy đủ (10)
-### Slide A7 — Algorithm 2 (ModelEstimation)
-### Slide A8 — ModelUpdate & RankUpdate
+### Slide A2 — Cost MDL đầy đủ (10)
+### Slide A3 — Algorithm 2 (ModelEstimation)
+### Slide A4 — ModelUpdate & RankUpdate
 
 ---
 
@@ -202,10 +223,10 @@ Màu dùng thống nhất trong mọi hình: W(core) xanh dương, W(key)/S(key)
   parts/00_cover.tex          # slide 1, S0
   parts/01_problem.tex        # slide S1, 2–6
   parts/02_model.tex          # slide S2, 7–24 (macro vẽ \DTcube, \DTmat, \DTgrid, \DTtucker ở đầu file)
-  parts/03_estimation.tex     # slide S3, 25–27
-  parts/04_experiments.tex    # slide S4, 28–35
-  parts/05_demo_qa.tex        # slide 36–37
-  parts/99_appendix.tex       # S5, A1–A8 (\appendix, đánh số A1…)
+  parts/03_estimation.tex     # slide S3, 25–34
+  parts/04_experiments.tex    # slide S4, 35–42
+  parts/05_demo_qa.tex        # slide 43–44
+  parts/99_appendix.tex       # S5, A1–A4 (\appendix, đánh số A1…)
   ```
 - Hình khái niệm (tensor, Tucker, hai bình khuếch tán, vòng ALS, cân MDL) vẽ bằng **TikZ**; hình kết quả **cắt từ paper** (đã có trong `slides/paper_explore/figures/`), ghi nguồn dưới hình.
 - Cập nhật `outline.md`, `README.md`, `sources/source_map.md`, `sources/figure_manifest.tsv`, `scripts/check_deck.py` cho đúng số slide mới.

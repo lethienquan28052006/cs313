@@ -3,16 +3,55 @@
 % ============================================================
 % SLIDE S3
 % ============================================================
-\SectionSlide{03}{CHƯƠNG 3}{Tìm tham số}{}{%
-  \SecItem{3.1}{Vòng lặp streaming}
-  \SecItem{3.2}{ModelEstimation (ALS)}
-  \SecItem{3.3}{MDL và ModelUpdate}}
+\SectionSlide{03}{CHƯƠNG 3}{Tìm tham số}{Ý tưởng trước, công thức sau}{%
+  \SecItem{3.1}{Cần ước lượng những gì}
+  \SecItem{3.2}{ModelEstimation: ALS cho $\theta_d$, $\theta_s$}
+  \SecItem{3.3}{MDL: outlier và chọn cấu trúc}
+  \SecItem{3.4}{ModelUpdate, RankUpdate}
+  \SecItem{3.5}{Pipeline tổng}}
 
 
 % ============================================================
-% SLIDE 25: vòng lặp streaming
+% SLIDE 25: cần ước lượng những gì
 % ============================================================
-\begin{frame}{Vòng lặp streaming}{Tổng quan}
+\begin{frame}{Cần ước lượng những gì?}{3.1 Bài toán ước lượng}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,scale=0.92,every node/.append style={transform shape}]
+  \node[draw=Navy,fill=Panel,rounded corners=1.2mm,font=\small,inner xsep=3mm,minimum height=0.75cm] (th) at (4.2,2.4)
+    {$\Theta=\{\theta_d,\;\theta_s,\;\widehat{\mathcal X}_o\}$ \quad (một giai đoạn)};
+  \node[draw=CoreC,fill=CoreC!10,rounded corners=1.2mm,align=center,font=\scriptsize,text width=3.6cm,minimum height=1.3cm] (d) at (0.6,0.75)
+    {\textbf{$\theta_d$: trend}\\ $A,\ \mathcal D$ (và $w_0$)\\ $W^{(\mathrm{key})},\ W^{(\mathrm{loc})}$};
+  \node[draw=TimeC,fill=TimeC!8,rounded corners=1.2mm,align=center,font=\scriptsize,text width=3.6cm,minimum height=1.3cm] (s) at (4.6,0.75)
+    {\textbf{$\theta_s$: seasonal}\\ $S^{(\mathrm{time})},\ S^{(\mathrm{key})},\ S^{(\mathrm{loc})}$};
+  \node[draw=DTClaret,fill=DTClaret!7,rounded corners=1.2mm,align=center,font=\scriptsize,text width=3.2cm,minimum height=1.3cm] (o) at (8.4,0.75)
+    {\textbf{$\widehat{\mathcal X}_o$: outlier}\\ phần tử nào khác 0?};
+  \draw[dtarrow] (th.south) -- (d.north); \draw[dtarrow] (th.south) -- (s.north); \draw[dtarrow] (th.south) -- (o.north);
+  \node[draw=Accent,dashed,rounded corners=1.2mm,align=center,font=\scriptsize,text width=3.0cm,minimum height=2.6cm] (st) at (12.4,1.45)
+    {\textbf{Cấu trúc}\\[1mm] $d_k,\ d_l$: số nhóm\\ $d_s$: số mẫu mùa vụ\\ $N$: số mô hình trong $\mathcal F$};
+\end{tikzpicture}
+
+\vspace{5mm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+\begin{mathcard}[Giá trị của tham số (khi cấu trúc đã biết)]
+  \small Cho cửa sổ $\mathcal X_c$ và $d_k,d_l,d_s$: tìm $\Theta$ khớp dữ liệu nhất.\\
+  $\rightarrow$ \textbf{ModelEstimation} (ALS), mục 3.2.
+\end{mathcard}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{mathcard}[Cấu trúc của mô hình]
+  \small Chọn $d_k,d_l,d_s$ và lúc nào thêm $\Theta$ mới. Chọn tay thì tốn công, và mô hình đặt trước sẽ lỗi thời khi dữ liệu mới đến.\\
+  $\rightarrow$ \textbf{MDL} + \textbf{ModelUpdate}, mục 3.3--3.4.
+\end{mathcard}
+\end{column}
+\end{columns}
+\vfill
+\end{frame}
+
+% ============================================================
+% SLIDE 26: vòng lặp streaming
+% ============================================================
+\begin{frame}{Vòng lặp streaming}{3.1 Bài toán ước lượng}
 \centering
 \begin{tikzpicture}[x=1cm,y=1cm,node distance=6mm]
   \node[dtbox,minimum width=2.6cm,minimum height=1.6cm,align=center] (a) at (0,0)
@@ -45,68 +84,379 @@
 \end{frame}
 
 % ============================================================
-% SLIDE 26: ModelEstimation
+% SLIDE 27: ModelEstimation = ALS
 % ============================================================
-\begin{frame}{ModelEstimation: sửa từng nhóm, giữ cố định phần còn lại}{Alternating Least Squares}
+\begin{frame}{ModelEstimation: sửa từng nhóm, giữ cố định phần còn lại}{3.2 ModelEstimation (ALS)}
 \begin{columns}[c,onlytextwidth]
-\begin{column}{0.55\textwidth}
+\begin{column}{0.56\textwidth}
 \centering
 \begin{tikzpicture}[x=1cm,y=1cm]
-  \node[dtaccent,minimum width=3.2cm,minimum height=1.1cm,align=center] (t) at (0,1.6)
-    {\small\numcircle{1} Hệ reaction-diffusion};
-  \node[dtaccent,minimum width=3.2cm,minimum height=1.1cm,align=center] (w) at (4.0,1.6)
-    {\small\numcircle{2} Nhân tử từ khóa, địa điểm};
-  \node[dtgold,minimum width=3.2cm,minimum height=1.1cm,align=center] (s) at (4.0,-0.4)
-    {\small\numcircle[DTGold]{3} Nhân tử mùa vụ};
-  \node[dtbox,minimum width=3.2cm,minimum height=1.1cm,align=center] (o) at (0,-0.4)
-    {\small\numcircle[DTClaret]{4} Ngoại lai};
+  \node[draw=CoreC,fill=CoreC!10,rounded corners=1.2mm,minimum width=3.4cm,minimum height=1.15cm,align=center,font=\scriptsize] (t) at (0,1.7)
+    {\numcircle[CoreC]{1} $\theta$, $w_0$ \;(5)\\ khớp $\mathcal X_c-\widehat{\mathcal X}_s-\widehat{\mathcal X}_o$};
+  \node[draw=KeyC,fill=KeyC!10,rounded corners=1.2mm,minimum width=3.4cm,minimum height=1.15cm,align=center,font=\scriptsize] (w) at (4.2,1.7)
+    {\numcircle[KeyC]{2} $W^{(\mathrm{key})}$, $W^{(\mathrm{loc})}$ \;(6)(7)\\ khớp $\mathcal X_c-\widehat{\mathcal X}_s-\widehat{\mathcal X}_o$};
+  \node[draw=TimeC,fill=TimeC!8,rounded corners=1.2mm,minimum width=3.4cm,minimum height=1.15cm,align=center,font=\scriptsize] (s) at (4.2,-0.5)
+    {\numcircle[TimeC]{3} $S^{(\cdot)}$ \;(8)(9)\\ khớp $\mathcal X_c-\widehat{\mathcal X}_d-\widehat{\mathcal X}_o$};
+  \node[draw=DTClaret,fill=DTClaret!7,rounded corners=1.2mm,minimum width=3.4cm,minimum height=1.15cm,align=center,font=\scriptsize] (o) at (0,-0.5)
+    {\numcircle[DTClaret]{4} $\widehat{\mathcal X}_o$ \;(MDL)\\ làm thưa $\mathcal X_c-\widehat{\mathcal X}_d-\widehat{\mathcal X}_s$};
   \draw[dtarrow] (t) -- (w); \draw[dtarrow] (w) -- (s);
   \draw[dtarrow] (s) -- (o); \draw[dtarrow] (o) -- (t);
-  \node[font=\scriptsize,text=DTMuted,align=center] at (2.0,0.6) {lặp đến\\hội tụ};
+  \node[font=\scriptsize,text=DTMuted,align=center] at (2.1,0.6) {lặp đến\\hội tụ};
 \end{tikzpicture}
 \end{column}
-\begin{column}{0.42\textwidth}
-\begin{intuition}[Ý chính]
-  \small Lần lượt cập nhật từng nhóm tham số, trong khi giữ cố định các nhóm còn lại.
+\begin{column}{0.41\textwidth}
+\begin{intuition}[Ý tự nhiên]
+  \small Ba thành phần cùng chia nhau giải thích $\mathcal X_c$. Mỗi lượt, một nhóm tham số được chỉnh để khớp với
+  \textbf{phần dữ liệu mà hai thành phần kia chưa giải thích}, các nhóm khác giữ nguyên.
 \end{intuition}
 \vspace{2mm}
 \begin{questioncard}
-  \small Ngoại lai không cần đặt ngưỡng tay: chỉ giữ những phần tử làm \textbf{giảm tổng chi phí}, các phần tử còn lại đặt bằng 0.
+  \small Mỗi bước con dễ hơn bài toán gốc: có bước có nghiệm đóng, có bước chỉ cần vài vòng lặp.
 \end{questioncard}
+\vspace{2mm}
+\begin{takeaway}[Độ phức tạp (Lemma 1)]
+  \small $O(d_k d_l^2+k\,d_k+l\,d_l)$: không phụ thuộc độ dài luồng.
+\end{takeaway}
 \end{column}
 \end{columns}
 \vfill
 \end{frame}
 
 % ============================================================
-% SLIDE 27: MDL và ModelUpdate
+% SLIDE 28: cập nhật theta và w0
 % ============================================================
-\begin{frame}{MDL và ModelUpdate}{Chọn cấu trúc, thích nghi}
+\begin{frame}{Cập nhật $\theta_d$ (1/2): hệ phản ứng--khuếch tán $\theta$ và $w_0$}{3.2 ModelEstimation (ALS)}
+\formula[5]{\{\theta,w_0\}=\arg\min_{\theta',w_0'}\Big\|\underbrace{\mathcal X_c-\widehat{\mathcal X}_s-\widehat{\mathcal X}_o}_{\text{trend còn lại của dữ liệu}}
+-\underbrace{f_\theta(\theta',w_0',L_c)\times_{\mathrm{key}}W^{(\mathrm{key})}\times_{\mathrm{loc}}W^{(\mathrm{loc})}}_{\text{trend do mô hình sinh ra}}\Big\|}
+\vspace{3mm}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.47\textwidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[dtaccent,font=\scriptsize,align=center,minimum height=0.7cm] (g) at (0,1.5) {đoán $\theta$, $w_0$};
+  \node[draw=CoreC,fill=CoreC!10,rounded corners=1.2mm,font=\scriptsize,align=center,minimum height=0.7cm] (sim) at (3.6,1.5) {$f_\theta\rightarrow\mathcal W^{(\mathrm{core})}$\\ $\rightarrow$ Tucker $\rightarrow\widehat{\mathcal X}_d$};
+  \node[draw=Navy,fill=Panel,rounded corners=1.2mm,font=\scriptsize,align=center,minimum height=0.7cm] (cmp) at (3.6,0) {so với trend\\ còn lại của dữ liệu};
+  \node[draw=Accent,fill=AccentSoft,rounded corners=1.2mm,font=\scriptsize,align=center,minimum height=0.7cm] (adj) at (0,0) {chỉnh $\theta$, $w_0$\\ cho sai số giảm};
+  \draw[dtarrow] (g) -- (sim); \draw[dtarrow] (sim) -- (cmp); \draw[dtarrow] (cmp) -- (adj); \draw[dtarrow] (adj) -- (g);
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.50\textwidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=0.5cm]
+  \draw[->,Muted] (0,0) -- (5.0,0) node[right,font=\scriptsize] {$t$};
+  \foreach \x/\y in {0.2/0.62,0.6/0.8,1.0/0.85,1.4/1.1,1.8/1.18,2.2/1.42,2.6/1.5,3.0/1.75,3.4/1.92,3.8/2.05,4.2/2.35,4.6/2.48}
+    \fill[Muted!60] (\x,\y) circle (0.05);
+  \draw[CoreC!30,line width=1pt] plot[domain=0:4.6,samples=30] (\x,{0.6+0.12*\x});
+  \draw[CoreC!60,line width=1pt] plot[domain=0:4.6,samples=30] (\x,{0.6+0.28*\x});
+  \draw[CoreC,line width=1.4pt] plot[domain=0:4.6,samples=30] (\x,{0.55+0.32*\x+0.012*\x*\x});
+  \node[font=\scriptsize,text=CoreC!40,anchor=west] at (4.7,1.15) {vòng 1};
+  \node[font=\scriptsize,text=CoreC!70,anchor=west] at (4.7,1.9) {vòng 2};
+  \node[font=\scriptsize,text=CoreC,anchor=west] at (4.7,2.65) {vòng 3};
+  \node[font=\scriptsize,text=Muted,anchor=west] at (0,3.3) {chấm xám: trend còn lại (minh họa)};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\vspace{3mm}
+\begin{itemize}\small
+  \item Cố định $W^{(\mathrm{key})}$, $W^{(\mathrm{loc})}$, $\theta_s$, $\widehat{\mathcal X}_o$; chỉ chỉnh $A$, $\mathcal D$, $w_0$ (chỉ $d_kd_l+d_kd_l^2$ số, chi phí $O(d_kd_l^2)$).
+  \item $f_\theta$ là nghiệm phương trình vi phân, \textbf{phi tuyến} theo $\theta$ $\Rightarrow$ bình phương tối thiểu phi tuyến, giải bằng \textbf{Levenberg--Marquardt}:
+    gần nghiệm thì đi như Gauss--Newton (nhanh), xa nghiệm thì như gradient descent (an toàn).
+\end{itemize}
+\vfill
+\end{frame}
+
+% ============================================================
+% SLIDE 29: cập nhật W(key), W(loc)
+% ============================================================
+\begin{frame}{Cập nhật $\theta_d$ (2/2): $W^{(\mathrm{key})}$ và $W^{(\mathrm{loc})}$}{3.2 ModelEstimation (ALS)}
 \begin{columns}[T,onlytextwidth]
-\begin{column}{0.48\textwidth}
-\begin{mathcard}[MDL]
-  \small Càng nén được dữ liệu thì càng học được nhiều quy luật nằm bên dưới.\\[1mm]
-  Tổng chi phí = chi phí lưu mô hình + chi phí lưu sai số.
-\end{mathcard}
+\begin{column}{0.47\textwidth}
+\begin{intuition}[Ý tự nhiên: nhân với một tỉ số]
+  \small Mỗi phần tử của $W$ được \textbf{nhân} với tỉ số $P/Q$:
+  $P$ là mức ``dữ liệu đòi hỏi'', $Q$ là mức ``mô hình đang cho''.
+  Thiếu ($P>Q$) thì tăng, thừa ($P<Q$) thì giảm, vừa ($P=Q$) thì đứng yên.
+  Chỉ nhân với số dương nên $W$ \textbf{luôn} $\ge 0$.
+\end{intuition}
 \vspace{2mm}
-\begin{takeaway}[MDL dùng ở 3 chỗ]
-  \small\numcircle{1} Giữ phần tử nào làm \textbf{ngoại lai}.\\[0.5mm]
-  \numcircle{2} Chọn số chiều \textbf{$d_k,d_l,d_s$}.\\[0.5mm]
-  \numcircle{3} Có nên \textbf{đổi mô hình} không.
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=KeyC!70!black,fill=KeyC!25,minimum size=0.75cm,font=\scriptsize] (a) at (0,0) {0.40};
+  \node[font=\small] at (0.85,0) {$\times$};
+  \node[font=\small] at (1.75,0) {$\dfrac{P}{Q}=\dfrac{1.5}{1.0}$};
+  \node[font=\small] at (2.75,0) {$=$};
+  \node[draw=KeyC!70!black,fill=KeyC!45,minimum size=0.75cm,font=\scriptsize] (b) at (3.5,0) {0.60};
+  \node[font=\scriptsize,text=Muted] at (1.75,-0.75) {mô hình đang thiếu $\Rightarrow$ tăng (số minh họa)};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.50\textwidth}
+\begin{formulabox}
+  \small
+  \eqline[6]{\begin{aligned}
+  P^{(\mathrm{m})}&=\max\big(\epsilon,\;X_d^{(\mathrm{m})}\cdot G^{(\mathrm{m})}\big)\\
+  Q^{(\mathrm{m})}&=\max\big(\epsilon,\;W^{(\mathrm{m})}\cdot G^{(\mathrm{m})}\cdot G^{(\mathrm{m})\top}\big)\\
+  W^{(\mathrm{m})}&\leftarrow W^{(\mathrm{m})}\otimes P^{(\mathrm{m})}\oslash Q^{(\mathrm{m})}
+  \end{aligned}}
+  \vspace{1mm}
+  \eqline[7]{\begin{aligned}
+  X_d^{(\mathrm{m})}&=\mathrm{unfold}(\mathcal X_c-\widehat{\mathcal X}_s-\widehat{\mathcal X}_o,\ \mathrm{m})\\
+  G^{(\mathrm{m})}&=\mathrm{unfold}(\mathcal W^{(\mathrm{core})}\times_{\bar{\mathrm m}}W^{(\bar{\mathrm m})},\ \mathrm{m})
+  \end{aligned}}
+\end{formulabox}
+{\scriptsize m là key hoặc loc, $\bar{\mathrm m}$ là mode còn lại; $\otimes$, $\oslash$: nhân, chia từng phần tử; $\epsilon$: hằng số nhỏ.\par}
+\vspace{1mm}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \DTcube{Navy}{0}{0}{1.4}{0.9}{0.6}
+  \node[tinylabel] at (0.7,-0.2) {tensor};
+  \draw[dtarrow] (2.0,0.45) -- node[above,font=\scriptsize]{unfold} (2.9,0.45);
+  \foreach \i in {0,1,2} \DTmat{Navy}{3.1+\i*0.75}{0}{0.7}{0.9}
+  \node[tinylabel] at (4.2,-0.2) {các lát cắt xếp cạnh nhau thành ma trận};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\vfill
+{\scriptsize\color{Muted}Dựa trên [24] Y.-D. Kim, S. Choi. \emph{Nonnegative Tucker Decomposition}. CVPR 2007. Khởi tạo $W^{(\mathrm{key})}$, $W^{(\mathrm{loc})}$ cũng bằng NTD.\par}
+\end{frame}
+
+% ============================================================
+% SLIDE 30: cập nhật theta_s
+% ============================================================
+\begin{frame}{Cập nhật $\theta_s$: $S^{(\mathrm{time})}$, $S^{(\mathrm{key})}$, $S^{(\mathrm{loc})}$}{3.2 ModelEstimation (ALS)}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.47\textwidth}
+\begin{intuition}[Ý tự nhiên: khóa hai, giải một]
+  \small Tìm cả ba ma trận cùng lúc thì khó. Nhưng nếu \textbf{khóa hai} ma trận lại, ma trận thứ ba chỉ còn là
+  một bài \textbf{bình phương tối thiểu tuyến tính}, có nghiệm đóng (dùng giả nghịch đảo). Xoay vòng ba ma trận đến khi hội tụ.
+\end{intuition}
+\vspace{3mm}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \foreach \row/\solve in {0/1,1/2,2/3} {
+    \node[tinylabel,anchor=east] at (-0.1,{-\row*0.62}) {lượt \the\numexpr\row+1\relax};
+    \foreach \m/\c/\lab in {1/TimeC/time,2/KeyC/key,3/LocC/loc} {
+      \ifnum\m=\solve
+        \node[draw=\c!80!black,fill=\c!45,rounded corners=1pt,font=\tiny\bfseries,minimum width=1.25cm,minimum height=0.42cm]
+          at ({(\m-1)*1.45+0.62},{-\row*0.62}) {giải $S^{(\mathrm{\lab})}$};
+      \else
+        \node[draw=\c!50,fill=\c!8,rounded corners=1pt,font=\tiny,text=Muted,minimum width=1.25cm,minimum height=0.42cm]
+          at ({(\m-1)*1.45+0.62},{-\row*0.62}) {khóa $S^{(\mathrm{\lab})}$};
+      \fi
+    }
+  }
+  \draw[dtdash] (4.6,-1.24) to[out=0,in=0] node[right,font=\tiny,text=Muted]{lặp} (4.6,0);
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.50\textwidth}
+\begin{formulabox}
+  \small
+  \eqline[8]{\begin{aligned}
+  U^{(\mathrm m)}&=\bigodot_{i\neq \mathrm m}S^{(i)},\qquad
+  V^{(\mathrm m)}=\mathop{\scalebox{1.2}{$\otimes$}}_{i\neq \mathrm m}S^{(i)\top}S^{(i)}\\
+  S^{(\mathrm m)}&=X_s^{(\mathrm m)}\,U^{(\mathrm m)}\,V^{(\mathrm m)\dagger}
+  \end{aligned}}
+  \vspace{1mm}
+  \eqline[9]{X_s^{(\mathrm m)}=\mathrm{unfold}(\mathcal X_c-\widehat{\mathcal X}_d-\widehat{\mathcal X}_o,\ \mathrm m)}
+\end{formulabox}
+{\scriptsize m chạy qua $M=\{\mathrm{time},\mathrm{key},\mathrm{loc}\}$; $\odot$: tích Khatri--Rao; $\otimes$: nhân từng phần tử (ký hiệu của paper); $\dagger$: giả nghịch đảo Moore--Penrose.\par}
+\vspace{2mm}
+\begin{questioncard}
+  \small $X_s^{(\mathrm m)}$: phần dữ liệu mà trend và outlier chưa giải thích, trải thành ma trận theo mode m. $U^{(\mathrm m)}$, $V^{(\mathrm m)}$ chỉ dùng hai ma trận đang bị khóa.
+\end{questioncard}
+\end{column}
+\end{columns}
+\vfill
+{\scriptsize\color{Muted}Dựa trên [25] T.~G. Kolda, B.~W. Bader. \emph{Tensor Decompositions and Applications}. SIAM Review, 2009 (CP-ALS).\par}
+\end{frame}
+
+% ============================================================
+% SLIDE 31: MDL
+% ============================================================
+\begin{frame}{MDL: nén được càng nhiều thì hiểu được càng nhiều}{3.3 Automatic tensor compression}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.47\textwidth}
+\begin{intuition}[Ý tự nhiên]
+  \small Gửi dữ liệu với ít bit nhất: gửi \textbf{mô hình}, rồi gửi \textbf{phần sai lệch}. Dữ liệu càng có quy luật thì tổng số bit càng ít.
+\end{intuition}
+\vspace{2mm}
+\formula[10]{\langle\mathcal X;\mathcal F\rangle=
+  \underbrace{\langle\mathcal F\rangle}_{\text{bit lưu mô hình}}+
+  \underbrace{\langle\mathcal X\mid\mathcal F\rangle}_{\text{bit lưu sai số}}}
+\vspace{1mm}
+\begin{itemize}\small
+  \item $\langle\mathcal F\rangle$: mỗi số khác 0 trả tiền cho \textbf{vị trí} (vài $\log$) và \textbf{giá trị} ($c_F=32$ bit); chi tiết ở Phụ lục A2.
+  \item $\langle\mathcal X\mid\mathcal F\rangle=\sum_x -\log_2 p_{\mu,\sigma}(x-\hat x_d-\hat x_s-\hat x_o)$: sai số càng lớn càng tốn bit.
+\end{itemize}
+\end{column}
+\begin{column}{0.50\textwidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=0.72cm]
+  \foreach \x/\m/\e/\lab in {0/0.5/3.0/quá đơn giản,1.7/1.1/1.0/vừa đủ,3.4/2.6/0.5/quá phức tạp} {
+    \fill[Accent!45] (\x,0) rectangle ++(1.1,\m);
+    \fill[DTClaret!35] (\x,\m) rectangle ++(1.1,\e);
+    \draw[Navy!60] (\x,0) rectangle ++(1.1,{\m+\e});
+    \node[font=\scriptsize,align=center,text width=1.6cm] at (\x+0.55,-0.35) {\lab};
+    \node[font=\scriptsize\bfseries,text=Navy] at (\x+0.55,{\m+\e+0.22}) {\pgfmathparse{\m+\e}\pgfmathprintnumber[fixed,precision=1]{\pgfmathresult}};
+  }
+  \draw[dtarrow] (2.25,3.5) -- (2.25,2.4);
+  \node[font=\scriptsize\bfseries,text=Accent] at (2.25,3.75) {tổng nhỏ nhất};
+  \fill[Accent!45] (0,-1.2) rectangle ++(0.3,0.3); \node[font=\scriptsize,anchor=west] at (0.35,-1.05) {bit mô hình};
+  \fill[DTClaret!35] (2.1,-1.2) rectangle ++(0.3,0.3); \node[font=\scriptsize,anchor=west] at (2.45,-1.05) {bit sai số (minh họa)};
+\end{tikzpicture}
+\vspace{2mm}
+\begin{takeaway}[Một thước đo, dùng ở ba chỗ]
+  \small\numcircle{1} phần tử nào là \textbf{outlier}\quad
+  \numcircle{2} chọn \textbf{$d_k,d_l,d_s$}\quad
+  \numcircle{3} có \textbf{đổi mô hình} không
 \end{takeaway}
 \end{column}
-\begin{column}{0.48\textwidth}
-\begin{mathcard}[ModelUpdate]
-  \small Thêm $\Theta'$ vào tập mô hình nếu việc đó làm giảm tổng chi phí; khi đó ta chuyển sang mô hình mới.
-\end{mathcard}
-\vspace{2mm}
-\begin{mathcard}[RankUpdate]
-  \small Mỗi lần chỉ thử đổi một trong $d_k,d_l,d_s$ đúng một đơn vị, vì cấu trúc được giả định thay đổi từ từ.
-\end{mathcard}
-\vspace{2mm}
-\begin{intuition}[Kết quả]
-  \small Nhờ vậy D-Tracker không cần hyperparameter.
+\end{columns}
+\vfill
+\end{frame}
+
+% ============================================================
+% SLIDE 32: outlier bằng MDL
+% ============================================================
+\begin{frame}{Outlier: chỉ giữ những điểm ``đáng tiền''}{3.3 Automatic tensor compression}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.53\textwidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[font=\scriptsize,anchor=west,text=Muted] at (0,2.35) {phần dư $\mathcal X_c-\widehat{\mathcal X}_d-\widehat{\mathcal X}_s$ (minh họa)};
+  \fill[Panel] (0,-0.45) rectangle (6.2,0.45);
+  \draw[->,Muted] (0,0) -- (6.4,0) node[right,font=\scriptsize] {$t$};
+  \foreach \x/\y in {0.2/0.15,0.5/-0.2,0.8/0.25,1.1/-0.1,1.4/0.3,1.7/-0.25,2.0/0.1,2.6/-0.15,2.9/0.2,3.2/-0.3,3.5/0.12,4.1/-0.18,4.4/0.22,4.7/-0.08,5.0/0.28,5.3/-0.22,5.6/0.1,5.9/-0.12}
+    \draw[Muted,line width=1.2pt] (\x,0) -- (\x,\y);
+  \draw[DTClaret,line width=2pt] (2.3,0) -- (2.3,1.9);
+  \fill[DTClaret] (2.3,1.9) circle (0.07);
+  \draw[LocC,line width=1.6pt] (3.8,0) -- (3.8,0.62);
+  \node[font=\scriptsize,text=DTClaret,anchor=west,align=left] at (2.4,1.75) {A: đỉnh lớn};
+  \node[font=\scriptsize,text=LocC!80!black,anchor=west] at (3.9,0.75) {B: hơi lớn};
+  \node[font=\scriptsize,text=Muted,anchor=west] at (4.6,-0.65) {dải nhiễu bình thường};
+\end{tikzpicture}
+
+\vspace{3mm}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \foreach \y/\lab/\keep/\save/\res in {0/A/1.4/4.2/giữ làm outlier,-0.75/B/1.4/0.9/đặt về 0} {
+    \node[font=\scriptsize\bfseries,anchor=east] at (-0.1,\y) {\lab};
+    \fill[Accent!45] (0,{\y-0.12}) rectangle ++(\keep,0.24);
+    \fill[KeyC!45] (0,{\y-0.36}) rectangle ++(\save,0.2);
+    \node[font=\scriptsize,anchor=west] at (4.4,\y-0.12) {$\Rightarrow$ \textbf{\res}};
+  }
+  \fill[Accent!45] (0,-1.55) rectangle ++(0.3,0.18); \node[font=\tiny,anchor=west] at (0.35,-1.46) {bit phải trả để lưu điểm đó};
+  \fill[KeyC!45] (3.0,-1.55) rectangle ++(0.3,0.18); \node[font=\tiny,anchor=west] at (3.35,-1.46) {bit tiết kiệm ở phần sai số};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.44\textwidth}
+\begin{intuition}[Ý tự nhiên]
+  \small Lưu một điểm làm outlier \textbf{tốn bit} (vị trí + giá trị).
+  Nhưng điểm đó không còn nằm trong phần sai số nữa, nên \textbf{tiết kiệm bit} mã hóa sai số.
+  Chỉ giữ khi tiết kiệm $>$ chi phí. ``Ngưỡng'' tự xuất hiện, \textbf{không cần đặt tay}.
 \end{intuition}
+\vspace{2mm}
+\begin{mathcard}[Hai đại lượng được so sánh]
+  \scriptsize
+  Chi phí lưu: $\langle\widehat{\mathcal X}_o\rangle=|\widehat{\mathcal X}_o|(\log n+\log k+\log l+c_F)+\log^*|\widehat{\mathcal X}_o|$\\[1mm]
+  Tiết kiệm: phần giảm của $-\log_2 p_{\mu,\sigma}(\text{sai số})$; sai số càng xa $\mu$ thì giảm càng nhiều.
+\end{mathcard}
+\end{column}
+\end{columns}
+\vfill
+\end{frame}
+
+% ============================================================
+% SLIDE 33: ModelUpdate và RankUpdate
+% ============================================================
+\begin{frame}{ModelUpdate và RankUpdate: dùng cùng thước đo}{3.4 ModelUpdate}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.53\textwidth}
+\softlabel{ModelUpdate: có đổi mô hình không?}\par
+\vspace{1mm}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \fill[CoreC!14] (0,0) rectangle (2.4,0.5); \node[font=\scriptsize] at (1.2,0.25) {$\Theta_1$};
+  \fill[TimeC!12] (2.4,0) rectangle (4.4,0.5); \node[font=\scriptsize] at (3.4,0.25) {$\Theta_2$};
+  \fill[Panel] (4.4,0) rectangle (6.2,0.5); \node[font=\scriptsize] at (5.3,0.25) {$\mathcal X_c$ mới};
+  \draw[Rule] (0,0) rectangle (6.2,0.5);
+  \node[draw=Accent,fill=AccentSoft,rounded corners=1pt,font=\scriptsize,inner sep=2pt] (cand) at (5.3,1.25) {ứng viên $\Theta'$};
+  \draw[dtarrow] (5.3,0.55) -- (cand.south);
+  % cost bars
+  \fill[DTClaret!35] (0.8,-1.9) rectangle ++(1.0,1.15); \node[font=\scriptsize,align=center] at (1.3,-2.25) {$\langle\mathcal X;\mathcal F\rangle$};
+  \fill[KeyC!40] (3.0,-1.9) rectangle ++(1.0,0.8); \node[font=\scriptsize,align=center] at (3.5,-2.25) {$\langle\mathcal X;\mathcal F\cup\{\Theta'\}\rangle$};
+  \node[font=\scriptsize,anchor=west,align=left,text width=2.2cm] at (4.35,-1.45) {rẻ hơn $\Rightarrow$ thêm $\Theta'$, sang giai đoạn mới};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.44\textwidth}
+\softlabel{RankUpdate: có đổi $d_k,d_l,d_s$ không?}\par
+\vspace{1mm}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=Navy,fill=Panel,rounded corners=1.2mm,font=\scriptsize] (c) at (0,0) {$(d_k,d_l,d_s)$};
+  \foreach \a/\lab in {90/{d_k{+}1},30/{d_l{+}1},-30/{d_s{+}1},-90/{d_k{-}1},-150/{d_l{-}1},150/{d_s{-}1}} {
+    \node[draw=Accent!60,fill=white,rounded corners=1pt,font=\tiny] (n\a) at (\a:1.55) {$\lab$};
+    \draw[Accent!60] (c) -- (n\a);
+  }
+\end{tikzpicture}
+
+\vspace{1mm}
+{\small Chỉ thử đổi \textbf{một} giá trị đúng $\pm1$ (giả định cấu trúc đổi từ từ), chạy ModelEstimation cho từng ứng viên, giữ cái có cost nhỏ nhất.\par}
+\end{column}
+\end{columns}
+
+\vspace{3mm}
+\begin{takeaway}[Kết quả]
+  \small Khởi tạo một lần bằng grid search $(d_k,d_l)\in[2,4]$, $d_s\in[0,4]$ theo cost (10); sau đó mọi thứ tự cập nhật $\Rightarrow$ D-Tracker \textbf{không cần hyperparameter}.
+\end{takeaway}
+\vfill
+\end{frame}
+
+% ============================================================
+% SLIDE 34: pipeline tổng
+% ============================================================
+\begin{frame}{Pipeline tổng của D-Tracker}{3.5 Pipeline tổng}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % input
+  \node[dtbox,align=center,font=\scriptsize,minimum height=1.0cm,text width=1.7cm] (in) at (0,0) {dữ liệu mới\\ $X_{t_c+1}$\\ $\rightarrow$ cửa sổ $\mathcal X_c$};
+  % ModelEstimation block
+  \node[draw=Accent,dashed,rounded corners=2mm,minimum width=4.6cm,minimum height=3.2cm] (me) at (3.9,0) {};
+  \node[font=\scriptsize\bfseries,text=Accent] at (3.9,1.85) {ModelEstimation (ALS)};
+  \node[draw=CoreC,fill=CoreC!10,rounded corners=1pt,font=\tiny,minimum width=1.9cm,minimum height=0.55cm] (e1) at (2.75,0.8) {$\theta,w_0$ (5)};
+  \node[draw=KeyC,fill=KeyC!10,rounded corners=1pt,font=\tiny,minimum width=1.9cm,minimum height=0.55cm] (e2) at (5.05,0.8) {$W^{(\mathrm{key})},W^{(\mathrm{loc})}$ (6)};
+  \node[draw=TimeC,fill=TimeC!8,rounded corners=1pt,font=\tiny,minimum width=1.9cm,minimum height=0.55cm] (e3) at (5.05,-0.55) {$S^{(\cdot)}$ (8)};
+  \node[draw=DTClaret,fill=DTClaret!7,rounded corners=1pt,font=\tiny,minimum width=1.9cm,minimum height=0.55cm] (e4) at (2.75,-0.55) {$\widehat{\mathcal X}_o$ (MDL)};
+  \draw[-{Latex[length=1.5mm]},Muted] (e1) -- (e2); \draw[-{Latex[length=1.5mm]},Muted] (e2) -- (e3);
+  \draw[-{Latex[length=1.5mm]},Muted] (e3) -- (e4); \draw[-{Latex[length=1.5mm]},Muted] (e4) -- (e1);
+  \node[font=\tiny,text=Muted] at (3.9,-1.25) {lặp đến hội tụ $\Rightarrow$ ứng viên $\Theta'$};
+  % ModelUpdate block
+  \node[draw=Accent,dashed,rounded corners=2mm,minimum width=3.1cm,minimum height=3.2cm] (mu) at (8.15,0) {};
+  \node[font=\scriptsize\bfseries,text=Accent] at (8.15,1.85) {ModelUpdate (MDL)};
+  \node[draw=Navy,fill=Panel,rounded corners=1pt,font=\tiny,align=center,text width=2.5cm] at (8.15,0.6) {cost (10) giảm?\\ có: thêm $\Theta'$ vào $\mathcal F$};
+  \node[draw=Navy,fill=Panel,rounded corners=1pt,font=\tiny,align=center,text width=2.5cm] at (8.15,-0.55) {RankUpdate\\ $d_k,d_l,d_s$ $\pm1$};
+  % forecast block
+  \node[draw=Accent,fill=AccentSoft,rounded corners=2mm,align=center,font=\scriptsize,text width=2.6cm,minimum height=3.2cm] (fc) at (11.9,0)
+    {\textbf{Forecast}\\[1mm] $f_\theta$ chạy tiếp từ $w(t_c)$\\ $\downarrow$\\ $\times_{\mathrm{key}}W^{(\mathrm{key})}\times_{\mathrm{loc}}W^{(\mathrm{loc})}$\\ $\downarrow$\\ $+$ seasonal\\ $\downarrow$\\ $\widehat X_{t_c+L_f}$};
+  \draw[dtarrow] (in) -- (me);
+  \draw[dtarrow] (me) -- node[above,font=\tiny]{$\Theta'$} (mu);
+  \draw[dtarrow] (mu) -- node[above,font=\tiny]{$\mathcal F$} (fc);
+  \draw[dtdash] (fc.south) -- ++(0,-0.55) -| node[pos=0.25,below,font=\scriptsize,text=Muted]{tuần sau: $t_c\leftarrow t_c+1$, lặp lại} (in.south);
+\end{tikzpicture}
+
+\vspace{6mm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.32\textwidth}
+\begin{questioncard}
+  \small\textbf{Ước lượng} $\Theta$: ALS, mỗi nhóm khớp phần dư của nhóm khác.
+\end{questioncard}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{questioncard}
+  \small\textbf{Cấu trúc}: MDL chọn outlier, $d_k,d_l,d_s$ và thời điểm đổi mô hình.
+\end{questioncard}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{questioncard}
+  \small\textbf{Dự báo}: chạy tiếp hệ phản ứng--khuếch tán rồi chiếu về dữ liệu thật.
+\end{questioncard}
 \end{column}
 \end{columns}
 \vfill
