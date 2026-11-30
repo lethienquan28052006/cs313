@@ -27,31 +27,32 @@ Bảng đối chiếu từng slide với paper. Mọi số liệu trên slide đ
 | 16 | $\times_{\mathrm{key}}$, $\times_{\mathrm{loc}}$; pipeline dự báo | Eq. (2); Figure 1(b); Algorithm 1 | Độ đậm liên kết là minh họa; paper không mô tả chi tiết cách kéo dài seasonal |
 | 17 | Definition 2 | Def. 2 | Số tham số Device tính từ $d_k=3$, $d_l=2$, $k=8$, $l=50$ |
 | 18 | Tính diễn giải của $\theta_d$ | Đoạn “Interpretability of $\theta_d$” sau Def. 2 | Paper không đánh số; hình và ví dụ đọc là minh họa của nhóm |
-| 19 | Seasonal tensor | Eq. (4); Figure 2 | Hình rank-1 là cách nhóm vẽ lại |
-| 20 | $S^{(\mathrm{time})}$, $S^{(\mathrm{key})}$, $S^{(\mathrm{loc})}$ | Eq. (4), Def. 3 | Đường cong và heatmap là minh họa |
-| 21 | Khôi phục $\hat x^s_{uv}(t)$, Def. 3 | Eq. (4), Def. 3 | |
-| 22 | Outlier thưa | §3.3 (outlier tensor), §4.1.3 | Chuỗi có đỉnh là minh họa |
-| 23 | Def. 4–5, đổi mô hình | Def. 4–5 | |
-| 24 | Algorithm 1 | §4, Algorithm 1 | |
-| 25 | ALS, LM, multiplicative update, CP-ALS, sparsify | §4.1.1–4.1.3, Eq. (5)(6)(8), footnote 1, Lemma 1 | |
-| 26 | MDL, ModelUpdate, RankUpdate | §4.2; §4.3 | |
-| 27 | Dataset, $L_c$, $L_f$, baseline, metric | §5; Table 4; Appendix B.1 | |
-| 28 | Table 3 đầy đủ | Table 3; Appendix B.1 | Script kiểm tra 18/18 dòng |
-| 29 | Table 3 rút gọn; “tới 57%” | Table 3; §1 | 57% = Covid-19, $L_f=7$: 1 − 0.47/1.10 |
-| 30 | Scalability, “tới 8.0×” | Figure 4; §5 Q2; §1 | |
-| 31 | Diễn giải Device; pandas | §1.1, Figure 1(b); §5 Q3, Figure 5 | |
-| 32 | Ablation | Figure 3; §5 “Ablation study” | |
-| 33 | Kết quả nhóm reproduce | Cột Paper: Table 3 (D-Tracker, $L_f$ giữa) | Cột Nhóm là kết quả nhóm chạy lại |
-| 34 | Takeaways; hạn chế | §6 | Hạn chế là nhận xét của nhóm |
+| 19 | Seasonal tensor: công thức và giải thích | Eq. (4) | “Chu kỳ” là cách diễn giải của nhóm; paper gọi là seasonal pattern |
+| 20 | Chồng lấn các mẫu mùa vụ | Eq. (4) | Đường cong và tỉ lệ (0.8, 0.7, 0.3, 0.8) là minh họa |
+| 21 | Khôi phục $\hat x^s_{uv}(t)$ | Eq. (4) viết theo từng phần tử | Paper không đánh số công thức này |
+| 22 | Definition 3 | Def. 3 | Số lượng lưu trữ tính từ Table 4 và $d_s=2$ |
+| 23 | Outlier thưa | §3.3 (outlier tensor), §4.1.3 | Chuỗi có đỉnh là minh họa |
+| 24 | Def. 4–5, đổi mô hình | Def. 4–5 | |
+| 25 | Algorithm 1 | §4, Algorithm 1 | |
+| 26 | ALS, LM, multiplicative update, CP-ALS, sparsify | §4.1.1–4.1.3, Eq. (5)(6)(8), footnote 1, Lemma 1 | |
+| 27 | MDL, ModelUpdate, RankUpdate | §4.2; §4.3 | |
+| 28 | Dataset, $L_c$, $L_f$, baseline, metric | §5; Table 4; Appendix B.1 | |
+| 29 | Table 3 đầy đủ | Table 3; Appendix B.1 | Script kiểm tra 18/18 dòng |
+| 30 | Table 3 rút gọn; “tới 57%” | Table 3; §1 | 57% = Covid-19, $L_f=7$: 1 − 0.47/1.10 |
+| 31 | Scalability, “tới 8.0×” | Figure 4; §5 Q2; §1 | |
+| 32 | Diễn giải Device; pandas | §1.1, Figure 1(b); §5 Q3, Figure 5 | |
+| 33 | Ablation | Figure 3; §5 “Ablation study” | |
+| 34 | Kết quả nhóm reproduce | Cột Paper: Table 3 (D-Tracker, $L_f$ giữa) | Cột Nhóm là kết quả nhóm chạy lại |
+| 35 | Takeaways; hạn chế | §6 | Hạn chế là nhận xét của nhóm |
 | A1–A8 | Công thức đầy đủ | Eq. (2)–(10); Appendix A.1–A.4 | |
 
 ## Đối chiếu tự động Table 3
 
-Bảng ở slide 28, 29 và cột Paper ở slide 33 được so với text trích từ `paper.pdf` (`pdftotext`). Thứ tự cột của paper: D-Tracker, DISMO, FluxCube, PatchTST, Autoformer, DeepAR, LaST, CoST; mỗi phương pháp có MAE ×3 rồi RMSE ×3. Kết quả: 18/18 dòng khớp. Ô tô đậm đúng là giá trị nhỏ nhất theo từng metric, và D-Tracker có MAE nhỏ nhất ở cả 18 dòng.
+Bảng ở slide 29, 30 và cột Paper ở slide 34 được so với text trích từ `paper.pdf` (`pdftotext`). Thứ tự cột của paper: D-Tracker, DISMO, FluxCube, PatchTST, Autoformer, DeepAR, LaST, CoST; mỗi phương pháp có MAE ×3 rồi RMSE ×3. Kết quả: 18/18 dòng khớp. Ô tô đậm đúng là giá trị nhỏ nhất theo từng metric, và D-Tracker có MAE nhỏ nhất ở cả 18 dòng.
 
 ## Đánh số công thức
 
-Số "(n)" canh phải trên slide lấy đúng theo paper (đã kiểm bằng cách render trang 4–6 của PDF): (1) slide 7, (2) slide 9, (3) slide 12, (4) slide 19, (5) A3, , (6)(7) A4, (8)(9) A5. Công thức (10) hiện không có trên slide nào vì slide 26 (MDL) không còn ghi tổng cost. Các công thức paper không đánh số (dạng tổng quát của phản ứng–khuếch tán ở §3.2, công thức diễn giải sau Def. 2, các biểu thức cost chi tiết ở §4.2) và các công thức do nhóm viết thêm (ví dụ $\hat x_{uv}(t)$ và công thức diễn giải ở slide 18, $\hat x^s_{uv}(t)$ ở slide 21) để không số.
+Số "(n)" canh phải trên slide lấy đúng theo paper (đã kiểm bằng cách render trang 4–6 của PDF): (1) slide 7, (2) slide 9, (3) slide 12, (4) slide 19, (5) A3, , (6)(7) A4, (8)(9) A5. Công thức (10) hiện không có trên slide nào vì slide 27 (MDL) không còn ghi tổng cost. Các công thức paper không đánh số (dạng tổng quát của phản ứng–khuếch tán ở §3.2, công thức diễn giải sau Def. 2, các biểu thức cost chi tiết ở §4.2) và các công thức do nhóm viết thêm (ví dụ $\hat x_{uv}(t)$ và công thức diễn giải ở slide 18, $\hat x^s_{uv}(t)$ ở slide 21) để không số.
 
 ## Hình
 

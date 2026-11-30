@@ -629,53 +629,39 @@ Lấy đạo hàm theo $t$ và thay $dw_{ij}/dt$ bằng (3):
 \end{frame}
 
 % ============================================================
-% SLIDE 19: seasonal tensor, công thức và cấu trúc
+% SLIDE 19: seasonal tensor, công thức và giải thích
 % ============================================================
 \begin{frame}{Seasonal tensor: nén mùa vụ vào ba ma trận}{2.6 Seasonal tensor}
 \formula[4]{\widehat{\mathcal X}_s = S^{(\mathrm{time})}\times_{\mathrm{key}} S^{(\mathrm{key})}\times_{\mathrm{loc}} S^{(\mathrm{loc})}}
-\vspace{5mm}
-\centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-  % full seasonal tensor
-  \DTcube{Navy}{0}{0}{2.4}{1.8}{1.3}
-  \node[font=\small,text=Navy] at (1.2,0.9) {$\widehat{\mathcal X}_s$};
-  \node[tinylabel,left] at (0,0.9) {$k$};
-  \node[tinylabel,below] at (1.2,0) {$L_c$};
-  \node[tinylabel] at (0.2,2.2) {$l$};
-  \node[font=\large] at (3.6,0.9) {$=$};
-  % rank-one patterns
-  \foreach \r/\x/\lab in {1/4.9/1,2/8.1/2} {
-    \fill[TimeC!25,draw=TimeC!80!black,line width=.5pt] (\x+0.3,0) rectangle ++(2.0,0.24);
-    \fill[KeyC!25,draw=KeyC!80!black,line width=.5pt] (\x,0) rectangle ++(0.24,1.8);
-    \fill[LocC!25,draw=LocC!80!black,line width=.5pt] (\x+0.3,0.3) -- ++(0.78,0.52) -- ++(0.18,0) -- ++(-0.78,-0.52) -- cycle;
-    \node[font=\scriptsize,text=TimeC!80!black] at (\x+1.3,-0.3) {$S^{(\mathrm{time})}_{\lab,:}$};
-    \node[font=\scriptsize,text=KeyC!80!black,anchor=east] at (\x-0.05,1.45) {$S^{(\mathrm{key})}_{\lab,:}$};
-    \node[font=\scriptsize,text=LocC!80!black,anchor=west] at (\x+1.3,0.85) {$S^{(\mathrm{loc})}_{\lab,:}$};
-    \node[font=\scriptsize\bfseries,text=Navy] at (\x+1.3,1.75) {mẫu $\lab$};
-  }
-  \node[font=\large] at (7.6,0.9) {$+$};
-  \node[font=\large] at (11.05,0.9) {$+\;\cdots\;+$};
-  \node[font=\scriptsize\bfseries,text=Navy] at (12.75,0.9) {mẫu $d_s$};
-\end{tikzpicture}
-
-\vspace{6mm}
+\vspace{4mm}
+\begin{itemize}
+  \item $\widehat{\mathcal X}_s$ là \textbf{tổng của $d_s$ mẫu mùa vụ} (seasonal pattern) chung cho cả tensor.
+  \item Mỗi mẫu $r$ được mô tả bởi ba thứ:
+  \begin{itemize}
+    \item {\color{TimeC!80!black}\textbf{dòng $r$ của $S^{(\mathrm{time})}$}}: hình dạng theo thời gian, \textbf{khi nào} lên đỉnh;
+    \item {\color{KeyC!80!black}\textbf{dòng $r$ của $S^{(\mathrm{key})}$}}: mẫu đó mạnh ở \textbf{từ khóa nào};
+    \item {\color{LocC!80!black}\textbf{dòng $r$ của $S^{(\mathrm{loc})}$}}: mẫu đó mạnh ở \textbf{nước nào}.
+  \end{itemize}
+  \item Mỗi chuỗi (từ khóa, nước) nhận một tỉ lệ khác nhau của từng mẫu, rồi \textbf{cộng chồng lên nhau}.
+\end{itemize}
+\vspace{4mm}
 \begin{columns}[T,onlytextwidth]
 \begin{column}{0.32\textwidth}
 \begin{questioncard}
   \small{\color{TimeC!80!black}\textbf{$S^{(\mathrm{time})}$}}: $d_s\times L_c$\\
-  \scriptsize mỗi dòng là một đường cong chu kỳ theo thời gian.
+  \scriptsize mỗi dòng là một đường mùa vụ theo thời gian.
 \end{questioncard}
 \end{column}
 \begin{column}{0.32\textwidth}
 \begin{questioncard}
   \small{\color{KeyC!80!black}\textbf{$S^{(\mathrm{key})}$}}: $d_s\times k$\\
-  \scriptsize mỗi dòng: từ khóa nào theo mẫu đó.
+  \scriptsize mỗi dòng: mức theo từng từ khóa.
 \end{questioncard}
 \end{column}
 \begin{column}{0.32\textwidth}
 \begin{questioncard}
   \small{\color{LocC!80!black}\textbf{$S^{(\mathrm{loc})}$}}: $d_s\times l$\\
-  \scriptsize mỗi dòng: mẫu đó mạnh ở nước nào.
+  \scriptsize mỗi dòng: mức theo từng nước.
 \end{questioncard}
 \end{column}
 \end{columns}
@@ -683,29 +669,27 @@ Lấy đạo hàm theo $t$ và thay $dw_{ij}/dt$ bằng (3):
 \end{frame}
 
 % ============================================================
-% SLIDE 20: ba thành phần S(time), S(key), S(loc)
+% SLIDE 20: ba thành phần + chồng lấn
 % ============================================================
-\begin{frame}{Ba thành phần: khi nào, từ khóa nào, ở đâu}{2.6 Seasonal tensor}
+\begin{frame}{Nhiều mẫu mùa vụ cộng chồng lên nhau}{2.6 Seasonal tensor}
 \begin{columns}[T,onlytextwidth]
 \begin{column}{0.36\textwidth}
 \centering
 {\small\color{TimeC!80!black}\textbf{$S^{(\mathrm{time})}$: khi nào?}\par}
-\vspace{1mm}
-\begin{tikzpicture}[x=1cm,y=1cm]
+\begin{tikzpicture}[x=1cm,y=0.85cm]
   \draw[->,Muted] (0,0) -- (4.4,0) node[right,font=\scriptsize] {$t$};
-  \draw[TimeC,line width=1.2pt] plot[domain=0:4.2,samples=120] (\x,{0.15+1.0*exp(-30*(\x/2.1-floor(\x/2.1)-0.72)^2)});
-  \draw[TimeC!45,line width=1.2pt,dashed] plot[domain=0:4.2,samples=120] (\x,{0.15+0.8*exp(-60*(\x/2.1-floor(\x/2.1)-0.95)^2)});
+  \draw[TimeC,line width=1.2pt] plot[domain=0:4.2,samples=120] (\x,{0.1+1.0*exp(-30*(\x/2.1-floor(\x/2.1)-0.72)^2)});
+  \draw[TimeC!45,line width=1.2pt,dashed] plot[domain=0:4.2,samples=120] (\x,{0.1+0.8*exp(-60*(\x/2.1-floor(\x/2.1)-0.95)^2)});
   \foreach \x/\l in {0/2021,2.1/2022} \node[tinylabel,below] at (\x+1.05,0) {\l};
-  \node[font=\scriptsize,text=TimeC,anchor=west] at (0,1.95) {mẫu 1: đỉnh mùa thu};
-  \node[font=\scriptsize,text=TimeC!60,anchor=west] at (0,1.65) {mẫu 2: đỉnh cuối năm};
+  \node[font=\scriptsize,text=TimeC,anchor=west] at (0,1.75) {mẫu 1: đỉnh mùa thu};
+  \node[font=\scriptsize,text=TimeC!60,anchor=west] at (0,1.4) {mẫu 2: đỉnh cuối năm};
 \end{tikzpicture}
 \end{column}
 \begin{column}{0.30\textwidth}
 \centering
 {\small\color{KeyC!80!black}\textbf{$S^{(\mathrm{key})}$: từ khóa nào?}\par}
-\vspace{1mm}
 \begin{tikzpicture}[x=1cm,y=1cm]
-  \def\s{0.62}
+  \def\s{0.52}
   \foreach \k/\c in {iPhone/1,Galaxy/2,iPad/3,Mac/4}
     \node[font=\scriptsize,rotate=35,anchor=south west] at ({(\c-0.6)*\s},0.02) {\k};
   \foreach \r/\vals in {1/{80,25,55,15},2/{30,35,45,60}} {
@@ -713,14 +697,14 @@ Lấy đạo hàm theo $t$ và thay $dw_{ij}/dt$ bằng (3):
       \draw[KeyC!70!black,line width=.4pt,fill=KeyC!\v] ({(\c-1)*\s},{-(\r-1)*\s}) rectangle ++(\s,-\s);
     \node[tinylabel,anchor=east] at (0,{-(\r-0.5)*\s}) {mẫu \r};
   }
+  \draw[Navy,line width=1.2pt] (0,0) rectangle ++(\s,{-2*\s});
 \end{tikzpicture}
 \end{column}
 \begin{column}{0.30\textwidth}
 \centering
 {\small\color{LocC!80!black}\textbf{$S^{(\mathrm{loc})}$: ở đâu?}\par}
-\vspace{1mm}
 \begin{tikzpicture}[x=1cm,y=1cm]
-  \def\s{0.62}
+  \def\s{0.52}
   \foreach \k/\c in {Mỹ/1,Đức/2,Nhật/3,Brazil/4}
     \node[font=\scriptsize,rotate=35,anchor=south west] at ({(\c-0.6)*\s},0.02) {\k};
   \foreach \r/\vals in {1/{70,55,60,40},2/{80,50,20,35}} {
@@ -728,28 +712,48 @@ Lấy đạo hàm theo $t$ và thay $dw_{ij}/dt$ bằng (3):
       \draw[LocC!70!black,line width=.4pt,fill=LocC!\v] ({(\c-1)*\s},{-(\r-1)*\s}) rectangle ++(\s,-\s);
     \node[tinylabel,anchor=east] at (0,{-(\r-0.5)*\s}) {mẫu \r};
   }
+  \draw[Navy,line width=1.2pt] (0,0) rectangle ++(\s,{-2*\s});
 \end{tikzpicture}
 \end{column}
 \end{columns}
 
-\vspace{5mm}
-\begin{takeaway}[Mỗi mẫu mùa vụ $r$ là một bộ ba]
-  \small dòng $r$ của $S^{(\mathrm{time})}$ (\textbf{khi nào} đỉnh),
-  dòng $r$ của $S^{(\mathrm{key})}$ (\textbf{từ khóa nào} theo),
-  dòng $r$ của $S^{(\mathrm{loc})}$ (\textbf{nước nào} theo).
-  Ví dụ: mẫu 1 là ``đỉnh mùa thu khi ra máy mới'', mạnh với iPhone, iPad.
-\end{takeaway}
+\vspace{3mm}
+{\small\textbf{Ví dụ ``iPhone ở Mỹ''} (cột đóng khung ở hai bảng trên):\par}
 \vspace{1mm}
-{\scriptsize\color{Muted}Đường cong và độ đậm các ô là minh họa của nhóm, không phải số liệu paper.\par}
+\centering
+\begin{tikzpicture}[x=1cm,y=0.75cm]
+  % pattern 1 scaled
+  \begin{scope}
+    \draw[->,Muted] (0,0) -- (3.3,0);
+    \draw[TimeC,line width=1.2pt] plot[domain=0:3.15,samples=100] (\x,{0.05+0.56*1.6*exp(-30*(\x/1.575-floor(\x/1.575)-0.72)^2)});
+    \node[font=\scriptsize,text=TimeC!80!black] at (1.6,1.75) {mẫu 1 $\times\,(0.8\cdot0.7)$};
+  \end{scope}
+  \node[font=\large] at (3.75,0.5) {$+$};
+  \begin{scope}[xshift=4.2cm]
+    \draw[->,Muted] (0,0) -- (3.3,0);
+    \draw[TimeC!70,line width=1.4pt] plot[domain=0:3.15,samples=100] (\x,{0.05+0.24*1.6*exp(-60*(\x/1.575-floor(\x/1.575)-0.95)^2)});
+    \node[font=\scriptsize,text=TimeC!70] at (1.6,1.75) {mẫu 2 $\times\,(0.3\cdot0.8)$};
+  \end{scope}
+  \node[font=\large] at (7.95,0.5) {$=$};
+  \begin{scope}[xshift=8.4cm]
+    \draw[->,Muted] (0,0) -- (3.3,0) node[right,font=\scriptsize] {$t$};
+    \draw[TimeC!50,line width=.7pt,dashed] plot[domain=0:3.15,samples=100] (\x,{0.05+0.24*1.6*exp(-60*(\x/1.575-floor(\x/1.575)-0.95)^2)});
+    \draw[TimeC!60,line width=.7pt] plot[domain=0:3.15,samples=100] (\x,{0.05+0.56*1.6*exp(-30*(\x/1.575-floor(\x/1.575)-0.72)^2)});
+    \draw[Navy,line width=1.5pt] plot[domain=0:3.15,samples=140] (\x,{0.05+0.56*1.6*exp(-30*(\x/1.575-floor(\x/1.575)-0.72)^2)+0.24*1.6*exp(-60*(\x/1.575-floor(\x/1.575)-0.95)^2)});
+    \node[font=\scriptsize\bfseries,text=Navy] at (1.6,1.75) {mùa vụ của iPhone ở Mỹ};
+  \end{scope}
+\end{tikzpicture}\par
+\vspace{1mm}
+{\scriptsize\color{Muted}Đường cong và các tỉ lệ là minh họa của nhóm, không phải số liệu paper.\par}
 \vfill
 \end{frame}
 
 % ============================================================
-% SLIDE 21: khôi phục một điểm của seasonal tensor + Definition 3
+% SLIDE 21: khôi phục một điểm của seasonal tensor
 % ============================================================
 \begin{frame}{Khôi phục một điểm của seasonal tensor}{2.6 Seasonal tensor}
 \formula{\hat x^{s}_{uv}(t)=\sum_{r=1}^{d_s} S^{(\mathrm{key})}_{ru}\,S^{(\mathrm{loc})}_{rv}\,S^{(\mathrm{time})}_{rt}}
-\vspace{4mm}
+\vspace{2mm}
 \centering
 \begin{tikzpicture}[x=1cm,y=1cm]
   \def\s{0.5}
@@ -772,17 +776,52 @@ Lấy đạo hàm theo $t$ và thay $dw_{ij}/dt$ bằng (3):
     {mỗi mẫu đóng góp:\\ ``từ khóa $u$ theo mẫu $r$ bao nhiêu'' $\times$ ``nước $v$ theo mẫu $r$ bao nhiêu'' $\times$ ``độ cao của mẫu $r$ ở tuần $t$''};
 \end{tikzpicture}
 
-\vspace{5mm}
-\begin{mathcard}[Definition 3: tham số seasonal tensor]
-  \small $\theta_s=\{S^{(\mathrm{time})},S^{(\mathrm{key})},S^{(\mathrm{loc})}\}$.
-  Chỉ cần lưu $d_s(L_c+k+l)$ số thay vì $k\,l\,L_c$ số.
-  {\scriptsize\color{DTMuted}(Device, $d_s=2$: $2\times(104+8+50)=324$ số thay vì $41\,600$.)}
-\end{mathcard}
+\vspace{2mm}
+\begin{intuition}[Nối với slide trước]
+  \small Đây chính là hình chồng lấn ở slide trước, tính tại \textbf{một tuần $t$}:
+  với ``iPhone ở Mỹ'', $\hat x^{s}(t)=0.8\cdot0.7\cdot S^{(\mathrm{time})}_{1t}+0.3\cdot0.8\cdot S^{(\mathrm{time})}_{2t}$.
+\end{intuition}
 \vfill
 \end{frame}
 
 % ============================================================
-% SLIDE 22: outlier tensor
+% SLIDE 22: Definition 3
+% ============================================================
+\begin{frame}{Definition 3: tham số của seasonal tensor}{2.6 Seasonal tensor}
+\begin{mathcard}[Definition 3 (Parameter set for seasonal tensor: $\theta_s$)]
+  \small Gọi $\theta_s=\{S^{(\mathrm{time})},S^{(\mathrm{key})},S^{(\mathrm{loc})}\}$ là bộ tham số của seasonal tensor.
+\end{mathcard}
+\vspace{3mm}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \DTcube{Navy}{0}{0}{2.6}{1.8}{1.3}
+  \node[font=\small,text=Navy] at (1.3,0.9) {$\widehat{\mathcal X}_s$};
+  \node[tinylabel,left] at (0,0.9) {$k$};
+  \node[tinylabel,below] at (1.3,0) {$L_c$};
+  \node[tinylabel,anchor=south east] at (0.4,2.1) {$l$};
+  \node[font=\small,align=center] at (1.7,-0.75) {$k\,l\,L_c$ số};
+  \node[font=\large] at (4.15,0.9) {$\leftarrow$};
+  \node[font=\scriptsize,text=Muted] at (4.15,1.3) {dựng lại từ};
+  % three small matrices
+  \DTmat{TimeC}{5.0}{1.25}{3.4}{0.45}
+  \node[font=\scriptsize,text=TimeC!80!black,anchor=west] at (8.55,1.47) {$S^{(\mathrm{time})}$: $d_s\times L_c$};
+  \DTmat{KeyC}{5.0}{0.6}{1.0}{0.45}
+  \node[font=\scriptsize,text=KeyC!80!black,anchor=west] at (6.15,0.82) {$S^{(\mathrm{key})}$: $d_s\times k$};
+  \DTmat{LocC}{5.0}{-0.05}{2.4}{0.45}
+  \node[font=\scriptsize,text=LocC!80!black,anchor=west] at (7.55,0.17) {$S^{(\mathrm{loc})}$: $d_s\times l$};
+  \node[font=\small,align=center] at (6.7,-0.75) {$d_s\,(L_c+k+l)$ số};
+\end{tikzpicture}
+
+\vspace{3mm}
+\begin{takeaway}[Nén mạnh]
+  \small Device, $d_s=2$: chỉ cần $2\times(104+8+50)=\mathbf{324}$ số thay vì $8\times50\times104=41\,600$ số.
+  Số mẫu $d_s$ cũng do MDL tự chọn (chương 3).
+\end{takeaway}
+\vfill
+\end{frame}
+
+% ============================================================
+% SLIDE 23: outlier tensor
 % ============================================================
 \begin{frame}{Outlier tensor: chỉ giữ những điểm bất thường}{2.7 Outlier tensor}
 \begin{columns}[c,onlytextwidth]
@@ -828,7 +867,7 @@ Lấy đạo hàm theo $t$ và thay $dw_{ij}/dt$ bằng (3):
 \end{frame}
 
 % ============================================================
-% SLIDE 23: tổng hợp tham số
+% SLIDE 24: tổng hợp tham số
 % ============================================================
 \begin{frame}{Tổng hợp: vì sao có các tham số này}{2.8 Bộ tham số}
 \centering
