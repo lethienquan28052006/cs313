@@ -7,6 +7,7 @@ Người nghe không cần theo được chứng minh. Mỗi khái niệm đi th
 
 - `dtracker_talk.pdf`: 58 trang = cover + slide Nội dung + 46 slide nội dung (gồm 6 slide demo) + 5 slide chia chương (01–05) + slide Q&A + Phụ lục (1 slide chia chương + A1–A3).
 - `outline.md`: mạch kể chuyện, bảng thời gian, nội dung và lời dẫn từng slide, cùng các điểm đã chỉnh so với outline ban đầu.
+- `speaker_notes.md`: lời nói cho từng trang PDF (58 trang), kèm các ý cần nói và cách trả lời khi bị hỏi.
 - `main.tex`: entry point; `theme.tex`: giao diện UIT (font Be Vietnam Pro, tông xanh, nền vân lục giác, slide chia chương); `parts/`: nội dung.
 - `fonts/`: Be Vietnam Pro (SIL Open Font License, xem `fonts/OFL.txt`); `figures/bg_hex.jpg`, `figures/uit_logo.png`: tài nguyên nền và logo lấy từ deck CS222 của nhóm.
 - `dtracker_talk_overleaf.zip`: gói upload Overleaf (xem `OVERLEAF.md`).
