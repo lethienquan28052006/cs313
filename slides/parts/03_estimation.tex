@@ -342,11 +342,98 @@
 \end{frame}
 
 % ============================================================
-% SLIDE 31: sự đánh đổi
+% SLIDE 31: hóa đơn phần 1: tiền lưu quy luật
+% ============================================================
+\begin{frame}{Hóa đơn phần 1: tiền lưu quy luật $\langle\mathcal F\rangle$}{3.3 Automatic tensor compression}
+\formula{\langle\mathcal F\rangle=\sum_{\Theta\in\mathcal F}\langle\Theta\rangle,\qquad
+\langle\Theta\rangle=\underbrace{\langle\theta_d\rangle}_{\text{xu hướng, lan truyền}}+\underbrace{\langle\theta_s\rangle}_{\text{mùa vụ}}+\underbrace{\langle\widehat{\mathcal X}_o\rangle}_{\text{bất thường}}}
+\vspace{3mm}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.47\textwidth}
+\begin{intuition}[Ý tưởng]
+  \small Mỗi \textbf{con số} trong mô hình là một ``món hàng'' phải trả tiền bằng bit: cần ghi \textbf{nó nằm ở đâu} và \textbf{giá trị bao nhiêu}.
+  Tiền lưu quy luật = tổng tiền của mọi con số, qua mọi giai đoạn $\Theta$.
+\end{intuition}
+\vspace{2mm}
+\begin{takeaway}[Hệ quả]
+  \small Mô hình càng \textbf{nhiều con số} (nhiều nhóm ẩn, nhiều outlier, nhiều giai đoạn) thì phần này càng \textbf{đắt}.
+\end{takeaway}
+\end{column}
+\begin{column}{0.50\textwidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \def\s{0.3}
+  % small model
+  \node[font=\scriptsize\bfseries] at (1.0,1.55) {mô hình gọn};
+  \foreach \r in {1,2} \foreach \c in {1,2,3}
+    \draw[KeyC!70!black,fill=KeyC!30] ({0.55+(\c-1)*\s},{1.2-(\r-1)*\s}) rectangle ++(\s,-\s);
+  \node[draw=KeyC,fill=KeyC!8,rounded corners=1pt,font=\scriptsize] at (1.0,0.1) {6 số $\Rightarrow$ rẻ};
+  % big model
+  \node[font=\scriptsize\bfseries] at (3.9,1.55) {mô hình phình to};
+  \foreach \r in {1,...,4} \foreach \c in {1,...,8}
+    \draw[DTClaret!70!black,fill=DTClaret!25] ({2.7+(\c-1)*\s},{1.2-(\r-1)*\s}) rectangle ++(\s,-\s);
+  \node[draw=DTClaret,fill=DTClaret!8,rounded corners=1pt,font=\scriptsize] at (3.9,-0.25) {32 số $\Rightarrow$ đắt};
+  % price tag for one cell
+  \draw[-{Latex[length=1.5mm]},Navy] (0.7,0.95) -- (0.2,-0.6);
+  \node[draw=Navy,fill=white,rounded corners=1pt,font=\scriptsize,align=left,anchor=north] at (0.9,-0.6)
+    {một con số = \textbf{vị trí} + \textbf{giá trị}};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\vfill
+\papersource{§4.2. Công thức đếm bit chi tiết của từng thành phần: xem paper.}
+\end{frame}
+
+% ============================================================
+% SLIDE 32: hóa đơn phần 2: tiền lưu sai số
+% ============================================================
+\begin{frame}{Hóa đơn phần 2: tiền lưu sai số $\langle\mathcal X\mid\mathcal F\rangle$}{3.3 Automatic tensor compression}
+\formula{\langle\mathcal X\mid\mathcal F\rangle=\sum_{x\in\mathcal X}-\log_2 p_{\mu,\sigma}\big(\underbrace{x-\hat x_d-\hat x_s-\hat x_o}_{\text{sai số}}\big)}
+\vspace{3mm}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.47\textwidth}
+\begin{intuition}[Ý tưởng: chuyện hay gặp thì gõ tắt]
+  \small Nhắn tin, chữ hay dùng thì viết tắt (``ok'', ``đc''), chữ hiếm mới gõ đầy đủ.
+  Gửi sai số cũng vậy: sai số \textbf{nhỏ, hay gặp} thì mã \textbf{ngắn}; sai số \textbf{lớn, hiếm} thì mã \textbf{dài}.
+\end{intuition}
+\vspace{2mm}
+\begin{takeaway}[Hệ quả]
+  \small Mô hình \textbf{đoán trúng} $\Rightarrow$ sai số đa số nhỏ $\Rightarrow$ hóa đơn \textbf{rẻ}.
+  Mô hình \textbf{đoán tệ} $\Rightarrow$ nhiều sai số lớn $\Rightarrow$ hóa đơn \textbf{đắt}.
+\end{takeaway}
+\end{column}
+\begin{column}{0.50\textwidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \fill[Panel] plot[domain=-2.6:2.6,samples=80] (\x,{2.0*exp(-\x*\x/1.0)}) -- (2.6,0) -- (-2.6,0) -- cycle;
+  \draw[Navy,line width=1.2pt] plot[domain=-2.6:2.6,samples=80] (\x,{2.0*exp(-\x*\x/1.0)});
+  \draw[->,Muted] (-2.8,0) -- (2.9,0) node[right,font=\scriptsize] {sai số};
+  \node[font=\scriptsize,text=Muted,below] at (0,0) {0};
+  \fill[KeyC] (0.15,{2.0*exp(-0.0225)}) circle (0.08);
+  \node[font=\scriptsize,text=KeyC!80!black,anchor=south] at (0.15,2.05) {nhỏ, hay gặp};
+  \fill[DTClaret] (2.0,{2.0*exp(-4)}) circle (0.08);
+  \node[font=\scriptsize,text=DTClaret,anchor=south west] at (1.7,0.3) {lớn, hiếm};
+  \begin{scope}[yshift=-0.9cm]
+    \node[font=\scriptsize,anchor=east] at (-1.0,0) {nhỏ};
+    \fill[KeyC!45] (-0.9,-0.12) rectangle ++(0.5,0.24);
+    \node[font=\scriptsize,anchor=west] at (-0.35,0) {mã ngắn: ít bit};
+    \node[font=\scriptsize,anchor=east] at (-1.0,-0.5) {lớn};
+    \fill[DTClaret!40] (-0.9,-0.62) rectangle ++(2.6,0.24);
+    \node[font=\scriptsize,anchor=west] at (1.75,-0.5) {mã dài: nhiều bit};
+  \end{scope}
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\vfill
+\papersource{§4.2. $p_{\mu,\sigma}$: phân phối Gaussian của sai số; gán mã theo độ hay gặp là ý tưởng của mã Huffman.}
+\end{frame}
+
+% ============================================================
+% SLIDE 33: sự đánh đổi
 % ============================================================
 \begin{frame}{Sự đánh đổi: không đơn giản quá, không học vẹt}{3.3 Automatic tensor compression}
-{\small Tại sao không làm mô hình thật chi tiết để không còn sai số? Vì sẽ dính bẫy \textbf{đánh đổi}:\par}
-\vspace{3mm}
+{\small Ghép hai phần lại: mô hình chi tiết hơn thì phần 2 rẻ đi nhưng phần 1 đắt lên, đó là bẫy \textbf{đánh đổi}.\par}
+\vspace{1mm}
 \begin{columns}[c,onlytextwidth]
 \begin{column}{0.50\textwidth}
 \centering
@@ -383,107 +470,6 @@
 \end{frame}
 
 % ============================================================
-% SLIDE 32: chi phí lưu mô hình
-% ============================================================
-\begin{frame}{Chi phí lưu mô hình $\langle\mathcal F\rangle$: dung lượng file tham số}{3.3 Automatic tensor compression}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{0.47\textwidth}
-{\small Mô hình $\mathcal F$ gồm nhiều giai đoạn $\Theta$, mỗi $\Theta$ có 3 mảnh ghép:\par}
-\vspace{1mm}
-{\small
-\numcircle[CoreC]{1} \textbf{Xu hướng \& lan truyền} $\theta_d$: $W^{(\mathrm{key})}$, $W^{(\mathrm{loc})}$, $A$, $\mathcal D$\par\vspace{0.5mm}
-\numcircle[TimeC]{2} \textbf{Mùa vụ} $\theta_s$: $S^{(\mathrm{time})}$, $S^{(\mathrm{key})}$, $S^{(\mathrm{loc})}$\par\vspace{0.5mm}
-\numcircle[DTClaret]{3} \textbf{Điểm bất thường} $\widehat{\mathcal X}_o$: các cú sốc đột biến\par}
-\vspace{2mm}
-{\small Mọi công thức tính bit đều chung \textbf{một khuôn mẫu}. Lấy ví dụ $W^{(\mathrm{key})}$: máy chỉ lưu các ô khác 0, mỗi ô ghi 3 thông tin như hình bên.\par}
-\end{column}
-\begin{column}{0.50\textwidth}
-\centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-  \def\s{0.34}
-  \DTgrid{KeyC}{0}{0}{3}{8}{\s}
-  \foreach \r/\c in {1/1,1/2,2/2,3/3,3/4,3/5,2/6,1/7,3/8} \DTcell{KeyC}{0}{0}{\r}{\c}{\s}{40};
-  \DTcell{KeyC}{0}{0}{2}{6}{\s}{85}
-  \node[font=\scriptsize,text=KeyC!80!black] at (1.36,0.28) {$W^{(\mathrm{key})}$: $d_k\times k$};
-  \draw[-{Latex[length=1.6mm]},Navy] ({5.5*\s},{-1.5*\s}) -- (3.15,-0.5);
-  \node[draw=Navy,fill=white,rounded corners=1pt,font=\scriptsize,align=left,anchor=west,text width=2.6cm] at (3.2,-0.5)
-    {một ô khác 0:\\ hàng nào? $\log d_k$ bit\\ cột nào? $\log k$ bit\\ giá trị? $c_F=32$ bit};
-\end{tikzpicture}
-\end{column}
-\end{columns}
-\vspace{1mm}
-\begin{formulabox}
-\small
-\eqline{\langle W^{(\mathrm{key})}\rangle=
-\underbrace{|W^{(\mathrm{key})}|}_{\text{số ô khác 0}}\cdot
-(\underbrace{\log d_k}_{\text{hàng}}+\underbrace{\log k}_{\text{cột}}+\underbrace{c_F}_{\text{giá trị}})
-+\underbrace{\log^*|W^{(\mathrm{key})}|}_{\text{tiêu đề: danh sách có bao nhiêu phần tử}}}
-\end{formulabox}
-\vspace{1mm}
-\centering\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}l|ccccccc@{}}
-  \toprule
-  Thành phần & $W^{(\mathrm{loc})}$ & $A$ & $\mathcal D$ & $S^{(\mathrm{time})}$ & $S^{(\mathrm{key})}$ & $S^{(\mathrm{loc})}$ & $\widehat{\mathcal X}_o$ \\
-  \midrule
-  Bit tọa độ & $\log d_l{+}\log l$ & $\log d_k{+}\log d_l$ & $\log d_k{+}2\log d_l$ & $\log d_s{+}\log L_c$ & $\log d_s{+}\log k$ & $\log d_s{+}\log l$ & $\log n{+}\log k{+}\log l$ \\
-  \bottomrule
-\end{tabular}\par
-\vspace{1mm}
-{\small Công thức nào cũng là: \textbf{số ô khác 0 $\times$ (bit tọa độ + bit giá trị) + bit độ dài danh sách}.\par}
-\vfill
-\end{frame}
-
-% ============================================================
-% SLIDE 33: chi phí lưu sai số
-% ============================================================
-\begin{frame}{Chi phí lưu sai số $\langle\mathcal X\mid\mathcal F\rangle$: đoán càng trúng, càng ít bit}{3.3 Automatic tensor compression}
-\begin{columns}[c,onlytextwidth]
-\begin{column}{0.48\textwidth}
-{\small Lấy dữ liệu thật $x$ trừ phần mô hình đã đoán (xu hướng, mùa vụ, bất thường), còn lại phần sai số:\par}
-\vspace{1mm}
-\formula{\text{sai số}=x-\hat x_d-\hat x_s-\hat x_o}
-\vspace{0.5mm}
-\formula{\langle\mathcal X\mid\mathcal F\rangle=\sum_{x\in\mathcal X}-\log_2 p_{\mu,\sigma}(x-\hat x_d-\hat x_s-\hat x_o)}
-\vspace{1mm}
-\begin{itemize}\small
-  \item Đoán chuẩn: sai số dồn về giữa phân phối Gaussian (gần 0), xuất hiện thường xuyên $\Rightarrow$ mã Huffman \textbf{rất ngắn}.
-  \item Đoán tệ: sai số văng ra xa, $p$ thấp $\Rightarrow$ $-\log_2 p$ vọt lên, \textbf{bị phạt nhiều bit}.
-\end{itemize}
-\end{column}
-\begin{column}{0.49\textwidth}
-\centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-  \fill[Panel] plot[domain=-2.8:2.8,samples=80] (\x,{2.2*exp(-\x*\x/1.1)}) -- (2.8,0) -- (-2.8,0) -- cycle;
-  \draw[Navy,line width=1.2pt] plot[domain=-2.8:2.8,samples=80] (\x,{2.2*exp(-\x*\x/1.1)});
-  \draw[->,Muted] (-3.0,0) -- (3.1,0) node[right,font=\scriptsize] {sai số};
-  \node[font=\scriptsize,text=Muted,below] at (0,0) {$\mu\approx0$};
-  % near point
-  \fill[KeyC] (0.25,{2.2*exp(-0.0625/1.1)}) circle (0.08);
-  \node[font=\scriptsize,text=KeyC!80!black,anchor=south] at (0.25,2.25) {gần 0: $p$ cao};
-  % far point
-  \fill[DTClaret] (2.0,{2.2*exp(-4/1.1)}) circle (0.08);
-  \node[font=\scriptsize,text=DTClaret,anchor=south west] at (2.0,0.25) {xa: $p$ thấp};
-  % bit bars
-  \begin{scope}[yshift=-1.3cm]
-    \node[font=\scriptsize,anchor=east] at (-0.8,0) {gần 0};
-    \fill[KeyC!45] (-0.7,-0.12) rectangle ++(0.6,0.24);
-    \node[font=\scriptsize,anchor=west] at (0.0,0) {ít bit};
-    \node[font=\scriptsize,anchor=east] at (-0.8,-0.5) {xa};
-    \fill[DTClaret!40] (-0.7,-0.62) rectangle ++(3.0,0.24);
-    \node[font=\scriptsize,anchor=west] at (2.4,-0.5) {nhiều bit};
-  \end{scope}
-\end{tikzpicture}
-\end{column}
-\end{columns}
-\vspace{1mm}
-\begin{takeaway}[Tóm lại trong một câu]
-  \small Một \textbf{bài toán kinh tế}: mỗi tham số và mỗi sai số đều phải \textbf{trả tiền bằng bit}; mô hình tốt nhất vừa gọn nhẹ vừa đoán trúng, để \textbf{tổng hóa đơn bit rẻ nhất}.
-\end{takeaway}
-\vfill
-\end{frame}
-
-% ============================================================
 % SLIDE 34: một hóa đơn, ba quyết định
 % ============================================================
 \begin{frame}{Một hóa đơn, ba quyết định}{3.4 Áp MDL vào 3 câu hỏi}
@@ -500,10 +486,10 @@
       \fill[KeyC!45] (0,{\y-0.2}) rectangle ++(\save,0.18);
       \node[font=\scriptsize,anchor=west] at (2.4,\y) {\textbf{\res}};
     }
-    \fill[Accent!45] (0,-1.15) rectangle ++(0.22,0.14); \node[font=\tiny,anchor=west] at (0.25,-1.08) {bit phải trả $\langle\widehat{\mathcal X}_o\rangle$};
-    \fill[KeyC!45] (0,-1.4) rectangle ++(0.22,0.14); \node[font=\tiny,anchor=west] at (0.25,-1.33) {bit tiết kiệm ở $\langle\mathcal X\mid\mathcal F\rangle$};
+    \fill[Accent!45] (0,-1.15) rectangle ++(0.22,0.14); \node[font=\tiny,anchor=west] at (0.25,-1.08) {phần 1 đắt thêm (lưu điểm đó)};
+    \fill[KeyC!45] (0,-1.4) rectangle ++(0.22,0.14); \node[font=\tiny,anchor=west] at (0.25,-1.33) {phần 2 rẻ đi (bớt sai số lớn)};
   \end{tikzpicture}\par
-  \raggedright\scriptsize Giữ một điểm \textbf{tốn} $\approx\log n{+}\log k{+}\log l{+}32$ bit nhưng \textbf{tiết kiệm} bit sai số. Đỉnh lớn A: \textbf{giữ}; nhiễu nhỏ B: \textbf{về 0}.
+  \raggedright\scriptsize Giữ một điểm làm outlier thì \textbf{phần 1 đắt thêm}, nhưng nó không còn là sai số lớn nên \textbf{phần 2 rẻ đi}. Đỉnh lớn A: \textbf{giữ}; nhiễu nhỏ B: \textbf{về 0}.
 \end{questioncard}
 \end{column}
 \begin{column}{0.32\textwidth}

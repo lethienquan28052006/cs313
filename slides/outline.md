@@ -59,12 +59,12 @@ Thời lượng không giới hạn theo quyết định của nhóm. Danh sách
 - Ba quyết định ALS không tự trả lời: outlier, d_k/d_l/d_s, thời điểm đổi mô hình; đặt tay thì lỗi thời, chỉ nhìn sai số thì học vẹt; cần một thước đo duy nhất.
 ### Slide 30 — MDL: gửi dữ liệu sao cho tốn ít bit nhất
 - Câu chuyện gửi tin nhắn: cách 1 gửi bảng thô (rất nhiều bit), cách 2 gửi quy luật + sai lệch nhỏ (ít bit); công thức (10) đọc bằng lời; nguyên lý MDL.
-### Slide 31 — Sự đánh đổi: không đơn giản quá, không học vẹt
+### Slide 31 — Hóa đơn phần 1: tiền lưu quy luật $\langle\mathcal F\rangle$
+- Công thức neo ⟨F⟩ = Σ⟨Θ⟩, ⟨Θ⟩ = ⟨θ_d⟩+⟨θ_s⟩+⟨X̂_o⟩; ý tưởng: mỗi con số là một món hàng (vị trí + giá trị); mô hình gọn rẻ, mô hình phình to đắt.
+### Slide 32 — Hóa đơn phần 2: tiền lưu sai số $\langle\mathcal X\mid\mathcal F\rangle$
+- Công thức neo ⟨X|F⟩ = Σ −log₂ p(sai số); ý tưởng: chuyện hay gặp thì gõ tắt; sai số nhỏ mã ngắn, sai số lớn mã dài.
+### Slide 33 — Sự đánh đổi: không đơn giản quá, không học vẹt
 - Biểu đồ ba cột; quá đơn giản (sai số phình to) vs học vẹt (quy luật dài dằng dặc); thuật toán tự dò điểm cân bằng vàng.
-### Slide 32 — Chi phí lưu mô hình $\langle\mathcal F\rangle$: dung lượng file tham số
-- Θ gồm 3 mảnh ghép; công thức mẫu ⟨W(key)⟩ chú thích từng phần (hàng, cột, giá trị, tiêu đề); hình một ô khác 0; bảng bit tọa độ; khuôn chung.
-### Slide 33 — Chi phí lưu sai số $\langle\mathcal X\mid\mathcal F\rangle$: đoán càng trúng, càng ít bit
-- Sai số = x − x̂_d − x̂_s − x̂_o; Gaussian: gần 0 mã Huffman ngắn, xa bị phạt nhiều bit; tóm lại: bài toán kinh tế, hóa đơn bit rẻ nhất.
 ### Slide 34 — Một hóa đơn, ba quyết định
 - Áp MDL vào 3 câu hỏi: outlier (bit phải trả vs bit tiết kiệm), RankUpdate (±1), ModelUpdate (so tổng bit); kết luận: không cần hyperparameter.
 ### Slide 35 — Pipeline tổng của D-Tracker
