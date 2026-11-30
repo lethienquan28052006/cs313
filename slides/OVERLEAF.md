@@ -23,7 +23,7 @@ OVERLEAF.md   # hướng dẫn này
 
 ## Chỉnh nội dung
 
-- Slide 1 (cover) và S0 (Nội dung) ở `00_cover`; 2–6 ở `01_problem`; 7–22 ở `02_model`; 23–35 ở `03_estimation` (MDL ở slide 29–33); 36–42 ở `04_experiments`; 43–50 ở `05_demo_qa` (demo 44–49); A1–A3 ở `99_appendix`.
+- Slide 1 (cover) và S0 (Nội dung) ở `00_cover`; 2–6 ở `01_problem`; 7–22 ở `02_model`; 23–35 ở `03_estimation` (MDL ở slide 29–34: vấn đề, lời giải, một hóa đơn ba quyết định); 36–42 ở `04_experiments`; 43–50 ở `05_demo_qa` (demo 44–49); A1–A3 ở `99_appendix`.
 - Slide 43 (Demo) là slide chia chương “05 Demo”, cố ý không có nội dung.
 - Font Be Vietnam Pro nằm trong `fonts/`, nên không cần cài thêm font trên Overleaf; chỉ cần compiler là XeLaTeX.
 - Dòng “Nguồn: …” ở chân slide do macro `\papersource{}` vẽ ở vị trí cố định, nên không chiếm chỗ của nội dung. Nếu nội dung quá dài, nó sẽ đè lên dòng nguồn; khi đó hãy cắt bớt chữ, đừng dùng `shrink`.

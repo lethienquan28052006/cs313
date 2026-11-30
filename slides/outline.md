@@ -55,16 +55,18 @@ Thời lượng không giới hạn theo quyết định của nhóm. Danh sách
 ### Slide 26 — Cập nhật $\theta_d$ (1/2): hệ phản ứng--khuếch tán $\theta$ và $w_0$
 ### Slide 27 — Cập nhật $\theta_d$ (2/2): $W^{(\mathrm{key})}$ và $W^{(\mathrm{loc})}$
 ### Slide 28 — Cập nhật $\theta_s$: $S^{(\mathrm{time})}$, $S^{(\mathrm{key})}$, $S^{(\mathrm{loc})}$
-### Slide 29 — MDL: gửi dữ liệu sao cho tốn ít bit nhất
+### Slide 29 — Vấn đề: còn 3 câu hỏi ALS chưa trả lời
+- Ba quyết định ALS không tự trả lời: outlier, d_k/d_l/d_s, thời điểm đổi mô hình; đặt tay thì lỗi thời, chỉ nhìn sai số thì học vẹt; cần một thước đo duy nhất.
+### Slide 30 — MDL: gửi dữ liệu sao cho tốn ít bit nhất
 - Câu chuyện gửi tin nhắn: cách 1 gửi bảng thô (rất nhiều bit), cách 2 gửi quy luật + sai lệch nhỏ (ít bit); công thức (10) đọc bằng lời; nguyên lý MDL.
-### Slide 30 — Sự đánh đổi: không đơn giản quá, không học vẹt
+### Slide 31 — Sự đánh đổi: không đơn giản quá, không học vẹt
 - Biểu đồ ba cột; quá đơn giản (sai số phình to) vs học vẹt (quy luật dài dằng dặc); thuật toán tự dò điểm cân bằng vàng.
-### Slide 31 — Chi phí lưu mô hình $\langle\mathcal F\rangle$: dung lượng file tham số
+### Slide 32 — Chi phí lưu mô hình $\langle\mathcal F\rangle$: dung lượng file tham số
 - Θ gồm 3 mảnh ghép; công thức mẫu ⟨W(key)⟩ chú thích từng phần (hàng, cột, giá trị, tiêu đề); hình một ô khác 0; bảng bit tọa độ; khuôn chung.
-### Slide 32 — Chi phí lưu sai số $\langle\mathcal X\mid\mathcal F\rangle$: đoán càng trúng, càng ít bit
+### Slide 33 — Chi phí lưu sai số $\langle\mathcal X\mid\mathcal F\rangle$: đoán càng trúng, càng ít bit
 - Sai số = x − x̂_d − x̂_s − x̂_o; Gaussian: gần 0 mã Huffman ngắn, xa bị phạt nhiều bit; tóm lại: bài toán kinh tế, hóa đơn bit rẻ nhất.
-### Slide 33 — Outlier: chỉ giữ những điểm ``đáng tiền''
-### Slide 34 — ModelUpdate và RankUpdate
+### Slide 34 — Một hóa đơn, ba quyết định
+- Áp MDL vào 3 câu hỏi: outlier (bit phải trả vs bit tiết kiệm), RankUpdate (±1), ModelUpdate (so tổng bit); kết luận: không cần hyperparameter.
 ### Slide 35 — Pipeline tổng của D-Tracker
 ### Slide S4 — CHƯƠNG 4: Thực nghiệm
 ### Slide 36 — Thiết lập thực nghiệm

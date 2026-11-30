@@ -224,10 +224,81 @@
 \end{frame}
 
 % ============================================================
-% SLIDE 29: MDL qua câu chuyện gửi tin nhắn
+% SLIDE 29: vấn đề: còn 3 câu hỏi chưa trả lời
+% ============================================================
+\begin{frame}{Vấn đề: còn 3 câu hỏi ALS chưa trả lời}{3.3 Automatic tensor compression}
+{\small ALS khớp được \textbf{giá trị} của $\theta_d$, $\theta_s$ khi \textbf{cấu trúc đã cho trước}. Còn 3 quyết định nó không tự trả lời được:\par}
+\vspace{1mm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.32\textwidth}
+\begin{questioncard}
+  \centering\numcircle[DTClaret]{1} \small\textbf{Outlier: điểm nào bất thường?}\par\vspace{1mm}
+  \raggedright\scriptsize Gai nào trong phần dư là cú sốc thật, gai nào chỉ là nhiễu?
+  \par\centering
+  \begin{tikzpicture}[x=0.45cm,y=0.36cm]
+    \draw[->,Muted] (0,0) -- (6.4,0);
+    \foreach \x/\y in {0.3/0.3,0.8/-0.3,1.3/0.4,1.8/-0.2,2.8/0.3,3.3/-0.4,3.8/0.2,4.8/-0.3,5.3/0.35,5.8/-0.2}
+      \draw[Muted,line width=1pt] (\x,0) -- (\x,\y);
+    \draw[DTClaret,line width=1.6pt] (2.3,0) -- (2.3,1.8);
+    \draw[LocC,line width=1.4pt] (4.3,0) -- (4.3,0.8);
+    \node[font=\tiny,text=DTClaret] at (2.3,2.2) {?};
+    \node[font=\tiny,text=LocC] at (4.3,1.2) {?};
+  \end{tikzpicture}
+\end{questioncard}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{questioncard}
+  \centering\numcircle[KeyC]{2} \small\textbf{$d_k$, $d_l$, $d_s$ bằng mấy?}\par\vspace{1mm}
+  \raggedright\scriptsize Mấy nhóm từ khóa, mấy nhóm vùng, mấy mẫu mùa vụ?
+  \par\centering
+  \begin{tikzpicture}[x=0.45cm,y=0.36cm]
+    \foreach \n/\x in {2/0,3/2.3,4/4.6} {
+      \foreach \i in {1,...,\n} \fill[KeyC!60] (\x+0.25,{2.2-\i*0.5}) circle (0.18);
+      \node[font=\tiny] at (\x+0.25,-0.3) {$d_k{=}\n$?};
+    }
+  \end{tikzpicture}
+\end{questioncard}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{questioncard}
+  \centering\numcircle[CoreC]{3} \small\textbf{Lúc nào đổi mô hình?}\par\vspace{1mm}
+  \raggedright\scriptsize Dữ liệu mới đến: giữ $\Theta$ cũ hay sang $\Theta'$?
+  \par\centering
+  \begin{tikzpicture}[x=0.45cm,y=0.36cm]
+    \fill[CoreC!14] (0,0) rectangle (4,0.9); \node[font=\tiny] at (2,0.45) {$\Theta$ cũ};
+    \fill[Panel] (4,0) rectangle (6.4,0.9); \node[font=\tiny] at (5.2,0.45) {dữ liệu mới};
+    \draw[Rule] (0,0) rectangle (6.4,0.9);
+    \draw[DTClaret,dashed,line width=1pt] (4,-0.3) -- (4,1.5);
+    \node[font=\tiny,text=DTClaret] at (4,1.85) {đổi ở đây?};
+  \end{tikzpicture}
+\end{questioncard}
+\end{column}
+\end{columns}
+\vspace{2mm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+\begin{caution}[Đặt tay thì không ổn]
+  \small Chọn ngưỡng, chọn $d_k,d_l,d_s$ cho từng dataset; dữ liệu đổi là \textbf{lỗi thời}.
+\end{caution}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{caution}[Chỉ nhìn sai số thì bị lừa]
+  \small Mô hình càng to thì sai số càng nhỏ $\Rightarrow$ máy luôn chọn mô hình \textbf{to nhất}: học vẹt.
+\end{caution}
+\end{column}
+\end{columns}
+\vspace{1.5mm}
+\begin{takeaway}[Ta cần]
+  \small Một \textbf{thước đo duy nhất} vừa \textbf{thưởng} cho việc đoán trúng, vừa \textbf{phạt} việc làm mô hình phình to.
+\end{takeaway}
+\vfill
+\end{frame}
+
+% ============================================================
+% SLIDE 30: MDL qua câu chuyện gửi tin nhắn
 % ============================================================
 \begin{frame}{MDL: gửi dữ liệu sao cho tốn ít bit nhất}{3.3 Automatic tensor compression}
-{\small Hãy tưởng tượng: bạn có một bảng dữ liệu khổng lồ $\mathcal X$ và muốn \textbf{gửi nó cho một người bạn qua tin nhắn}.\par}
+{\small \textbf{Lời giải: MDL.} Hãy tưởng tượng bạn có một bảng dữ liệu khổng lồ $\mathcal X$ và muốn \textbf{gửi nó cho một người bạn qua tin nhắn}.\par}
 \vspace{1mm}
 \begin{columns}[T,onlytextwidth]
 \begin{column}{0.48\textwidth}
@@ -259,11 +330,11 @@
 \end{column}
 \end{columns}
 
-\vspace{2mm}
+\vspace{1mm}
 \formula[10]{\underbrace{\langle\mathcal X;\mathcal F\rangle}_{\text{tổng dung lượng}}=
   \underbrace{\langle\mathcal F\rangle}_{\text{dung lượng lưu quy luật}}+
   \underbrace{\langle\mathcal X\mid\mathcal F\rangle}_{\text{dung lượng lưu phần dư (sai số)}}}
-\vspace{1.5mm}
+\vspace{1mm}
 \begin{takeaway}[Nguyên lý MDL (Minimum Description Length)]
   \small Quy luật nào tốn \textbf{ít tổng dung lượng nhất} thì đó là quy luật ``xịn'' nhất, sát với bản chất dữ liệu nhất. {\scriptsize\color{Muted}(Câu về iPhone là ví dụ minh họa.)}
 \end{takeaway}
@@ -271,7 +342,7 @@
 \end{frame}
 
 % ============================================================
-% SLIDE 30: sự đánh đổi
+% SLIDE 31: sự đánh đổi
 % ============================================================
 \begin{frame}{Sự đánh đổi: không đơn giản quá, không học vẹt}{3.3 Automatic tensor compression}
 {\small Tại sao không làm mô hình thật chi tiết để không còn sai số? Vì sẽ dính bẫy \textbf{đánh đổi}:\par}
@@ -312,7 +383,7 @@
 \end{frame}
 
 % ============================================================
-% SLIDE 31: chi phí lưu mô hình
+% SLIDE 32: chi phí lưu mô hình
 % ============================================================
 \begin{frame}{Chi phí lưu mô hình $\langle\mathcal F\rangle$: dung lượng file tham số}{3.3 Automatic tensor compression}
 \begin{columns}[T,onlytextwidth]
@@ -364,7 +435,7 @@
 \end{frame}
 
 % ============================================================
-% SLIDE 32: chi phí lưu sai số
+% SLIDE 33: chi phí lưu sai số
 % ============================================================
 \begin{frame}{Chi phí lưu sai số $\langle\mathcal X\mid\mathcal F\rangle$: đoán càng trúng, càng ít bit}{3.3 Automatic tensor compression}
 \begin{columns}[c,onlytextwidth]
@@ -413,93 +484,57 @@
 \end{frame}
 
 % ============================================================
-% SLIDE 33: outlier bằng MDL
+% SLIDE 34: một hóa đơn, ba quyết định
 % ============================================================
-\begin{frame}{Outlier: chỉ giữ những điểm ``đáng tiền''}{3.3 Automatic tensor compression}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{0.53\textwidth}
-\centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-  \node[font=\scriptsize,anchor=west,text=Muted] at (0,2.35) {phần dư $\mathcal X_c-\widehat{\mathcal X}_d-\widehat{\mathcal X}_s$ (minh họa)};
-  \fill[Panel] (0,-0.45) rectangle (6.2,0.45);
-  \draw[->,Muted] (0,0) -- (6.4,0) node[right,font=\scriptsize] {$t$};
-  \foreach \x/\y in {0.2/0.15,0.5/-0.2,0.8/0.25,1.1/-0.1,1.4/0.3,1.7/-0.25,2.0/0.1,2.6/-0.15,2.9/0.2,3.2/-0.3,3.5/0.12,4.1/-0.18,4.4/0.22,4.7/-0.08,5.0/0.28,5.3/-0.22,5.6/0.1,5.9/-0.12}
-    \draw[Muted,line width=1.2pt] (\x,0) -- (\x,\y);
-  \draw[DTClaret,line width=2pt] (2.3,0) -- (2.3,1.9);
-  \fill[DTClaret] (2.3,1.9) circle (0.07);
-  \draw[LocC,line width=1.6pt] (3.8,0) -- (3.8,0.62);
-  \node[font=\scriptsize,text=DTClaret,anchor=west,align=left] at (2.4,1.75) {A: đỉnh lớn};
-  \node[font=\scriptsize,text=LocC!80!black,anchor=west] at (3.9,0.75) {B: hơi lớn};
-  \node[font=\scriptsize,text=Muted,anchor=west] at (4.6,-0.65) {dải nhiễu bình thường};
-\end{tikzpicture}
-
-\vspace{3mm}
-\begin{tikzpicture}[x=1cm,y=1cm]
-  \foreach \y/\lab/\keep/\save/\res in {0/A/1.4/4.2/giữ làm outlier,-0.75/B/1.4/0.9/đặt về 0} {
-    \node[font=\scriptsize\bfseries,anchor=east] at (-0.1,\y) {\lab};
-    \fill[Accent!45] (0,{\y-0.12}) rectangle ++(\keep,0.24);
-    \fill[KeyC!45] (0,{\y-0.36}) rectangle ++(\save,0.2);
-    \node[font=\scriptsize,anchor=west] at (4.4,\y-0.12) {$\Rightarrow$ \textbf{\res}};
-  }
-  \fill[Accent!45] (0,-1.55) rectangle ++(0.3,0.18); \node[font=\tiny,anchor=west] at (0.35,-1.46) {bit phải trả để lưu điểm đó};
-  \fill[KeyC!45] (3.0,-1.55) rectangle ++(0.3,0.18); \node[font=\tiny,anchor=west] at (3.35,-1.46) {bit tiết kiệm ở phần sai số};
-\end{tikzpicture}
-\end{column}
-\begin{column}{0.44\textwidth}
-\begin{intuition}[Ý tưởng]
-  \small Lưu một điểm làm outlier \textbf{tốn bit} (vị trí + giá trị).
-  Nhưng điểm đó không còn nằm trong phần sai số nữa, nên \textbf{tiết kiệm bit} mã hóa sai số.
-  Chỉ giữ khi tiết kiệm $>$ chi phí. ``Ngưỡng'' tự xuất hiện, \textbf{không cần đặt tay}.
-\end{intuition}
+\begin{frame}{Một hóa đơn, ba quyết định}{3.4 Áp MDL vào 3 câu hỏi}
+{\small Cả 3 câu hỏi đều được trả lời bằng \textbf{cùng một câu}: ``phương án nào làm \textbf{tổng bit} $\langle\mathcal X;\mathcal F\rangle$ nhỏ hơn?''\par}
 \vspace{2mm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.32\textwidth}
 \begin{questioncard}
-  \small Đây chính là hai phần của hóa đơn bit:
-  ``bit phải trả'' là $\langle\widehat{\mathcal X}_o\rangle=|\widehat{\mathcal X}_o|(\log n+\log k+\log l+c_F)+\log^*|\widehat{\mathcal X}_o|$,
-  ``bit tiết kiệm'' là phần giảm của $\langle\mathcal X\mid\mathcal F\rangle$ khi điểm đó không còn bị tính là sai số.
+  \centering\numcircle[DTClaret]{1} \small\textbf{Outlier}\par\vspace{1mm}
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \foreach \y/\lab/\keep/\save/\res in {0/A/0.9/2.3/giữ,-0.6/B/0.9/0.5/về 0} {
+      \node[font=\scriptsize\bfseries,anchor=east] at (-0.05,\y) {\lab};
+      \fill[Accent!45] (0,{\y+0.02}) rectangle ++(\keep,0.18);
+      \fill[KeyC!45] (0,{\y-0.2}) rectangle ++(\save,0.18);
+      \node[font=\scriptsize,anchor=west] at (2.4,\y) {\textbf{\res}};
+    }
+    \fill[Accent!45] (0,-1.15) rectangle ++(0.22,0.14); \node[font=\tiny,anchor=west] at (0.25,-1.08) {bit phải trả $\langle\widehat{\mathcal X}_o\rangle$};
+    \fill[KeyC!45] (0,-1.4) rectangle ++(0.22,0.14); \node[font=\tiny,anchor=west] at (0.25,-1.33) {bit tiết kiệm ở $\langle\mathcal X\mid\mathcal F\rangle$};
+  \end{tikzpicture}\par
+  \raggedright\scriptsize Giữ một điểm \textbf{tốn} $\approx\log n{+}\log k{+}\log l{+}32$ bit nhưng \textbf{tiết kiệm} bit sai số. Đỉnh lớn A: \textbf{giữ}; nhiễu nhỏ B: \textbf{về 0}.
+\end{questioncard}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{questioncard}
+  \centering\numcircle[KeyC]{2} \small\textbf{$d_k,d_l,d_s$ (RankUpdate)}\par\vspace{1mm}
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \node[draw=Navy,fill=Panel,rounded corners=1pt,font=\tiny] (c) at (0,0) {$(d_k,d_l,d_s)$};
+    \foreach \a/\lab in {90/{d_k{+}1},30/{d_l{+}1},-30/{d_s{+}1},-90/{d_k{-}1},-150/{d_l{-}1},150/{d_s{-}1}} {
+      \node[draw=Accent!60,fill=white,rounded corners=1pt,font=\tiny,inner sep=1pt] (n\a) at (\a:1.0) {$\lab$};
+      \draw[Accent!60] (c) -- (n\a);
+    }
+  \end{tikzpicture}\par
+  \raggedright\scriptsize Thêm nhóm thì mô hình \textbf{nặng thêm}; chỉ giữ khi sai số giảm \textbf{nhiều hơn}. Mỗi lần thử $\pm1$ \textbf{một} giá trị.
+\end{questioncard}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{questioncard}
+  \centering\numcircle[CoreC]{3} \small\textbf{Đổi mô hình (ModelUpdate)}\par\vspace{1mm}
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \fill[DTClaret!35] (0,0) rectangle ++(0.8,1.2); \node[font=\tiny,align=center] at (0.4,-0.25) {giữ $\mathcal F$};
+    \fill[KeyC!40] (1.4,0) rectangle ++(0.8,0.8); \node[font=\tiny,align=center] at (1.8,-0.25) {thêm $\Theta'$};
+    \node[font=\tiny,text=KeyC!80!black] at (1.8,1.0) {rẻ hơn};
+  \end{tikzpicture}\par
+  \raggedright\scriptsize So $\langle\mathcal X;\mathcal F\rangle$ với $\langle\mathcal X;\mathcal F\cup\{\Theta'\}\rangle$: chỉ đổi khi $\Theta'$ làm \textbf{tổng bit giảm}.
 \end{questioncard}
 \end{column}
 \end{columns}
-\vfill
-\end{frame}
-
-% ============================================================
-% SLIDE 34: ModelUpdate và RankUpdate
-% ============================================================
-\begin{frame}{ModelUpdate và RankUpdate}{3.4 ModelUpdate}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{0.53\textwidth}
-\softlabel{ModelUpdate: có đổi mô hình không?}\par
-\vspace{1mm}
-\centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-  \fill[CoreC!14] (0,0) rectangle (2.4,0.5); \node[font=\scriptsize] at (1.2,0.25) {$\Theta_1$};
-  \fill[TimeC!12] (2.4,0) rectangle (4.4,0.5); \node[font=\scriptsize] at (3.4,0.25) {$\Theta_2$};
-  \fill[Panel] (4.4,0) rectangle (6.2,0.5); \node[font=\scriptsize] at (5.3,0.25) {$\mathcal X_c$ mới};
-  \draw[Rule] (0,0) rectangle (6.2,0.5);
-  \node[draw=Accent,fill=AccentSoft,rounded corners=1pt,font=\scriptsize,inner sep=2pt] (cand) at (5.3,1.25) {ứng viên $\Theta'$};
-  \draw[dtarrow] (5.3,0.55) -- (cand.south);
-  % cost bars
-  \fill[DTClaret!35] (0.8,-1.9) rectangle ++(1.0,1.15); \node[font=\scriptsize,align=center] at (1.3,-2.25) {$\langle\mathcal X;\mathcal F\rangle$};
-  \fill[KeyC!40] (3.0,-1.9) rectangle ++(1.0,0.8); \node[font=\scriptsize,align=center] at (3.5,-2.25) {$\langle\mathcal X;\mathcal F\cup\{\Theta'\}\rangle$};
-  \node[font=\scriptsize,anchor=west,align=left,text width=2.2cm] at (4.35,-1.45) {rẻ hơn $\Rightarrow$ thêm $\Theta'$, sang giai đoạn mới};
-\end{tikzpicture}
-\end{column}
-\begin{column}{0.44\textwidth}
-\softlabel{RankUpdate: có đổi $d_k,d_l,d_s$ không?}\par
-\vspace{1mm}
-\centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-  \node[draw=Navy,fill=Panel,rounded corners=1.2mm,font=\scriptsize] (c) at (0,0) {$(d_k,d_l,d_s)$};
-  \foreach \a/\lab in {90/{d_k{+}1},30/{d_l{+}1},-30/{d_s{+}1},-90/{d_k{-}1},-150/{d_l{-}1},150/{d_s{-}1}} {
-    \node[draw=Accent!60,fill=white,rounded corners=1pt,font=\tiny] (n\a) at (\a:1.55) {$\lab$};
-    \draw[Accent!60] (c) -- (n\a);
-  }
-\end{tikzpicture}
-
-\end{column}
-\end{columns}
-
-\vspace{3mm}
+\vspace{2mm}
+\begin{takeaway}[Kết luận]
+  \small Ba quyết định ``khó đặt tay'' thành \textbf{một bài toán kinh tế}: chọn \textbf{hóa đơn bit rẻ nhất}. Khởi tạo một lần (grid search theo (10)), sau đó tự cập nhật $\Rightarrow$ \textbf{không cần hyperparameter}.
+\end{takeaway}
 \vfill
 \end{frame}
 
