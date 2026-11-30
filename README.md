@@ -12,7 +12,7 @@ Nhóm 7 người tái hiện (reimplement) paper:
 |---|---|---|
 | Implement lại phương pháp | Tự cài đặt, so sánh với code gốc | `dtracker/`, `experiments/` |
 | Demo | Trường Giang (VN, theo tỉnh) và GTA VI (quốc tế, theo quốc gia) | `demos/` |
-| Thuyết trình | 30–35 phút: problem, method, experiments, key findings | Slides làm ngoài repo; dàn ý, script, hình ở `slides/` |
+| Thuyết trình | 30–35 phút: problem, method, experiments, key findings | `slides/` (Beamer, có zip upload Overleaf) |
 | Report | 4 trang, tiếng Anh, LaTeX: intro, problem setup, method, experiments, conclusion, tasks của từng thành viên | `report/` |
 
 ## Cấu trúc repo và người phụ trách
@@ -29,7 +29,7 @@ cs313/
 ├── data/                # #5 + #6 – quy ước dữ liệu, nguồn, cách tải
 ├── demos/               # #5 Trường Giang, #6 GTA VI, phần dùng chung
 ├── report/              # #7 – report LaTeX 4 trang
-├── slides/              # #1 + #2 – dàn ý, script, hình cho slides
+├── slides/              # #1 + #2 – bộ slide Beamer (Overleaf-ready, xem slides/README.md)
 └── tests/               # #3 + #4 – kiểm tra tự động
 ```
 

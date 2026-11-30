@@ -228,6 +228,6 @@ Màu dùng thống nhất trong mọi hình: W(core) xanh dương, W(key)/S(key)
   parts/05_demo_qa.tex        # slide 43–44
   parts/99_appendix.tex       # S5, A1–A4 (\appendix, đánh số A1…)
   ```
-- Hình khái niệm (tensor, Tucker, hai bình khuếch tán, vòng ALS, cân MDL) vẽ bằng **TikZ**; hình kết quả **cắt từ paper** (đã có trong `slides/paper_explore/figures/`), ghi nguồn dưới hình.
+- Hình khái niệm (tensor, Tucker, hai bình khuếch tán, vòng ALS, cân MDL) vẽ bằng **TikZ**; hình kết quả **cắt từ paper** (đã có trong `docs/paper_explore/figures/`), ghi nguồn dưới hình.
 - Cập nhật `outline.md`, `README.md`, `sources/source_map.md`, `sources/figure_manifest.tsv`, `scripts/check_deck.py` cho đúng số slide mới.
 - Build bằng tectonic, render từng trang ra PNG để tự kiểm tra tràn chữ/chồng hình trước khi gửi.

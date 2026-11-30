@@ -1,12 +1,12 @@
 PYTHON ?= python3
-PY_LIBS := ../slides/paper_explore/.tools/pylibs
+PY_LIBS := ../docs/paper_explore/.tools/pylibs
 BUILD := build
 ifneq ($(wildcard .tools/tectonic),)
   TECTONIC := .tools/tectonic
 else
   TECTONIC := $(shell command -v tectonic 2>/dev/null)
   ifeq ($(TECTONIC),)
-    TECTONIC := ../slides/paper_explore/.tools/tectonic
+    TECTONIC := ../docs/paper_explore/.tools/tectonic
   endif
 endif
 

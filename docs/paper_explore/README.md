@@ -18,7 +18,7 @@ chương, công thức, hình, nhãn và số câu tự kiểm tra.
 Yêu cầu tối thiểu: `make`, `python3`, `curl`, `tar`. Không cần cài TeX toàn cục.
 
 ```bash
-cd slides/paper_explore
+cd docs/paper_explore
 make all       # tạo cả hai PDF
 make vi        # chỉ bản tiếng Việt
 make en        # chỉ bản tiếng Anh
@@ -58,7 +58,7 @@ Unit test của checker dùng cây tài liệu tạm và kiểm tra cả trườ
 ## Cấu trúc
 
 ```text
-slides/paper_explore/
+docs/paper_explore/
 ├── dtracker_explained_vi.tex     # main VI: metadata, TOC, thứ tự chương
 ├── dtracker_explained_en.tex     # main EN
 ├── dtracker_style.tex            # preamble, font, màu, box, macro hình

@@ -1,7 +1,7 @@
 PYTHON ?= python3
 BUILD := build
 LOCAL_TECTONIC := $(CURDIR)/.tools/tectonic
-SIBLING_TECTONIC := $(abspath ../paper_explore/.tools/tectonic)
+SIBLING_TECTONIC := $(abspath ../docs/paper_explore/.tools/tectonic)
 SYSTEM_TECTONIC := $(shell command -v tectonic 2>/dev/null)
 LATEXMK := $(shell command -v latexmk 2>/dev/null)
 XELATEX := $(shell command -v xelatex 2>/dev/null)

@@ -3,7 +3,7 @@
 Bảng đối chiếu từng slide với paper. Mọi số liệu trên slide đều lấy từ paper. Ví dụ minh họa do nhóm tự đặt được ghi rõ ngay trên slide.
 
 - Paper: Higashiguchi, Matsubara, Kawabata, Murayama, Sakurai. *D-Tracker: Modeling Interest Diffusion in Social Activity Tensor Data Streams*. KDD 2025. arXiv:2505.00242v1. DOI `10.1145/3690624.3709192`.
-- Bản PDF trong repo: `slides/paper_explore/sources/paper.pdf` (SHA-256 `8f3d301da12cbd17ec19cfcd6cb666654ded0fef06f57054826abf887ef9f715`).
+- Bản PDF trong repo: `docs/paper_explore/sources/paper.pdf` (SHA-256 `8f3d301da12cbd17ec19cfcd6cb666654ded0fef06f57054826abf887ef9f715`).
 - Code gốc: `https://github.com/Higashiguchi-Shingo/D-Tracker`.
 
 ## Slide → paper

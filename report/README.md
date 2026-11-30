@@ -49,7 +49,7 @@ make clean         # xóa build/, PDF và ZIP đã tạo
 
 Checker yêu cầu đủ section, ngăn `titlepage`, duy trì hai subsection Original Paper/Our Reproduction và kiểm tra PDF ≤4 trang. `make clean` không xóa source.
 
-Makefile ưu tiên Tectonic tại `report/.tools/tectonic` (bản 0.17.0 đã được cài cục bộ), sau đó binary trên `PATH`, cuối cùng `../slides/paper_explore/.tools/tectonic`. Bản local 0.17.0 tránh BibTeX rerun bug `tectonic#1150`; thư mục `.tools/` và `build/` không được đưa vào Overleaf ZIP hay cố ý commit binary.
+Makefile ưu tiên Tectonic tại `report/.tools/tectonic` (bản 0.17.0 đã được cài cục bộ), sau đó binary trên `PATH`, cuối cùng `../docs/paper_explore/.tools/tectonic`. Bản local 0.17.0 tránh BibTeX rerun bug `tectonic#1150`; thư mục `.tools/` và `build/` không được đưa vào Overleaf ZIP hay cố ý commit binary.
 
 ## Lưu ý tương thích
 
