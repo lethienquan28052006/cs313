@@ -3,11 +3,7 @@
 % ============================================================
 % SLIDE S1: mục lục chương
 % ============================================================
-\SectionSlide{01}{CHƯƠNG 1}{Vấn đề}{Dự báo mức quan tâm theo từ khóa, địa điểm, thời gian}{%
-  \SecItem{1.1}{Dữ liệu tìm kiếm cho ta biết gì}
-  \SecItem{1.2}{Dữ liệu là một tensor 3 chiều}
-  \SecItem{1.3}{Vì sao bài toán này khó}
-  \SecItem{1.4}{Bài toán stream forecasting}}
+\SectionSlide{01}{CHƯƠNG 1}{Vấn đề}{Dự báo mức quan tâm theo từ khóa, địa điểm, thời gian}
 
 
 % ============================================================
@@ -35,7 +31,7 @@
   {\scriptsize\color{DTMuted}Google Trends, bộ Device: 8 từ khóa $\times$ 50 nước, 2010--2022.
   Từ khóa ``iPhone'' có đỉnh vào mỗi mùa thu, khi Apple ra máy mới.}
   \vspace{3mm}
-  \begin{intuition}[Câu hỏi của paper]
+  \begin{intuition}[Câu hỏi]
     \small Làm sao vừa dự báo, vừa giải thích được loại dữ liệu này,
     khi dữ liệu mới cứ liên tục đổ về?
   \end{intuition}
@@ -76,18 +72,10 @@
 \end{column}
 \begin{column}{0.50\textwidth}
   \begin{itemize}
-    \item Dữ liệu có 3 chiều: từ khóa $\times$ địa điểm $\times$ thời gian.
-      Một khối như vậy gọi là \textbf{tensor}.
-    \item Mỗi tuần lại có thêm dữ liệu mới và không có điểm cuối,
-      nên đây là một \textbf{luồng (stream)}.
-    \item Vì giới hạn thời gian và bộ nhớ, mỗi lần dự báo ta chỉ xét \textbf{cửa sổ} $\mathcal X_c$ gồm $L_c$ bước gần nhất.
+    \item Dữ liệu 3 chiều (key $\times$ location $\times$ time).
+    \item \textbf{luồng (stream)} : Dữ liệu mới
+    \item Mỗi lần dự báo chỉ xét \textbf{window} $\mathcal X_c$ gồm $L_c$ bước gần nhất.
   \end{itemize}
-  \vspace{2mm}
-  \begin{intuition}[Ví dụ với bộ từ khóa Device]
-    \small Bộ Device có 8 từ khóa, 50 nước và 676 tuần dữ liệu.\\
-Mỗi cặp (từ khóa, nước) là một chuỗi thời gian, nên có $8\times 50 = 400$ chuỗi.\\
-Mỗi lần dự báo, ta chỉ lấy 104 tuần gần nhất (2 năm) của mỗi chuỗi.
-  \end{intuition}
 \end{column}
 \end{columns}
 \vfill
@@ -98,38 +86,52 @@ Mỗi lần dự báo, ta chỉ lấy 104 tuần gần nhất (2 năm) của m�
 % ============================================================
 \begin{frame}{Thách thức của bài toán}{Thách thức}
 \begin{columns}[T,onlytextwidth]
-\begin{column}{0.52\textwidth}
-  \softlabel{BA THÁCH THỨC}\par\vspace{1mm}
+\begin{column}{0.50\textwidth}
+  \softlabel{BA THÁCH THỨC}\par\vspace{1.5mm}
 \begin{enumerate}
-  \item \textbf{Mẫu hình phức tạp.} Xu hướng, mùa vụ, sự lan truyền giữa các nước
-    và cả ngoại lai đột ngột, mỗi từ khóa mỗi nước một kiểu.
-  \item \textbf{Mẫu hình đổi theo thời gian.} Sự lan truyền thường chỉ tạm thời,
-    nên mô hình học từ quá khứ nhanh lỗi thời và cần cập nhật theo dữ liệu mới.
-  \item \textbf{Tensor stream nhiều chiều.} Hàng chục đến hơn trăm nước, nhiều từ khóa,
-    thời gian không có điểm kết thúc: tính toán lâu và khó diễn giải.
+  \item \textbf{Mẫu hình phức tạp}
+  \item \textbf{Biến đổi theo thời gian}
+  \item \textbf{Luồng tensor lớn}
 \end{enumerate}
 \end{column}
-\begin{column}{0.44\textwidth}
-  \softlabel{CÁCH LÀM CŨ CHƯA ĐỦ}\par\vspace{1mm}
-  \begin{mathcard}[Deep learning]
-    \small PatchTST, Autoformer\ldots dự báo khá tốt nhưng khó giải thích,
-    và huấn luyện lại rất tốn kém khi chạy theo luồng.
+\begin{column}{0.46\textwidth}
+  \softlabel{CÁCH LÀM CŨ}\par\vspace{1.5mm}
+  \begin{mathcard}[Deep learning (PatchTST, Autoformer)]
+    \small Khó giải thích; huấn luyện lại tốn kém trên luồng dữ liệu.
   \end{mathcard}\par\vspace{1.5mm}
   \begin{mathcard}[DISMO]
-    \small Chạy được theo luồng, nhưng không mô hình hóa được
-    sự lan truyền giữa các vùng.
+    \small Chạy được theo luồng nhưng thiếu lan truyền giữa các vùng.
   \end{mathcard}\par\vspace{1.5mm}
   \begin{mathcard}[FluxCube]
-    \small Có mô hình hóa lan truyền, nhưng tính toán quá chậm
-    để dùng cho luồng dữ liệu.
+    \small Bắt được lan truyền nhưng tính toán quá chậm cho streaming.
   \end{mathcard}
 \end{column}
 \end{columns}
 \vfill
 \end{frame}
 
+
 % ============================================================
-% SLIDE 5: bài toán
+% SLIDE 5: ba điểm chính của D-Tracker
+% ============================================================
+\begin{frame}{Mục tiêu của D-Tracker}{Tổng quan}
+\vfill
+\begin{mathcard}[Interpretable]
+  \small Tách riêng xu hướng, mùa vụ, lan truyền; đọc được \emph{ai lan sang ai}.
+\end{mathcard}\par\vspace{3mm}
+\begin{mathcard}[Automatic]
+  \small Tự phát hiện lúc mẫu hình đổi, không có hyperparameter cần chỉnh.
+\end{mathcard}\par\vspace{3mm}
+\begin{mathcard}[Scalable]
+  \small Chỉ giữ cửa sổ gần nhất, thời gian mỗi bước không phụ thuộc độ dài luồng.
+\end{mathcard}
+\vfill
+% Ghi chú nói miệng nếu bị hỏi: paper không khẳng định "chạy thuần CPU";
+% điều paper đo là thời gian chạy (xem Q2).
+\end{frame}
+
+% ============================================================
+% SLIDE 6: bài toán
 % ============================================================
 \begin{frame}{Bài toán: stream forecasting}{Problem 1}
 \centering
@@ -149,24 +151,4 @@ Mỗi lần dự báo, ta chỉ lấy 104 tuần gần nhất (2 năm) của m�
   \draw[dtdash] ([xshift=-6mm]m.south) -- ++(0,-.45) -| node[pos=.25,below,font=\scriptsize,text=DTMuted] {lặp lại ở mỗi bước thời gian} ([xshift=6mm]m.south);
 \end{tikzpicture}
 \vfill
-\end{frame}
-
-
-% ============================================================
-% SLIDE 6: ba điểm chính của D-Tracker
-% ============================================================
-\begin{frame}{D-Tracker nhắm tới điều gì}{Tổng quan}
-\vfill
-\begin{mathcard}[Interpretable]
-  \small Tách riêng xu hướng, mùa vụ, lan truyền; đọc được \emph{ai lan sang ai}.
-\end{mathcard}\par\vspace{3mm}
-\begin{mathcard}[Automatic]
-  \small Tự phát hiện lúc mẫu hình đổi, không có hyperparameter cần chỉnh.
-\end{mathcard}\par\vspace{3mm}
-\begin{mathcard}[Scalable]
-  \small Chỉ giữ cửa sổ gần nhất, thời gian mỗi bước không phụ thuộc độ dài luồng.
-\end{mathcard}
-\vfill
-% Ghi chú nói miệng nếu bị hỏi: paper không khẳng định "chạy thuần CPU";
-% điều paper đo là thời gian chạy (xem Q2).
 \end{frame}

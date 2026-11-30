@@ -5,7 +5,7 @@ Người nghe không cần theo được chứng minh. Mỗi khái niệm đi th
 
 ## Sản phẩm
 
-- `dtracker_talk.pdf`: 54 trang = cover + slide Nội dung + 41 slide nội dung + 5 slide chia chương (01–05, trong đó 05 là Demo) + slide Q&A + Phụ lục (1 slide chia chương + A1–A4).
+- `dtracker_talk.pdf`: 59 trang = cover + slide Nội dung + 46 slide nội dung (gồm 6 slide demo) + 5 slide chia chương (01–05) + slide Q&A + Phụ lục (1 slide chia chương + A1–A3).
 - `outline.md`: mạch kể chuyện, bảng thời gian, nội dung và lời dẫn từng slide, cùng các điểm đã chỉnh so với outline ban đầu.
 - `main.tex`: entry point; `theme.tex`: giao diện UIT (font Be Vietnam Pro, tông xanh, nền vân lục giác, slide chia chương); `parts/`: nội dung.
 - `fonts/`: Be Vietnam Pro (SIL Open Font License, xem `fonts/OFL.txt`); `figures/bg_hex.jpg`, `figures/uit_logo.png`: tài nguyên nền và logo lấy từ deck CS222 của nhóm.
@@ -18,11 +18,11 @@ Người nghe không cần theo được chứng minh. Mỗi khái niệm đi th
 ```text
 parts/00_cover.tex        # slide 1 (cover UIT), S0 (Nội dung)
 parts/01_problem.tex      # slide S1, 2–6    Vấn đề
-parts/02_model.tex        # slide S2, 7–24   Mô hình (macro vẽ TikZ ở đầu file)
-parts/03_estimation.tex   # slide S3, 25–34  Tìm tham số (ý tưởng, công thức 5–10, pipeline tổng)
-parts/04_experiments.tex  # slide S4, 35–42  Thực nghiệm (Table 3 đầy đủ ở slide 36, reproduce ở slide 41) + takeaways
-parts/05_demo_qa.tex      # slide 43–44      Demo (slide chương 05), Q&A
-parts/99_appendix.tex     # slide S5, A1–A4  Mode product, cost MDL, Algorithm 2–4
+parts/02_model.tex        # slide S2, 7–22   Mô hình (macro vẽ TikZ ở đầu file)
+parts/03_estimation.tex   # slide S3, 23–35  Tìm tham số (ý tưởng, công thức 5–10, pipeline tổng)
+parts/04_experiments.tex  # slide S4, 36–42  Thực nghiệm (Table 3 đầy đủ ở slide 37, reproduce ở slide 41) + takeaways
+parts/05_demo_qa.tex      # slide 43–50      Demo (slide chương 05), Q&A
+parts/99_appendix.tex     # slide S5, A1–A3  Mode product, Algorithm 2–4
 ```
 
 Mỗi frame có marker `% SLIDE n` (có thể kèm mô tả: `% SLIDE n: ...`) khớp với heading `### Slide n` trong `outline.md`. Slide chia chương dùng macro `\SectionSlide{số}{nhãn}{tiêu đề}{tagline}{danh sách}` và có marker `S0`–`S5`. Nếu thêm hoặc bớt slide, sửa cả hai chỗ rồi chạy `make check`.
@@ -41,6 +41,6 @@ Deck dùng `fontspec` và `unicode-math`, nên phải compile bằng **XeLaTeX**
 
 ## Quy ước nội dung
 
-- Mọi số liệu đều lấy từ paper (paper-reported), không phải kết quả nhóm chạy lại. Table 3 ở slide 36 và 37, cùng cột Paper ở slide 41, đã được đối chiếu tự động với text paper. Cột Nhóm ở slide 41 là kết quả nhóm chạy lại.
+- Mọi số liệu đều lấy từ paper (paper-reported), không phải kết quả nhóm chạy lại. Table 3 ở slide 37, cùng cột Paper ở slide 41, đã được đối chiếu tự động với text paper. Cột Nhóm ở slide 41 là kết quả nhóm chạy lại.
 - Ví dụ COVID, Black Friday, Tết và các chuỗi đồ chơi là minh họa của nhóm; trên slide đều có ghi chú.
 - Hình lấy từ paper (CC BY 4.0) có ghi nguồn ở chân mỗi slide.

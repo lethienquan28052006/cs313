@@ -3,16 +3,10 @@
 % ============================================================
 % SLIDE S3
 % ============================================================
-\SectionSlide{03}{CHƯƠNG 3}{Tìm tham số}{Ý tưởng trước, công thức sau}{%
-  \SecItem{3.1}{Cần ước lượng những gì}
-  \SecItem{3.2}{ModelEstimation: ALS cho $\theta_d$, $\theta_s$}
-  \SecItem{3.3}{MDL: outlier và chọn cấu trúc}
-  \SecItem{3.4}{ModelUpdate, RankUpdate}
-  \SecItem{3.5}{Pipeline tổng}}
-
-
+\SectionSlide{03}{CHƯƠNG 3}{Tìm tham số}{Ý tưởng trước, công thức sau}
+ 
 % ============================================================
-% SLIDE 25: cần ước lượng những gì
+% SLIDE 23: cần ước lượng những gì
 % ============================================================
 \begin{frame}{Cần ước lượng những gì?}{3.1 Bài toán ước lượng}
 \centering
@@ -26,8 +20,6 @@
   \node[draw=DTClaret,fill=DTClaret!7,rounded corners=1.2mm,align=center,font=\scriptsize,text width=3.2cm,minimum height=1.3cm] (o) at (8.4,0.75)
     {\textbf{$\widehat{\mathcal X}_o$: outlier}\\ phần tử nào khác 0?};
   \draw[dtarrow] (th.south) -- (d.north); \draw[dtarrow] (th.south) -- (s.north); \draw[dtarrow] (th.south) -- (o.north);
-  \node[draw=Accent,dashed,rounded corners=1.2mm,align=center,font=\scriptsize,text width=3.0cm,minimum height=2.6cm] (st) at (12.4,1.45)
-    {\textbf{Cấu trúc}\\[1mm] $d_k,\ d_l$: số nhóm\\ $d_s$: số mẫu mùa vụ\\ $N$: số mô hình trong $\mathcal F$};
 \end{tikzpicture}
 
 \vspace{5mm}
@@ -40,7 +32,7 @@
 \end{column}
 \begin{column}{0.49\textwidth}
 \begin{mathcard}[Cấu trúc của mô hình]
-  \small Chọn $d_k,d_l,d_s$ và lúc nào thêm $\Theta$ mới. Chọn tay thì tốn công, và mô hình đặt trước sẽ lỗi thời khi dữ liệu mới đến.\\
+  \small Chọn $d_k,d_l,d_s$ và lúc nào thêm $\Theta$ mới.\\
   $\rightarrow$ \textbf{MDL} + \textbf{ModelUpdate}, mục 3.3--3.4.
 \end{mathcard}
 \end{column}
@@ -49,7 +41,7 @@
 \end{frame}
 
 % ============================================================
-% SLIDE 26: vòng lặp streaming
+% SLIDE 24: vòng lặp streaming
 % ============================================================
 \begin{frame}{Vòng lặp streaming}{3.1 Bài toán ước lượng}
 \centering
@@ -67,28 +59,19 @@
 \end{tikzpicture}
 
 \vspace{6mm}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{0.48\textwidth}
-\begin{intuition}[Hai câu hỏi]
-  \small \textbf{Ước lượng tham số thế nào?} $\rightarrow$ ALS.\\
-  \textbf{Chọn cấu trúc mô hình thế nào?} $\rightarrow$ MDL.
-\end{intuition}
-\end{column}
-\begin{column}{0.48\textwidth}
+\begin{minipage}{0.78\textwidth}
 \begin{questioncard}
+  \centering
   \small Mô hình được khởi tạo một lần ở đầu, sau đó chỉ cập nhật theo dữ liệu mới.
 \end{questioncard}
-\end{column}
-\end{columns}
+\end{minipage}
 \vfill
 \end{frame}
 
 % ============================================================
-% SLIDE 27: ModelEstimation = ALS
+% SLIDE 25: ModelEstimation = ALS
 % ============================================================
-\begin{frame}{ModelEstimation: sửa từng nhóm, giữ cố định phần còn lại}{3.2 ModelEstimation (ALS)}
-\begin{columns}[c,onlytextwidth]
-\begin{column}{0.56\textwidth}
+\begin{frame}{ModelEstimation}{3.2 ModelEstimation (ALS)}
 \centering
 \begin{tikzpicture}[x=1cm,y=1cm]
   \node[draw=CoreC,fill=CoreC!10,rounded corners=1.2mm,minimum width=3.4cm,minimum height=1.15cm,align=center,font=\scriptsize] (t) at (0,1.7)
@@ -103,27 +86,10 @@
   \draw[dtarrow] (s) -- (o); \draw[dtarrow] (o) -- (t);
   \node[font=\scriptsize,text=DTMuted,align=center] at (2.1,0.6) {lặp đến\\hội tụ};
 \end{tikzpicture}
-\end{column}
-\begin{column}{0.41\textwidth}
-\begin{intuition}[Ý tự nhiên]
-  \small Ba thành phần cùng chia nhau giải thích $\mathcal X_c$. Mỗi lượt, một nhóm tham số được chỉnh để khớp với
-  \textbf{phần dữ liệu mà hai thành phần kia chưa giải thích}, các nhóm khác giữ nguyên.
-\end{intuition}
-\vspace{2mm}
-\begin{questioncard}
-  \small Mỗi bước con dễ hơn bài toán gốc: có bước có nghiệm đóng, có bước chỉ cần vài vòng lặp.
-\end{questioncard}
-\vspace{2mm}
-\begin{takeaway}[Độ phức tạp (Lemma 1)]
-  \small $O(d_k d_l^2+k\,d_k+l\,d_l)$: không phụ thuộc độ dài luồng.
-\end{takeaway}
-\end{column}
-\end{columns}
-\vfill
 \end{frame}
 
 % ============================================================
-% SLIDE 28: cập nhật theta và w0
+% SLIDE 26: cập nhật theta và w0
 % ============================================================
 \begin{frame}{Cập nhật $\theta_d$ (1/2): hệ phản ứng--khuếch tán $\theta$ và $w_0$}{3.2 ModelEstimation (ALS)}
 \formula[5]{\{\theta,w_0\}=\arg\min_{\theta',w_0'}\Big\|\underbrace{\mathcal X_c-\widehat{\mathcal X}_s-\widehat{\mathcal X}_o}_{\text{trend còn lại của dữ liệu}}
@@ -158,20 +124,19 @@
 \end{columns}
 \vspace{3mm}
 \begin{itemize}\small
-  \item Cố định $W^{(\mathrm{key})}$, $W^{(\mathrm{loc})}$, $\theta_s$, $\widehat{\mathcal X}_o$; chỉ chỉnh $A$, $\mathcal D$, $w_0$ (chỉ $d_kd_l+d_kd_l^2$ số, chi phí $O(d_kd_l^2)$).
-  \item $f_\theta$ là nghiệm phương trình vi phân, \textbf{phi tuyến} theo $\theta$ $\Rightarrow$ bình phương tối thiểu phi tuyến, giải bằng \textbf{Levenberg--Marquardt}:
-    gần nghiệm thì đi như Gauss--Newton (nhanh), xa nghiệm thì như gradient descent (an toàn).
+  \item Cố định $W^{(\mathrm{key})}$, $W^{(\mathrm{loc})}$, $\theta_s$, $\widehat{\mathcal X}_o$; chỉ chỉnh $A$, $\mathcal D$, $w_0$.
+  \item $f_\theta$ là nghiệm phương trình vi phân, \textbf{phi tuyến} theo $\theta$ $\Rightarrow$ bình phương tối thiểu phi tuyến, giải bằng \textbf{Levenberg--Marquardt}
 \end{itemize}
 \vfill
 \end{frame}
 
 % ============================================================
-% SLIDE 29: cập nhật W(key), W(loc)
+% SLIDE 27: cập nhật W(key), W(loc)
 % ============================================================
 \begin{frame}{Cập nhật $\theta_d$ (2/2): $W^{(\mathrm{key})}$ và $W^{(\mathrm{loc})}$}{3.2 ModelEstimation (ALS)}
 \begin{columns}[T,onlytextwidth]
 \begin{column}{0.47\textwidth}
-\begin{intuition}[Ý tự nhiên: nhân với một tỉ số]
+\begin{intuition}[Ý tưởng]
   \small Mỗi phần tử của $W$ được \textbf{nhân} với tỉ số $P/Q$:
   $P$ là mức ``dữ liệu đòi hỏi'', $Q$ là mức ``mô hình đang cho''.
   Thiếu ($P>Q$) thì tăng, thừa ($P<Q$) thì giảm, vừa ($P=Q$) thì đứng yên.
@@ -185,7 +150,7 @@
   \node[font=\small] at (1.75,0) {$\dfrac{P}{Q}=\dfrac{1.5}{1.0}$};
   \node[font=\small] at (2.75,0) {$=$};
   \node[draw=KeyC!70!black,fill=KeyC!45,minimum size=0.75cm,font=\scriptsize] (b) at (3.5,0) {0.60};
-  \node[font=\scriptsize,text=Muted] at (1.75,-0.75) {mô hình đang thiếu $\Rightarrow$ tăng (số minh họa)};
+  \node[font=\scriptsize,text=Muted] at (1.75,-0.75) {mô hình đang thiếu $\Rightarrow$ tăng};
 \end{tikzpicture}
 \end{column}
 \begin{column}{0.50\textwidth}
@@ -202,16 +167,8 @@
   G^{(\mathrm{m})}&=\mathrm{unfold}(\mathcal W^{(\mathrm{core})}\times_{\bar{\mathrm m}}W^{(\bar{\mathrm m})},\ \mathrm{m})
   \end{aligned}}
 \end{formulabox}
-{\scriptsize m là key hoặc loc, $\bar{\mathrm m}$ là mode còn lại; $\otimes$, $\oslash$: nhân, chia từng phần tử; $\epsilon$: hằng số nhỏ.\par}
 \vspace{1mm}
 \centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-  \DTcube{Navy}{0}{0}{1.4}{0.9}{0.6}
-  \node[tinylabel] at (0.7,-0.2) {tensor};
-  \draw[dtarrow] (2.0,0.45) -- node[above,font=\scriptsize]{unfold} (2.9,0.45);
-  \foreach \i in {0,1,2} \DTmat{Navy}{3.1+\i*0.75}{0}{0.7}{0.9}
-  \node[tinylabel] at (4.2,-0.2) {các lát cắt xếp cạnh nhau thành ma trận};
-\end{tikzpicture}
 \end{column}
 \end{columns}
 \vfill
@@ -219,14 +176,13 @@
 \end{frame}
 
 % ============================================================
-% SLIDE 30: cập nhật theta_s
+% SLIDE 28: cập nhật theta_s
 % ============================================================
 \begin{frame}{Cập nhật $\theta_s$: $S^{(\mathrm{time})}$, $S^{(\mathrm{key})}$, $S^{(\mathrm{loc})}$}{3.2 ModelEstimation (ALS)}
 \begin{columns}[T,onlytextwidth]
 \begin{column}{0.47\textwidth}
-\begin{intuition}[Ý tự nhiên: khóa hai, giải một]
-  \small Tìm cả ba ma trận cùng lúc thì khó. Nhưng nếu \textbf{khóa hai} ma trận lại, ma trận thứ ba chỉ còn là
-  một bài \textbf{bình phương tối thiểu tuyến tính}, có nghiệm đóng (dùng giả nghịch đảo). Xoay vòng ba ma trận đến khi hội tụ.
+\begin{intuition}[Ý tưởng]
+  \small Giải cùng lúc cả ba ma trận thì rất khó. Thay vào đó, ta \textbf{cố định hai} ma trận để bài toán quy về \textbf{bình phương tối thiểu tuyến tính} cho ma trận còn lại, vốn có nghiệm đóng (qua giả nghịch đảo). Cứ lần lượt xoay vòng như vậy cho đến khi hội tụ.
 \end{intuition}
 \vspace{3mm}
 \centering
@@ -257,7 +213,6 @@
   \vspace{1mm}
   \eqline[9]{X_s^{(\mathrm m)}=\mathrm{unfold}(\mathcal X_c-\widehat{\mathcal X}_d-\widehat{\mathcal X}_o,\ \mathrm m)}
 \end{formulabox}
-{\scriptsize m chạy qua $M=\{\mathrm{time},\mathrm{key},\mathrm{loc}\}$; $\odot$: tích Khatri--Rao; $\otimes$: nhân từng phần tử (ký hiệu của paper); $\dagger$: giả nghịch đảo Moore--Penrose.\par}
 \vspace{2mm}
 \begin{questioncard}
   \small $X_s^{(\mathrm m)}$: phần dữ liệu mà trend và outlier chưa giải thích, trải thành ma trận theo mode m. $U^{(\mathrm m)}$, $V^{(\mathrm m)}$ chỉ dùng hai ma trận đang bị khóa.
@@ -269,24 +224,59 @@
 \end{frame}
 
 % ============================================================
-% SLIDE 31: MDL
+% SLIDE 29: MDL qua câu chuyện gửi tin nhắn
 % ============================================================
-\begin{frame}{MDL: nén được càng nhiều thì hiểu được càng nhiều}{3.3 Automatic tensor compression}
-\begin{columns}[c,onlytextwidth]
-\begin{column}{0.47\textwidth}
-\begin{intuition}[Ý tự nhiên]
-  \small Gửi dữ liệu với ít bit nhất: gửi \textbf{mô hình}, rồi gửi \textbf{phần sai lệch}. Dữ liệu càng có quy luật thì tổng số bit càng ít.
-\end{intuition}
-\vspace{2mm}
-\formula[10]{\langle\mathcal X;\mathcal F\rangle=
-  \underbrace{\langle\mathcal F\rangle}_{\text{bit lưu mô hình}}+
-  \underbrace{\langle\mathcal X\mid\mathcal F\rangle}_{\text{bit lưu sai số}}}
+\begin{frame}{MDL: gửi dữ liệu sao cho tốn ít bit nhất}{3.3 Automatic tensor compression}
+{\small Hãy tưởng tượng: bạn có một bảng dữ liệu khổng lồ $\mathcal X$ và muốn \textbf{gửi nó cho một người bạn qua tin nhắn}.\par}
 \vspace{1mm}
-\begin{itemize}\small
-  \item $\langle\mathcal F\rangle$: mỗi số khác 0 trả tiền cho \textbf{vị trí} (vài $\log$) và \textbf{giá trị} ($c_F=32$ bit); chi tiết ở Phụ lục A2.
-  \item $\langle\mathcal X\mid\mathcal F\rangle=\sum_x -\log_2 p_{\mu,\sigma}(x-\hat x_d-\hat x_s-\hat x_o)$: sai số càng lớn càng tốn bit.
-\end{itemize}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \DTcube{Navy}{0}{0.3}{2.0}{1.2}{0.9}
+  \node[font=\small,text=Navy] at (1.0,0.9) {$\mathcal X$};
+  \draw[dtarrow] (3.2,0.9) -- (4.2,0.9);
+  \node[draw=DTClaret,fill=DTClaret!8,rounded corners=1.2mm,font=\scriptsize\bfseries,text=DTClaret,align=center,minimum height=0.9cm] at (5.0,0.9) {rất nhiều\\bit};
+\end{tikzpicture}\par
+\begin{questioncard}
+  \small\textbf{Cách 1: không dùng mô hình.} Gửi thẳng toàn bộ bảng số liệu thô. Rất tốn dung lượng.
+\end{questioncard}
 \end{column}
+\begin{column}{0.48\textwidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=Accent,fill=AccentSoft,rounded corners=1.2mm,font=\scriptsize,align=center,text width=2.4cm,minimum height=1.3cm] (rule) at (0,0.9)
+    {\textbf{quy luật} $\mathcal F$\\ ``tháng 9 iPhone tăng vọt ở Mỹ, vài tuần sau lan sang Việt Nam''};
+  \node[font=\large] at (1.65,0.9) {$+$};
+  \node[draw=DTClaret!60,fill=DTClaret!5,rounded corners=1.2mm,font=\scriptsize,align=center,text width=1.5cm,minimum height=1.3cm] at (2.75,0.9)
+    {vài \textbf{sai lệch nhỏ} quy luật chưa giải thích};
+  \draw[dtarrow] (3.65,0.9) -- (4.25,0.9);
+  \node[draw=KeyC,fill=KeyC!8,rounded corners=1.2mm,font=\scriptsize\bfseries,text=KeyC!80!black,align=center,minimum height=0.9cm] at (4.85,0.9) {ít bit};
+\end{tikzpicture}\par
+\begin{questioncard}
+  \small\textbf{Cách 2: dùng mô hình $\mathcal F$.} Chỉ cần gửi bản tóm tắt quy luật, cộng những điểm sai lệch nhỏ mà quy luật chưa giải thích hết.
+\end{questioncard}
+\end{column}
+\end{columns}
+
+\vspace{2mm}
+\formula[10]{\underbrace{\langle\mathcal X;\mathcal F\rangle}_{\text{tổng dung lượng}}=
+  \underbrace{\langle\mathcal F\rangle}_{\text{dung lượng lưu quy luật}}+
+  \underbrace{\langle\mathcal X\mid\mathcal F\rangle}_{\text{dung lượng lưu phần dư (sai số)}}}
+\vspace{1.5mm}
+\begin{takeaway}[Nguyên lý MDL (Minimum Description Length)]
+  \small Quy luật nào tốn \textbf{ít tổng dung lượng nhất} thì đó là quy luật ``xịn'' nhất, sát với bản chất dữ liệu nhất. {\scriptsize\color{Muted}(Câu về iPhone là ví dụ minh họa.)}
+\end{takeaway}
+\vfill
+\end{frame}
+
+% ============================================================
+% SLIDE 30: sự đánh đổi
+% ============================================================
+\begin{frame}{Sự đánh đổi: không đơn giản quá, không học vẹt}{3.3 Automatic tensor compression}
+{\small Tại sao không làm mô hình thật chi tiết để không còn sai số? Vì sẽ dính bẫy \textbf{đánh đổi}:\par}
+\vspace{3mm}
+\begin{columns}[c,onlytextwidth]
 \begin{column}{0.50\textwidth}
 \centering
 \begin{tikzpicture}[x=1cm,y=0.72cm]
@@ -298,23 +288,132 @@
     \node[font=\scriptsize\bfseries,text=Navy] at (\x+0.55,{\m+\e+0.22}) {\pgfmathparse{\m+\e}\pgfmathprintnumber[fixed,precision=1]{\pgfmathresult}};
   }
   \draw[dtarrow] (2.25,3.5) -- (2.25,2.4);
-  \node[font=\scriptsize\bfseries,text=Accent] at (2.25,3.75) {tổng nhỏ nhất};
-  \fill[Accent!45] (0,-1.2) rectangle ++(0.3,0.3); \node[font=\scriptsize,anchor=west] at (0.35,-1.05) {bit mô hình};
-  \fill[DTClaret!35] (2.1,-1.2) rectangle ++(0.3,0.3); \node[font=\scriptsize,anchor=west] at (2.45,-1.05) {bit sai số (minh họa)};
-\end{tikzpicture}
+  \node[font=\scriptsize\bfseries,text=Accent] at (2.25,3.75) {điểm cân bằng vàng};
+  \fill[Accent!45] (0,-1.2) rectangle ++(0.3,0.3); \node[font=\scriptsize,anchor=west] at (0.35,-1.05) {$\langle\mathcal F\rangle$: lưu quy luật};
+  \fill[DTClaret!35] (2.4,-1.2) rectangle ++(0.3,0.3); \node[font=\scriptsize,anchor=west] at (2.75,-1.05) {$\langle\mathcal X\mid\mathcal F\rangle$: lưu sai số};
+\end{tikzpicture}\par
+{\scriptsize\color{Muted}(độ cao các cột là minh họa)\par}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{caution}[Mô hình quá đơn giản]
+  \small Phần lưu quy luật $\langle\mathcal F\rangle$ rất nhẹ, nhưng mô hình đoán trật lất nhiều $\Rightarrow$ phần lưu sai số $\langle\mathcal X\mid\mathcal F\rangle$ \textbf{phình to}.
+\end{caution}
 \vspace{2mm}
-\begin{takeaway}[Một thước đo, dùng ở ba chỗ]
-  \small\numcircle{1} phần tử nào là \textbf{outlier}\quad
-  \numcircle{2} chọn \textbf{$d_k,d_l,d_s$}\quad
-  \numcircle{3} có \textbf{đổi mô hình} không
-\end{takeaway}
+\begin{caution}[Mô hình quá phức tạp (học vẹt)]
+  \small Đoán đúng từng li từng tí nên sai số gần bằng 0, nhưng bộ quy luật $\langle\mathcal F\rangle$ lại \textbf{dài dằng dặc}, tốn dung lượng chẳng kém dữ liệu gốc.
+\end{caution}
 \end{column}
 \end{columns}
+\vspace{3mm}
+\begin{takeaway}[Thuật toán tự dò điểm cân bằng]
+  \small Số nhóm ẩn $d_k,d_l,d_s$ vừa đủ và thời điểm đổi mô hình hợp lý được chọn sao cho \textbf{tổng hai phần nhỏ nhất}, không cần con người chỉnh tham số bằng tay.
+\end{takeaway}
 \vfill
 \end{frame}
 
 % ============================================================
-% SLIDE 32: outlier bằng MDL
+% SLIDE 31: chi phí lưu mô hình
+% ============================================================
+\begin{frame}{Chi phí lưu mô hình $\langle\mathcal F\rangle$: dung lượng file tham số}{3.3 Automatic tensor compression}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.47\textwidth}
+{\small Mô hình $\mathcal F$ gồm nhiều giai đoạn $\Theta$, mỗi $\Theta$ có 3 mảnh ghép:\par}
+\vspace{1mm}
+{\small
+\numcircle[CoreC]{1} \textbf{Xu hướng \& lan truyền} $\theta_d$: $W^{(\mathrm{key})}$, $W^{(\mathrm{loc})}$, $A$, $\mathcal D$\par\vspace{0.5mm}
+\numcircle[TimeC]{2} \textbf{Mùa vụ} $\theta_s$: $S^{(\mathrm{time})}$, $S^{(\mathrm{key})}$, $S^{(\mathrm{loc})}$\par\vspace{0.5mm}
+\numcircle[DTClaret]{3} \textbf{Điểm bất thường} $\widehat{\mathcal X}_o$: các cú sốc đột biến\par}
+\vspace{2mm}
+{\small Mọi công thức tính bit đều chung \textbf{một khuôn mẫu}. Lấy ví dụ $W^{(\mathrm{key})}$: máy chỉ lưu các ô khác 0, mỗi ô ghi 3 thông tin như hình bên.\par}
+\end{column}
+\begin{column}{0.50\textwidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \def\s{0.34}
+  \DTgrid{KeyC}{0}{0}{3}{8}{\s}
+  \foreach \r/\c in {1/1,1/2,2/2,3/3,3/4,3/5,2/6,1/7,3/8} \DTcell{KeyC}{0}{0}{\r}{\c}{\s}{40};
+  \DTcell{KeyC}{0}{0}{2}{6}{\s}{85}
+  \node[font=\scriptsize,text=KeyC!80!black] at (1.36,0.28) {$W^{(\mathrm{key})}$: $d_k\times k$};
+  \draw[-{Latex[length=1.6mm]},Navy] ({5.5*\s},{-1.5*\s}) -- (3.15,-0.5);
+  \node[draw=Navy,fill=white,rounded corners=1pt,font=\scriptsize,align=left,anchor=west,text width=2.6cm] at (3.2,-0.5)
+    {một ô khác 0:\\ hàng nào? $\log d_k$ bit\\ cột nào? $\log k$ bit\\ giá trị? $c_F=32$ bit};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\vspace{1mm}
+\begin{formulabox}
+\small
+\eqline{\langle W^{(\mathrm{key})}\rangle=
+\underbrace{|W^{(\mathrm{key})}|}_{\text{số ô khác 0}}\cdot
+(\underbrace{\log d_k}_{\text{hàng}}+\underbrace{\log k}_{\text{cột}}+\underbrace{c_F}_{\text{giá trị}})
++\underbrace{\log^*|W^{(\mathrm{key})}|}_{\text{tiêu đề: danh sách có bao nhiêu phần tử}}}
+\end{formulabox}
+\vspace{1mm}
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l|ccccccc@{}}
+  \toprule
+  Thành phần & $W^{(\mathrm{loc})}$ & $A$ & $\mathcal D$ & $S^{(\mathrm{time})}$ & $S^{(\mathrm{key})}$ & $S^{(\mathrm{loc})}$ & $\widehat{\mathcal X}_o$ \\
+  \midrule
+  Bit tọa độ & $\log d_l{+}\log l$ & $\log d_k{+}\log d_l$ & $\log d_k{+}2\log d_l$ & $\log d_s{+}\log L_c$ & $\log d_s{+}\log k$ & $\log d_s{+}\log l$ & $\log n{+}\log k{+}\log l$ \\
+  \bottomrule
+\end{tabular}\par
+\vspace{1mm}
+{\small Công thức nào cũng là: \textbf{số ô khác 0 $\times$ (bit tọa độ + bit giá trị) + bit độ dài danh sách}.\par}
+\vfill
+\end{frame}
+
+% ============================================================
+% SLIDE 32: chi phí lưu sai số
+% ============================================================
+\begin{frame}{Chi phí lưu sai số $\langle\mathcal X\mid\mathcal F\rangle$: đoán càng trúng, càng ít bit}{3.3 Automatic tensor compression}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.48\textwidth}
+{\small Lấy dữ liệu thật $x$ trừ phần mô hình đã đoán (xu hướng, mùa vụ, bất thường), còn lại phần sai số:\par}
+\vspace{1mm}
+\formula{\text{sai số}=x-\hat x_d-\hat x_s-\hat x_o}
+\vspace{0.5mm}
+\formula{\langle\mathcal X\mid\mathcal F\rangle=\sum_{x\in\mathcal X}-\log_2 p_{\mu,\sigma}(x-\hat x_d-\hat x_s-\hat x_o)}
+\vspace{1mm}
+\begin{itemize}\small
+  \item Đoán chuẩn: sai số dồn về giữa phân phối Gaussian (gần 0), xuất hiện thường xuyên $\Rightarrow$ mã Huffman \textbf{rất ngắn}.
+  \item Đoán tệ: sai số văng ra xa, $p$ thấp $\Rightarrow$ $-\log_2 p$ vọt lên, \textbf{bị phạt nhiều bit}.
+\end{itemize}
+\end{column}
+\begin{column}{0.49\textwidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \fill[Panel] plot[domain=-2.8:2.8,samples=80] (\x,{2.2*exp(-\x*\x/1.1)}) -- (2.8,0) -- (-2.8,0) -- cycle;
+  \draw[Navy,line width=1.2pt] plot[domain=-2.8:2.8,samples=80] (\x,{2.2*exp(-\x*\x/1.1)});
+  \draw[->,Muted] (-3.0,0) -- (3.1,0) node[right,font=\scriptsize] {sai số};
+  \node[font=\scriptsize,text=Muted,below] at (0,0) {$\mu\approx0$};
+  % near point
+  \fill[KeyC] (0.25,{2.2*exp(-0.0625/1.1)}) circle (0.08);
+  \node[font=\scriptsize,text=KeyC!80!black,anchor=south] at (0.25,2.25) {gần 0: $p$ cao};
+  % far point
+  \fill[DTClaret] (2.0,{2.2*exp(-4/1.1)}) circle (0.08);
+  \node[font=\scriptsize,text=DTClaret,anchor=south west] at (2.0,0.25) {xa: $p$ thấp};
+  % bit bars
+  \begin{scope}[yshift=-1.3cm]
+    \node[font=\scriptsize,anchor=east] at (-0.8,0) {gần 0};
+    \fill[KeyC!45] (-0.7,-0.12) rectangle ++(0.6,0.24);
+    \node[font=\scriptsize,anchor=west] at (0.0,0) {ít bit};
+    \node[font=\scriptsize,anchor=east] at (-0.8,-0.5) {xa};
+    \fill[DTClaret!40] (-0.7,-0.62) rectangle ++(3.0,0.24);
+    \node[font=\scriptsize,anchor=west] at (2.4,-0.5) {nhiều bit};
+  \end{scope}
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\vspace{1mm}
+\begin{takeaway}[Tóm lại trong một câu]
+  \small Một \textbf{bài toán kinh tế}: mỗi tham số và mỗi sai số đều phải \textbf{trả tiền bằng bit}; mô hình tốt nhất vừa gọn nhẹ vừa đoán trúng, để \textbf{tổng hóa đơn bit rẻ nhất}.
+\end{takeaway}
+\vfill
+\end{frame}
+
+% ============================================================
+% SLIDE 33: outlier bằng MDL
 % ============================================================
 \begin{frame}{Outlier: chỉ giữ những điểm ``đáng tiền''}{3.3 Automatic tensor compression}
 \begin{columns}[T,onlytextwidth]
@@ -347,26 +446,26 @@
 \end{tikzpicture}
 \end{column}
 \begin{column}{0.44\textwidth}
-\begin{intuition}[Ý tự nhiên]
+\begin{intuition}[Ý tưởng]
   \small Lưu một điểm làm outlier \textbf{tốn bit} (vị trí + giá trị).
   Nhưng điểm đó không còn nằm trong phần sai số nữa, nên \textbf{tiết kiệm bit} mã hóa sai số.
   Chỉ giữ khi tiết kiệm $>$ chi phí. ``Ngưỡng'' tự xuất hiện, \textbf{không cần đặt tay}.
 \end{intuition}
 \vspace{2mm}
-\begin{mathcard}[Hai đại lượng được so sánh]
-  \scriptsize
-  Chi phí lưu: $\langle\widehat{\mathcal X}_o\rangle=|\widehat{\mathcal X}_o|(\log n+\log k+\log l+c_F)+\log^*|\widehat{\mathcal X}_o|$\\[1mm]
-  Tiết kiệm: phần giảm của $-\log_2 p_{\mu,\sigma}(\text{sai số})$; sai số càng xa $\mu$ thì giảm càng nhiều.
-\end{mathcard}
+\begin{questioncard}
+  \small Đây chính là hai phần của hóa đơn bit:
+  ``bit phải trả'' là $\langle\widehat{\mathcal X}_o\rangle=|\widehat{\mathcal X}_o|(\log n+\log k+\log l+c_F)+\log^*|\widehat{\mathcal X}_o|$,
+  ``bit tiết kiệm'' là phần giảm của $\langle\mathcal X\mid\mathcal F\rangle$ khi điểm đó không còn bị tính là sai số.
+\end{questioncard}
 \end{column}
 \end{columns}
 \vfill
 \end{frame}
 
 % ============================================================
-% SLIDE 33: ModelUpdate và RankUpdate
+% SLIDE 34: ModelUpdate và RankUpdate
 % ============================================================
-\begin{frame}{ModelUpdate và RankUpdate: dùng cùng thước đo}{3.4 ModelUpdate}
+\begin{frame}{ModelUpdate và RankUpdate}{3.4 ModelUpdate}
 \begin{columns}[T,onlytextwidth]
 \begin{column}{0.53\textwidth}
 \softlabel{ModelUpdate: có đổi mô hình không?}\par
@@ -397,20 +496,15 @@
   }
 \end{tikzpicture}
 
-\vspace{1mm}
-{\small Chỉ thử đổi \textbf{một} giá trị đúng $\pm1$ (giả định cấu trúc đổi từ từ), chạy ModelEstimation cho từng ứng viên, giữ cái có cost nhỏ nhất.\par}
 \end{column}
 \end{columns}
 
 \vspace{3mm}
-\begin{takeaway}[Kết quả]
-  \small Khởi tạo một lần bằng grid search $(d_k,d_l)\in[2,4]$, $d_s\in[0,4]$ theo cost (10); sau đó mọi thứ tự cập nhật $\Rightarrow$ D-Tracker \textbf{không cần hyperparameter}.
-\end{takeaway}
 \vfill
 \end{frame}
 
 % ============================================================
-% SLIDE 34: pipeline tổng
+% SLIDE 35: pipeline tổng
 % ============================================================
 \begin{frame}{Pipeline tổng của D-Tracker}{3.5 Pipeline tổng}
 \centering

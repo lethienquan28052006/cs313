@@ -4,11 +4,10 @@
 % ============================================================
 % SLIDE S5
 % ============================================================
-\SectionSlide{A}{PHỤ LỤC}{Chi tiết toán học}{Dành cho người muốn đọc thêm}{%
+\SectionSlide{A}{PHỤ LỤC}{Chi tiết toán học}{Dành cho người muốn đọc thêm}{
   \SecItem{A1}{Mode product và unfolding}
-  \SecItem{A2}{Hàm cost MDL đầy đủ}
-  \SecItem{A3--A4}{Algorithm 2--4}}
-
+  \SecItem{A2--A3}{Algorithm 2--4}
+}
 
 % ============================================================
 % SLIDE A1
@@ -54,48 +53,7 @@
 % ============================================================
 % SLIDE A2
 % ============================================================
-\begin{frame}{A2. Hàm cost MDL đầy đủ}{Automatic tensor compression --- §4.2}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{0.52\textwidth}
-\begin{mathcard}[Model description cost]
-  \scriptsize
-  $\langle\mathcal F\rangle=\sum_{\Theta\in\mathcal F}\langle\Theta\rangle,\quad
-  \langle\Theta\rangle=\langle\theta_d\rangle+\langle\theta_s\rangle+\langle\widehat{\mathcal X}_o\rangle$\\[1mm]
-  $\langle\theta_d\rangle=\langle W^{(\mathrm{key})}\rangle+\langle W^{(\mathrm{loc})}\rangle+\langle A\rangle+\langle\mathcal D\rangle$\\[1mm]
-  $\langle W^{(\mathrm{key})}\rangle=|W^{(\mathrm{key})}|(\log d_k+\log k+c_F)+\log^*|W^{(\mathrm{key})}|$\\[0.5mm]
-  $\langle W^{(\mathrm{loc})}\rangle=|W^{(\mathrm{loc})}|(\log d_l+\log l+c_F)+\log^*|W^{(\mathrm{loc})}|$\\[0.5mm]
-  $\langle A\rangle=|A|(\log d_k+\log d_l+c_F)+\log^*|A|$\\[0.5mm]
-  $\langle\mathcal D\rangle=|\mathcal D|(\log d_k+2\log d_l+c_F)+\log^*|\mathcal D|$\\[0.5mm]
-  $\langle S^{(\mathrm{time})}\rangle=|S^{(\mathrm{time})}|(\log d_s+\log L_c+c_F)+\log^*|S^{(\mathrm{time})}|$\\[0.5mm]
-  {\color{DTMuted}(tương tự cho $S^{(\mathrm{key})}$, $S^{(\mathrm{loc})}$)}\\[0.5mm]
-  $\langle\widehat{\mathcal X}_o\rangle=|\widehat{\mathcal X}_o|(\log n+\log k+\log l+c_F)+\log^*|\widehat{\mathcal X}_o|$
-\end{mathcard}
-\end{column}
-\begin{column}{0.45\textwidth}
-\begin{mathcard}[Data encoding cost]
-  \small
-  \[
-  \langle\mathcal X\mid\mathcal F\rangle=\sum_{x\in\mathcal X}-\log_2 p_{\mu,\sigma}\big(x-\hat x_d-\hat x_s-\hat x_o\big)
-  \]
-\end{mathcard}
-\vspace{1mm}
-\small
-\begin{itemize}
-  \item $|\cdot|$: số phần tử khác 0.
-  \item $c_F=32$ bit cho một số thực.
-  \item $\log^*$: độ dài mã phổ quát cho số nguyên.
-  \item Mỗi số khác 0 trả tiền cho \textbf{vị trí} (các $\log$) và \textbf{giá trị} ($c_F$).
-\end{itemize}
-\end{column}
-\end{columns}
-\vfill
-\papersource{§4.2: Eq.~(10) và các biểu thức cost (không đánh số trong paper), footnote 2.}
-\end{frame}
-
-% ============================================================
-% SLIDE A3
-% ============================================================
-\begin{frame}[fragile]{A3. Algorithm 2 --- ModelEstimation}{Appendix A.2}
+\begin{frame}[fragile]{A2. Algorithm 2 --- ModelEstimation}{Appendix A.2}
 \begin{columns}[T,onlytextwidth]
 \begin{column}{0.60\textwidth}
 \begin{questioncard}
@@ -132,9 +90,9 @@
 \end{frame}
 
 % ============================================================
-% SLIDE A4
+% SLIDE A3
 % ============================================================
-\begin{frame}{A4. ModelUpdate và RankUpdate}{Appendix A.4}
+\begin{frame}{A3. ModelUpdate và RankUpdate}{Appendix A.4}
 \begin{columns}[T,onlytextwidth]
 \begin{column}{0.49\textwidth}
 \begin{mathcard}[ModelUpdate (Algorithm 3)]

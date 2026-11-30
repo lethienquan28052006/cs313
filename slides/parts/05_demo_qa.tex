@@ -6,7 +6,244 @@
 \SectionSlide{05}{CHƯƠNG 5}{Demo}{Chạy D-Tracker trên dữ liệu của nhóm}{}
 
 % ============================================================
-% SLIDE 44
+% SLIDE 44: nền tảng demo
+% ============================================================
+\begin{frame}{Nền tảng demo: D-Tracker chạy trên dữ liệu thật}{Tổng quan}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.56\textwidth}
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.2cm}@{}}
+  \toprule
+  Nguồn & Dataset & Tensor \\
+  \midrule
+  Paper & Device, Pythonlib, Language, Chatapp & 678 tuần $\times$ 7--9 từ khóa $\times$ 48 nước \\
+  Paper & Covid-19 & $\approx$990 ngày $\times$ 2 $\times$ 48 nước \\
+  \textbf{Nhóm} & Không khí VN (giờ / ngày / tuần) & 6 chất $\times$ 63 tỉnh, cập nhật trực tiếp \\
+  \textbf{Nhóm} & \textbf{Mức quan tâm dịch bệnh} & 495 tuần $\times$ 9 bệnh $\times$ 48 nước \\
+  \textbf{Nhóm} & Crypto; mua sắm VN & 15 coin (5 phút); 7 từ khóa $\times$ 5 vùng \\
+  \bottomrule
+\end{tabular}\par
+\vspace{1mm}
+{\scriptsize\color{DTMuted}Mỗi dataset chạy đúng vòng lặp streaming của paper (ModelEstimation $\rightarrow$ ModelUpdate $\rightarrow$ RankUpdate); kết quả từng bước được lưu lại để phát lại.\par}
+\end{column}
+\begin{column}{0.41\textwidth}
+\begin{questioncard}
+  \small\textbf{Bốn màn hình}\par\vspace{0.6mm}
+  \numcircle{1}\ \textbf{Tổng quan}: bản đồ, dự báo, phát lại từng bước stream\par
+  \numcircle{2}\ \textbf{Bên trong mô hình}: $X_d, X_s, X_o$, $\mathcal W^{(\mathrm{core})}$, MDL giữ/đổi, $A$, $\mathcal D$\par
+  \numcircle{3}\ \textbf{Lan truyền}: mũi tên giữa nhóm vùng, dòng thời gian regime\par
+  \numcircle{4}\ \textbf{Đánh giá}: baseline và ablation
+\end{questioncard}
+\end{column}
+\end{columns}
+\vfill
+\end{frame}
+
+% ============================================================
+% SLIDE 45: dataset dịch bệnh
+% ============================================================
+\begin{frame}{Demo 1 · Mức quan tâm dịch bệnh toàn cầu}{Dữ liệu}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.50\textwidth}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.45cm}>{\raggedright\arraybackslash}p{2.05cm}>{\raggedright\arraybackslash}p{2.9cm}@{}}
+  \toprule
+  & Paper & \textbf{Demo} \\
+  \midrule
+  Từ khóa & sản phẩm, công nghệ & \textbf{9 bệnh}: cúm, sốt xuất huyết, sởi, mpox\ldots\\
+  Địa điểm & 50 nước & 48 nước như paper \\
+  Thời gian & 676 tuần & 495 tuần (2017--2026) \\
+  Nguồn & Google Trends & Google Trends \\
+  $L_c$ / $L_f$ & 104 / 13, 26, 39 & giữ nguyên \\
+  \bottomrule
+\end{tabular}\par
+\end{column}
+\begin{column}{0.47\textwidth}
+\centering
+\softlabel{Tháng tìm “cúm” nhiều nhất · 48 nước}\par\vspace{1.5mm}
+\begin{tikzpicture}[x=0.5cm,y=0.205cm]
+  \colorlet{dotN}{Accent}\colorlet{dotT}{KeyC}\colorlet{dotS}{LocC}
+  \draw[Rule, line width=0.6pt] (0.5,0.35) -- (12.5,0.35);
+  \foreach \m in {1,...,12}
+    \node[font=\LightFont\fontsize{6}{7}\selectfont, text=Muted] at (\m,-0.45) {T\m};
+  \foreach \m/\cats in {1/{N,N,N,N,N,N,T}, 2/{N,N,N,N,N,N,N,N,N,N,T}, 3/{S,T,T,T}, 5/{S,S,S}, 6/{S},
+                        8/{T}, 9/{T}, 10/{N,N,N,N,T}, 11/{N,N,N,N}, 12/{N,N,N,N,N,N,N,N,N,N,T}} {
+    \foreach \c [count=\k] in \cats
+      \fill[dot\c] (\m,\k) circle (0.075cm);
+  }
+  \node[anchor=north west, font=\LightFont\fontsize{6.2}{7.4}\selectfont, text=Ink, align=left] at (0.4,-1.6)
+    {\tikz\fill[Accent] (0,0) circle (0.07cm); Bắc bán cầu (34)\\
+     \tikz\fill[LocC] (0,0) circle (0.07cm); Nam bán cầu: Úc, Brazil, Nam Phi, Argentina, Chile\\
+     \tikz\fill[KeyC] (0,0) circle (0.07cm); Nhiệt đới (9, có Việt Nam)};
+\end{tikzpicture}\par
+\vspace{1mm}
+{\scriptsize\color{DTMuted}Phần lớn Bắc bán cầu đỉnh tháng 12--2, Nam bán cầu tháng 3--6: mùa vụ ngược pha giữa các nhóm nước, đúng loại cấu trúc mà $X_s$ và $W^{(\mathrm{loc})}$ cần.\par}
+\end{column}
+\end{columns}
+\vfill
+\papersource{Google Trends (topic), nhóm tự thu thập 30/11/2026; trung bình theo tháng 2017--2026.}
+\end{frame}
+
+% ============================================================
+% SLIDE 46: regime (code gốc của tác giả)
+% ============================================================
+\begin{frame}{MDL tự phát hiện thời điểm COVID-19}{Kết quả demo · code gốc}
+\centering
+\vspace*{\fill}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1.6cm]
+  % the year after the first switch: 4 switches in 12 months
+  \fill[DTClaret!7] (3.93,-0.78) rectangle (5.45,1.42);
+  \draw[LocC, line width=0.7pt, line join=round] (0.03,0.16) \foreach \v [count=\i] in {22,21,17,19,23,23,22,19,13,11,9,8,8,7,8,8,8,11,15,20,22,25,31,28,25,21,20,18,16,15,16,15,15,12,10,9,9,8,8,7,7,7,8,9,11,14,19,25,30,35,43,58,56,37,27,22,21,18,15,13,10,9,8,8,8,8,8,9,18,17,33,96,125,78,55,42,33,23,21,25,23,20,17,14,12,12,12,11,11,11,11,13,17,15,11,11,13,16,21,34,38,35,35,34,26,26,25,21,20,19,15,14,13,12,12,13,18,28,45,39,20,13,12,19,27,29,33,40,47,52,43,37,28,21,19,19,16,16,15,16,18,17,14,13,12,9,8,11,15,20,26,32,37,36,43,46,38,30,26,21,19,19,17,16,16,14,14,13,12,12,11,10,10,12,14,16,20,27,34,40,57,62,42,33,29,27,26,24,19,17,15,16,14,14,12,13,13,14,12,13,15,18,24,31,34,37,44,46,40,33,30,25,25,26,23,20,18,18,19,20,19,24,23,16,13,13,16,21,29,35,36,35,38,40,39,38,30,27,30,32,30,26,22,20,19,18,11} { -- ({0.03+\i*0.05443},{\v/100}) };
+  \draw[Accent, line width=0.9pt, line join=round] (0.03,0.07) \foreach \v [count=\i] in {9,9,9,9,10,12,16,19,22,22,21,20,21,29,47,51,51,50,42,31,21,14,10,8,7,7,7,7,6,6,7,9,13,17,22,23,23,22,22,24,30,39,46,40,27,20,16,13,11,10,9,8,7,7,7,7,7,9,13,18,22,25,26,27,30,34,37,40,64,52,77,122,103,55,34,26,21,17,15,15,14,14,16,19,27,38,50,55,42,33,26,25,24,23,19,16,16,15,15,14,13,12,11,12,10,10,11,12,12,13,17,23,30,34,34,32,29,27,31,29,22,16,14,17,23,21,17,15,14,13,12,12,11,10,9,11,14,21,28,33,33,34,39,59,63,39,27,26,25,24,21,17,15,14,13,11,10,9,9,10,11,12,17,25,30,31,31,30,34,40,47,39,34,32,25,20,18,17,15,14,12,12,12,11,10,10,11,13,16,21,27,30,27,26,25,31,48,56,56,59,49,39,28,21,17,13,12,11,10,9,9,9,9,11,16,22,30,34,38,44,55,76,76,53,41,41,35,25,20,18,15,14,13,11,10,10,11,10,11,13,19,28,35,39,37,34,24} { -- ({0.03+\i*0.05443},{\v/100}) };
+  % model switches detected by MDL (official code)
+  \foreach \x in {4.36,5.12,5.45,6.75,7.41,8.17,8.82,9.91,11.32}
+    \draw[Muted!60, dashed, line width=0.4pt] (\x,-0.25) -- (\x,1.30);
+  \draw[DTClaret, line width=0.9pt] (3.93,-0.25) -- (3.93,1.36);
+  \node[anchor=south, font=\MediumFont\fontsize{6.5}{7.5}\selectfont, text=DTClaret] at (3.93,1.36) {01/03/2020: lần đổi mô hình đầu tiên};
+  % 11 regimes between switches
+  \foreach \a/\b/\k [count=\n] in {0.03/3.93/1, 3.93/4.36/2, 4.36/5.12/3, 5.12/5.45/4, 5.45/6.75/5, 6.75/7.41/6,
+                                  7.41/8.17/7, 8.17/8.82/8, 8.82/9.91/9, 9.91/11.32/10, 11.32/13.48/11} {
+    \ifodd\n \colorlet{rc}{Accent}\else\colorlet{rc}{Accent!45}\fi
+    \fill[rc, rounded corners=1.2pt] (\a+0.02,-0.72) rectangle (\b-0.02,-0.28);
+    \node[text=white, font=\MediumFont\fontsize{5.4}{6}\selectfont] at ({(\a+\b)/2},-0.5) {\k};
+  }
+  \foreach \y in {2018,...,2026}
+    \node[font=\LightFont\fontsize{6}{7}\selectfont, text=Muted] at ({(\y-2017.4)*1.42},-0.98) {\y};
+  \node[anchor=east, font=\LightFont\fontsize{6}{7}\selectfont, text=Muted, align=right] at (-0.05,0.62) {Tìm “cúm”};
+  \node[anchor=east, font=\LightFont\fontsize{6}{7}\selectfont, text=Muted, align=right] at (-0.05,-0.5) {Regime};
+  \node[anchor=east, font=\LightFont\fontsize{6}{7}\selectfont, text=Ink] at (13.5,1.55)
+    {\tikz\draw[Accent, line width=0.9pt] (0,0)--(0.35,0); Bắc bán cầu (34 nước)\quad
+     \tikz\draw[LocC, line width=0.7pt] (0,0)--(0.35,0); Nam bán cầu (5 nước)\quad
+     \tikz\draw[Muted!60, dashed] (0,0)--(0.35,0); đổi mô hình};
+\end{tikzpicture}}\par
+\vspace{1mm}
+{\scriptsize\color{DTMuted}Code gốc của tác giả, tham số như \texttt{bin/run.sh}: 87 bước stream, 10 lần đổi mô hình, số chiều ẩn giữ $(d_k,d_l,d_s)=(3,2,1)$. Vạch là tuần MDL quyết định đổi; vùng tô là 12 tháng sau lần đổi đầu (4 lần đổi).\par}
+\vfill
+\papersource{Kết quả nhóm chạy code gốc D-Tracker (commit 11c181d) trên dataset dịch bệnh.}
+\end{frame}
+
+% ============================================================
+% SLIDE 47: nhóm ẩn & lan truyền (code gốc, regime cuối)
+% ============================================================
+\begin{frame}{Mô hình đọc ra gì? Regime cuối (05/2023 $\rightarrow$ nay)}{Kết quả demo · code gốc}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.53\textwidth}
+\small
+\softlabel{Nhóm bệnh $W^{(\mathrm{key})}$}\par\vspace{0.5mm}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.7cm}@{}}
+  K1 & Cúm (kèm thủy đậu, sởi, ho gà) \\
+  K2 & Sốt xuất huyết \\
+  K3 & Mpox \\
+\end{tabular}\par
+\vspace{1.5mm}
+\softlabel{Nhóm nước $W^{(\mathrm{loc})}$}\par\vspace{0.5mm}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.7cm}@{}}
+  L1 & 40 nước: Việt Nam, Séc, Đan Mạch, Ý, Anh, Canada, Hàn Quốc\ldots \\
+  L2 & 8 nước nhiệt đới: Indonesia, Thái Lan, Ấn Độ, Pakistan, Brazil, Philippines, Argentina, Bangladesh \\
+\end{tabular}
+\end{column}
+\begin{column}{0.44\textwidth}
+\centering
+\softlabel{Lan truyền trong $\mathcal D$}\par\vspace{1.5mm}
+\begin{tikzpicture}[grp/.style={dtgold, minimum width=1.3cm, minimum height=0.62cm, font=\HeavyFont\small, text=Navy}]
+  \node[grp] (L1) at (0,0) {L1};
+  \node[grp] (L2) at (3.2,0) {L2};
+  \draw[-{Latex[length=2.2mm,width=1.5mm]}, line width=1.4pt, Accent] (L1) -- node[above, font=\scriptsize, text=Ink] {Cúm · $d=0.23$} (L2);
+\end{tikzpicture}\par
+\vspace{2mm}
+\softlabel{Tăng / giảm $A$ (trên cả cửa sổ)}\par\vspace{0.5mm}
+\footnotesize
+\begin{tabular}{@{}lcc@{}}
+  \toprule
+  & L1 & L2 \\
+  \midrule
+  K1 Cúm & $+0.52$ & $-2.00$ \\
+  K2 Sốt xuất huyết & $-0.33$ & $-0.39$ \\
+  K3 Mpox & $+0.64$ & $+0.46$ \\
+  \bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\vfill
+\papersource{Regime cuối của code gốc, fit trên cửa sổ 28/05/2023--18/05/2025; các dòng $\mathcal D$ khác bằng 0.}
+\end{frame}
+
+% ============================================================
+% SLIDE 48: đánh giá: code gốc so với baseline của paper
+% ============================================================
+\begin{frame}{Đánh giá: D-Tracker so với baseline của paper}{Kết quả demo · code gốc}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{0.98}
+\begin{tabular}{@{}ll|cc|cc|cc@{}}
+  \toprule
+  & & \multicolumn{2}{c|}{$L_f=13$} & \multicolumn{2}{c|}{$L_f=26$} & \multicolumn{2}{c}{$L_f=39$} \\
+  & Phương pháp & MAE & RMSE & MAE & RMSE & MAE & RMSE \\
+  \midrule
+  & \textbf{D-Tracker} & 2.04 & 4.82 & 2.08 & 4.90 & 1.94 & 4.38 \\
+  Ablation & bỏ khuếch tán & 2.04 & 4.82 & 2.09 & 4.90 & 1.94 & 4.38 \\
+  & bỏ mùa vụ & 2.17 & 5.16 & 2.19 & 5.06 & 2.09 & 4.68 \\
+  & bỏ RankUpdate & 2.04 & 4.82 & 2.08 & 4.90 & 1.94 & 4.38 \\
+  \midrule
+  Baseline & DISMO$^\dagger$ & 2.37 & 8.71 & 2.34 & 8.66 & 2.39 & 8.72 \\
+  của paper & DeepAR$^*$ & \bestcell{1.41} & 4.48 & 1.47 & 4.45 & 1.53 & 4.48 \\
+  & PatchTST$^*$ & 1.43 & \bestcell{4.33} & \bestcell{1.46} & \bestcell{4.33} & \bestcell{1.44} & \bestcell{4.30} \\
+  & Autoformer$^*$ & 3.02 & 5.41 & 3.00 & 5.34 & 3.74 & 6.02 \\
+  \midrule
+  Đơn giản & giữ tuần cuối & 1.98 & 6.30 & 2.39 & 6.98 & 2.18 & 6.49 \\
+  & lặp lại cùng kỳ năm trước & 1.69 & 5.49 & 1.60 & 5.22 & 1.52 & 5.09 \\
+  & trung bình cửa sổ 104 tuần & 1.74 & 4.60 & 1.74 & 4.50 & 1.74 & 4.47 \\
+  \bottomrule
+\end{tabular}\par
+\vspace{1mm}
+{\tiny\color{DTMuted}($\times10^{-2}$). Cùng 36 mốc dự báo (28/05/2023--01/2026, mỗi 4 tuần), chấm như \texttt{accuracy.py}; chuẩn hóa min-max toàn tensor. D-Tracker: code gốc (commit 11c181d, \texttt{bin/run.sh}). Baseline: code gốc của từng repo qua bộ khung \texttt{bench/} của nhóm; train $<$ 06/2022, validation 06/2022--05/2023. $^*$Ngân sách rút gọn: 5 lượt Optuna, $\le$30 epoch. $^\dagger$DISMO phân kỳ, chấm sau khi cắt về $[0,1]$. LaST, CoST, FluxCube không chạy. \textbf{Đậm}: tốt nhất.\par}
+\vfill
+\papersource{Kết quả nhóm tự chạy trên dataset dịch bệnh; không phải số liệu của paper.}
+\end{frame}
+
+% ============================================================
+% SLIDE 49: không khí VN
+% ============================================================
+\begin{frame}{Demo 2 · Chất lượng không khí 63 tỉnh Việt Nam}{Kết quả demo}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.50\textwidth}
+\footnotesize
+\renewcommand{\arraystretch}{1.05}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}l|cc@{}}
+  \toprule
+  & \textbf{Theo giờ} & \textbf{Theo tuần} \\
+  & {\scriptsize bản tự cài đặt} & {\scriptsize code gốc} \\
+  \midrule
+  Tensor & 6 chất $\times$ 63 tỉnh & 5 chất $\times$ 63 tỉnh \\
+  Dữ liệu & 3 tháng (trực tiếp) & 08/2022--11/2026 \\
+  $L_c$ & 14 ngày & 104 tuần \\
+  $L_f$ / chu kỳ & 48 giờ / 24 giờ & 13 / 52 tuần \\
+  Số bước stream & 161 & 26 \\
+  Số regime & 22 & 3 \\
+  MAE D-Tracker & \bestcell{4.64} & 1.83 \\
+  MAE giữ giá trị cuối & 5.46 & 1.78 \\
+  MAE lặp lại cùng kỳ / TB cửa sổ & -- & 1.54 / \bestcell{1.45} \\
+  \bottomrule
+\end{tabular}}\par
+\vspace{1mm}
+{\scriptsize\color{DTMuted}MAE ($\times10^{-2}$). Theo giờ: trung bình trên cả 48 giờ, D-Tracker tốt hơn ở 123/160 bước. Theo tuần: cách tính của \texttt{accuracy.py} (4 tuần cuối tới $L_f$), chuẩn hóa toàn tensor.\par}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{questioncard}
+  \small\textbf{Mô hình tự gom được}\par\vspace{0.6mm}
+  \textbf{Nhóm chất}: O$_3$ tách riêng khỏi SO$_2$, NO$_2$, PM2.5, PM10, CO (O$_3$ là chất thứ cấp).\par\vspace{0.6mm}
+  \textbf{Nhóm tỉnh}: đồng bằng sông Hồng; ven biển (Quảng Ninh, Đà Nẵng\ldots); cụm TP.HCM--Bình Dương--Đồng Nai.
+\end{questioncard}
+\end{column}
+\end{columns}
+\vfill
+\papersource{Open-Meteo Air Quality API (Copernicus CAMS); kết quả stream của nhóm.}
+\end{frame}
+
+% ============================================================
+% SLIDE 50
 % ============================================================
 {\def\BgMode{title}
 \begin{frame}[plain]
@@ -22,6 +259,6 @@
     \node[align=center, text=Muted, font=\MediumFont\fontsize{8.5}{12}\selectfont] at (8,2.9)
       {Paper: arxiv.org/abs/2505.00242\\
        Code gốc: github.com/Higashiguchi-Shingo/D-Tracker\\
-       Phần chi tiết toán học: Phụ lục A1--A4};
+       Phần chi tiết toán học: Phụ lục A1--A3};
   \end{tikzpicture}
 \end{frame}}
