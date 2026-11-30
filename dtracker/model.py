@@ -30,6 +30,21 @@ from .tensor_ops import (cp_als, decompose, mu_update_factors, ntd, reconstruct_
 A_BOUND = 0.3
 D_BOUND = 1.0
 W0_BOUND = 50.0
+# Reference code (src/dtracker.py) integrates the ODE on t = linspace(0, 1, Lc): the whole
+# window is ONE time unit, with a in [-2, 2] and d in [0, 1] (lmfit bounds).  Per observation
+# step that is a in [-2, 2] / (Lc - 1), d in [0, 1] / (Lc - 1).  ``window_time=True`` uses these
+# bounds; the legacy default (one time unit per step, a in [-0.3, 0.3]) lets a 39-step forecast
+# grow by up to e^11.7 and blows up on a few windows.
+A_BOUND_WINDOW = 2.0
+D_BOUND_WINDOW = 1.0
+
+
+def rate_bounds(length: int, time_scale: int = 1, window_time: bool = False) -> tuple[float, float]:
+    """(a_max, d_max) per ODE time unit for a window of ``length`` observation steps."""
+    if not window_time:
+        return A_BOUND, D_BOUND
+    units = max(length - 1, 1) / max(time_scale, 1)   # ODE units spanned by the window
+    return A_BOUND_WINDOW / units, D_BOUND_WINDOW / units
 
 
 @dataclass
@@ -126,9 +141,11 @@ class DTrackerModel:
 class _ThetaProblem:
     """Pack/unpack θ = {A, D, w0} and evaluate the reduced residual in batch."""
 
-    def __init__(self, dk: int, dl: int, length: int, diffusion: bool, time_scale: int = 1):
+    def __init__(self, dk: int, dl: int, length: int, diffusion: bool, time_scale: int = 1,
+                 window_time: bool = False):
         self.dk, self.dl, self.L, self.diffusion = dk, dl, length, diffusion
         self.time_scale = time_scale
+        self.a_max, self.d_max = rate_bounds(length, time_scale, window_time)
         self.off = ~np.eye(dl, dtype=bool)
         self.n_a = dk * dl
         self.n_d = dk * dl * (dl - 1) if diffusion else 0
@@ -151,8 +168,8 @@ class _ThetaProblem:
         return A, D, w0
 
     def bounds(self):
-        lo = [np.full(self.n_a, -A_BOUND), np.zeros(self.n_d), np.zeros(self.n_a)]
-        hi = [np.full(self.n_a, A_BOUND), np.full(self.n_d, D_BOUND), np.full(self.n_a, W0_BOUND)]
+        lo = [np.full(self.n_a, -self.a_max), np.zeros(self.n_d), np.zeros(self.n_a)]
+        hi = [np.full(self.n_a, self.a_max), np.full(self.n_d, self.d_max), np.full(self.n_a, W0_BOUND)]
         return np.concatenate(lo), np.concatenate(hi)
 
     def simulate(self, x):
@@ -165,7 +182,8 @@ def _cholesky(W: np.ndarray) -> np.ndarray:
     return np.linalg.cholesky(M + 1e-8 * (np.trace(M) / len(M) + 1.0) * np.eye(len(M)))
 
 
-def fit_theta(target: np.ndarray, Wkey, Wloc, A, D, w0, diffusion=True, max_nfev=200, time_scale=1):
+def fit_theta(target: np.ndarray, Wkey, Wloc, A, D, w0, diffusion=True, max_nfev=200, time_scale=1,
+              window_time=False):
     """Update θ (and w0) so that f_θ(θ, w0, L) x W fits ``target`` (paper Eq. 5)."""
     L = target.shape[0]
     dk, dl = A.shape
@@ -173,7 +191,7 @@ def fit_theta(target: np.ndarray, Wkey, Wloc, A, D, w0, diffusion=True, max_nfev
     Ml_inv = np.linalg.inv(Wloc @ Wloc.T + 1e-8 * np.eye(dl))
     G_star = np.einsum("ia,tuv,au,bv,bj->tij", Mk_inv, target, Wkey, Wloc, Ml_inv, optimize=True)
     Lk, Ll = _cholesky(Wkey), _cholesky(Wloc)
-    prob = _ThetaProblem(dk, dl, L, diffusion, time_scale)
+    prob = _ThetaProblem(dk, dl, L, diffusion, time_scale, window_time)
 
     def residual_batch(xb):
         G = prob.simulate(xb)
@@ -199,12 +217,12 @@ def fit_theta(target: np.ndarray, Wkey, Wloc, A, D, w0, diffusion=True, max_nfev
     return A2[0], D2[0], w02[0]
 
 
-def _init_theta(core: np.ndarray, diffusion: bool):
+def _init_theta(core: np.ndarray, diffusion: bool, a_max: float = A_BOUND, d_max: float = D_BOUND):
     w0 = np.maximum(core[0], 1e-3)
     end = np.maximum(core[-1], 1e-3)
-    A = np.clip(np.log(end / w0) / max(core.shape[0] - 1, 1), -A_BOUND, A_BOUND)
+    A = np.clip(np.log(end / w0) / max(core.shape[0] - 1, 1), -a_max, a_max)
     dk, dl = A.shape
-    D = np.full((dk, dl, dl), 0.01 if diffusion else 0.0)
+    D = np.full((dk, dl, dl), min(0.01, 0.5 * d_max) if diffusion else 0.0)
     D[:, np.arange(dl), np.arange(dl)] = 0.0
     return A, D, w0
 
@@ -224,15 +242,17 @@ def _seasonal_step(R: np.ndarray, ds: int, period: int, t0: int, init=None, n_it
 # ================================================================ estimation
 def estimate(X: np.ndarray, dk: int, dl: int, ds: int, period: int, t0: int = 0,
              n_total: int | None = None, n_iter: int = 4, diffusion: bool = True,
-             outlier: bool = True, time_scale: int = 1) -> DTrackerModel:
+             outlier: bool = True, time_scale: int = 1, window_time: bool = False) -> DTrackerModel:
     """ModelEstimation (Algorithm 2) for one window X (Lc, K, L)."""
     Lc, K, L = X.shape
     n_total = n_total or Lc
     trend0, pattern0, _ = decompose(X, period, t0)
 
     core, Wkey, Wloc = ntd(trend0, dk, dl, n_iter=150)
-    A, D, w0 = _init_theta(core[::time_scale], diffusion)
-    A, D, w0 = fit_theta(trend0, Wkey, Wloc, A, D, w0, diffusion, time_scale=time_scale)
+    a_max, d_max = rate_bounds(Lc, time_scale, window_time)
+    A, D, w0 = _init_theta(core[::time_scale], diffusion, a_max, d_max)
+    A, D, w0 = fit_theta(trend0, Wkey, Wloc, A, D, w0, diffusion, time_scale=time_scale,
+                         window_time=window_time)
 
     if ds:
         Sphase, Skey, Sloc = cp_als(pattern0, ds)
@@ -245,7 +265,7 @@ def estimate(X: np.ndarray, dk: int, dl: int, ds: int, period: int, t0: int = 0,
         Xs = m.seasonal(Lc)
         target = X - Xs - m.Xo
         m.A, m.D, m.w0 = fit_theta(target, m.Wkey, m.Wloc, m.A, m.D, m.w0, diffusion, max_nfev=60,
-                                   time_scale=time_scale)
+                                   time_scale=time_scale, window_time=window_time)
         core = m.latent(Lc)
         m.Wkey, m.Wloc = mu_update_factors(target, core, m.Wkey, m.Wloc, n_inner=5)
         # keep W_key rows at max 1; the system is homogeneous per keyword slice,

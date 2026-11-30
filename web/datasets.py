@@ -47,6 +47,7 @@ class DatasetSpec:
     sum_duplicates: bool = False   # upstream Google Trends files group duplicate keys by sum
     horizons: tuple = ()           # optional explicit UI horizons; empty keeps frequency defaults
     default_h: int = 0             # optional default horizon; 0 keeps current third-choice behavior
+    window_time: bool = False      # ODE rate bounds per window like the reference code (dtracker.model.rate_bounds)
 
 
 ECOM_LOCATIONS = (
@@ -199,6 +200,9 @@ DATASETS = {
         noun="mức quan tâm",
         rank_grid_dk=(2, 3, 4), rank_grid_dl=(2, 3, 4), rank_grid_ds=(0, 1, 2, 3), min_ranks=(2, 2, 0),
         horizons=(1, 4, 8, 13, 26, 39), default_h=13,
+        # the reference code's time scale: the whole window is one ODE time unit, so a
+        # 39-week forecast can grow by at most e^(2*38/103) ~ 2x instead of exploding
+        window_time=True,
     ),
 }
 

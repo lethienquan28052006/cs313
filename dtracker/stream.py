@@ -41,6 +41,7 @@ class StreamConfig:
     diffusion: bool = True
     rank_update: bool = True
     time_scale: int = 1         # observation steps per ODE time unit (dense data)
+    window_time: bool = False   # rate bounds per window as the reference code (see model.rate_bounds)
 
 
 @dataclass
@@ -84,7 +85,7 @@ class DTrackerStream:
         dk, dl, ds = ranks
         return estimate(Xc, dk, dl, ds, self.cfg.period, t0=t0, n_total=n_total,
                         n_iter=self.cfg.n_iter, diffusion=self.cfg.diffusion,
-                        time_scale=self.cfg.time_scale)
+                        time_scale=self.cfg.time_scale, window_time=self.cfg.window_time)
 
     def _valid(self, ranks, K, L):
         dk, dl, ds = ranks

@@ -33,7 +33,8 @@ def _config(spec: DatasetSpec) -> StreamConfig:
     return StreamConfig(lc=spec.lc, lf=spec.lf, period=spec.period, dt=spec.dt,
                         rank_grid_dk=spec.rank_grid_dk, rank_grid_dl=spec.rank_grid_dl,
                         rank_grid_ds=spec.rank_grid_ds, min_dk=spec.min_ranks[0],
-                        min_dl=spec.min_ranks[1], min_ds=spec.min_ranks[2], time_scale=spec.time_scale)
+                        min_dl=spec.min_ranks[1], min_ds=spec.min_ranks[2], time_scale=spec.time_scale,
+                        window_time=spec.window_time)
 
 
 def _state_to_json(st: StreamState) -> dict:

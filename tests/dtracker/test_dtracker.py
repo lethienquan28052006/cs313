@@ -91,3 +91,28 @@ def test_time_scale_matches_fine_integration():
     coarse = simulate_scaled(w0, A * 6, D * 6, 61, time_scale=6)
     assert coarse.shape == fine.shape
     np.testing.assert_allclose(coarse, fine, atol=2e-3)
+
+
+def test_window_time_bounds_match_reference_code():
+    from dtracker.model import rate_bounds
+    # legacy: one ODE unit per step
+    assert rate_bounds(104) == (0.3, 1.0)
+    # reference code: the window is t in [0, 1] with a in [-2, 2], d in [0, 1]
+    a, d = rate_bounds(104, window_time=True)
+    assert np.isclose(a, 2.0 / 103) and np.isclose(d, 1.0 / 103)
+    a6, _ = rate_bounds(336, time_scale=6, window_time=True)
+    assert np.isclose(a6, 2.0 * 6 / 335)
+
+
+def test_window_time_keeps_long_forecasts_bounded():
+    X, _ = make(seed=1)
+    m = estimate(X[:84], 2, 3, 1, 7, n_iter=2, window_time=True)
+    a_max = 2.0 / 83
+    assert np.abs(m.A).max() <= a_max + 1e-12
+    assert (m.D <= 1.0 / 83 + 1e-12).all()
+    # latent levels can grow at most e^(a_max * steps) beyond the window
+    lat = m.latent(84 + 60)
+    growth = lat[-1].max() / max(lat[83].max(), 1e-9)
+    assert growth <= np.exp(a_max * 60) * 1.01
+    cfg = StreamConfig(lc=84, lf=14, period=7, window_time=True)
+    assert cfg.window_time
