@@ -2,43 +2,43 @@
 \label{sec:exp}
 
 \subsection{Experimental Setup}
-Paper đánh giá trên sáu dataset (Bảng~\ref{tab:datasets}): năm tensor Google Trends theo tuần (2010--2022, 676 bước, 50 quốc gia) và dữ liệu Covid-19 theo ngày (01/2020--09/2022, 990 bước).
-Mọi dữ liệu được chuẩn hóa về $[0,1]$.
-Cửa sổ đầu vào $L_c=104$ tuần (Covid-19: 56 ngày); tầm dự báo $L_f\in\{13,26,39\}$ tuần (Covid-19: $\{7,14,21\}$ ngày); metric là MAE và RMSE.
-Bảy baseline gồm hai phương pháp tensor/lan truyền (DISMO~\cite{kawabata2023dismo}, FluxCube~\cite{murayama2022fluxcube})
-và năm mô hình deep learning (PatchTST~\cite{nie2022patchtst}, Autoformer~\cite{wu2021autoformer}, DeepAR~\cite{salinas2020deepar}, LaST~\cite{wang2022last}, CoST~\cite{woo2022cost}).
-Paper trả lời ba câu hỏi: Q1 dự báo có chính xác không, Q2 có nhanh không, Q3 có trích được động thái diễn giải được không.
+The paper evaluates D-Tracker on six datasets (Table~\ref{tab:datasets}): five weekly Google Trends tensors (2010--2022, 676 steps, 50 countries) and a daily Covid-19 dataset (01/2020--09/2022, 990 steps).
+All data are normalized to $[0,1]$.
+The input window is $L_c=104$ weeks (Covid-19: 56 days); the forecast horizons are $L_f\in\{13,26,39\}$ weeks (Covid-19: $\{7,14,21\}$ days); the metrics are MAE and RMSE.
+The seven baselines are two tensor/diffusion methods (DISMO~\cite{kawabata2023dismo}, FluxCube~\cite{murayama2022fluxcube})
+and five deep learning models (PatchTST~\cite{nie2022patchtst}, Autoformer~\cite{wu2021autoformer}, DeepAR~\cite{salinas2020deepar}, LaST~\cite{wang2022last}, CoST~\cite{woo2022cost}).
+The paper answers three questions: Q1, is the forecast accurate; Q2, is it fast; Q3, does it extract interpretable dynamics.
 
 \begin{table}[t]
   \centering
-  \caption{Sáu dataset của paper (Table 4 trong~\cite{higashiguchi2025dtracker}).}
+  \caption{The six datasets of the paper (Table 4 in~\cite{higashiguchi2025dtracker}).}
   \label{tab:datasets}
   \small
   \begin{tabular}{@{}lll@{}}
     \toprule
-    Dataset & Ví dụ từ khóa & Kích thước \\
+    Dataset & Example keywords & Size \\
     \midrule
     Device & iPhone, Galaxy, iPad, \dots & $676\times8\times50$ \\
     Pythonlib & pandas, numpy, pytorch, \dots & $676\times7\times50$ \\
     VoD & netflix, hulu, youtube, \dots & $676\times7\times50$ \\
     Chatapp & facebook, tiktok, \dots & $676\times8\times50$ \\
     Language & python, Java, SQL, \dots & $676\times9\times50$ \\
-    Covid-19 & ca nhiễm, tử vong mới & $990\times2\times50$ \\
+    Covid-19 & new infections, new deaths & $990\times2\times50$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \subsection{Results from the Original Paper}
-\emph{Mọi số trong mục này là số do paper báo cáo (paper-reported), không phải kết quả của nhóm.}
+\emph{All numbers in this subsection are reported by the paper, not obtained by our team.}
 
-\textbf{Q1: Độ chính xác.} Bảng~\ref{tab:mae} trích MAE ở tầm dự báo giữa.
-D-Tracker có MAE tốt nhất trên cả sáu dataset ở mọi $L_f$, tốt hơn tới 57\% (Covid-19, $L_f=7$), và RMSE cạnh tranh.
-Theo paper, các mô hình deep learning học offline nên không kịp thích nghi khi trend thay đổi;
-DISMO bỏ qua phụ thuộc giữa các vùng và không đổi được số chiều ẩn.
+\textbf{Q1: Accuracy.} Table~\ref{tab:mae} lists the MAE at the middle forecast horizon.
+D-Tracker achieves the best MAE on all six datasets and all $L_f$, with up to 57\% improvement (Covid-19, $L_f=7$), and a competitive RMSE.
+According to the paper, the deep learning models are trained offline and cannot adapt when trends shift,
+while DISMO ignores dependencies between locations and cannot change its latent dimensions.
 
 \begin{table}[t]
   \centering
-  \caption{MAE ($\times10^{-2}$) ở tầm dự báo giữa, trích từ Table 3 của~\cite{higashiguchi2025dtracker}. \textbf{Đậm}: tốt nhất.}
+  \caption{MAE ($\times10^{-2}$) at the middle forecast horizon, from Table 3 of~\cite{higashiguchi2025dtracker}. \textbf{Bold}: best.}
   \label{tab:mae}
   \scriptsize
   \setlength{\tabcolsep}{2.6pt}
@@ -54,41 +54,41 @@ DISMO bỏ qua phụ thuộc giữa các vùng và không đổi được số c
     Covid-19  & 14 & \textbf{0.70} & 1.33 & 1.97 & 2.04 & 1.18 & 2.30 & 1.45 \\
     \bottomrule
   \end{tabular}\\[1mm]
-  {\scriptsize *Ours = D-Tracker theo số liệu của paper. LaST được lược bớt cho gọn.}
+  {\scriptsize *Ours = D-Tracker as reported in the paper. LaST is omitted for space.}
 \end{table}
 
-\textbf{Q2: Tốc độ.} Nhờ cập nhật tăng dần trên cửa sổ, thời gian mỗi bước của D-Tracker không tăng theo độ dài luồng; các ``gai'' nhỏ xuất hiện khi RankUpdate chạy.
-D-Tracker nhanh nhất trong các phương pháp, nhanh hơn tới $8.0\times$ so với đối thủ; DISMO chậm dần theo thời gian, còn FluxCube rất chậm vì phải huấn luyện lại.
+\textbf{Q2: Speed.} Thanks to incremental updates on a window, the cost per step of D-Tracker does not grow with the stream length; small ``spikes'' appear when RankUpdate runs.
+D-Tracker is the fastest method, up to $8.0\times$ faster than its competitors; DISMO slows down over time, and FluxCube is very slow because it must be retrained.
 
-\textbf{Q3: Khả năng diễn giải.} Với Device giai đoạn 04/2019--03/2021, mô hình chỉ ra một chuỗi ẩn gắn với ``iPhone'' lan từ Mỹ, châu Âu và Trung Quốc (Group~1) sang phần còn lại (Group~2) (Hình~\ref{fig:diffusion}).
-Tương tự, với Pythonlib, sự quan tâm tới ``pandas'' lan từ Bắc Mỹ, Úc sang châu Á.
+\textbf{Q3: Interpretability.} For Device in 04/2019--03/2021, the model reveals a latent series linked to ``iPhone'' diffusing from the US, Europe and China (Group~1) to the rest of the world (Group~2) (Fig.~\ref{fig:diffusion}).
+Similarly, for Pythonlib, interest in ``pandas'' diffuses from North America and Australia to Asia.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.85\linewidth]{images/Figure1b_diffusion_2019.png}
-  \caption{Hướng lan truyền quan tâm ``iPhone'' (Device, 04/2019--03/2021) do D-Tracker trích ra. Hình cắt từ Figure 1(b) của~\cite{higashiguchi2025dtracker} (CC BY 4.0).}
+  \caption{Diffusion of interest in ``iPhone'' (Device, 04/2019--03/2021) extracted by D-Tracker. Cropped from Figure 1(b) of~\cite{higashiguchi2025dtracker} (CC BY 4.0).}
   \label{fig:diffusion}
 \end{figure}
 
-\textbf{Ablation.} Mức giảm MAE khi bỏ từng thành phần ($L_f=26$ tuần / 14 ngày):
-bỏ diffusion làm VoD giảm 16.9\% và Chatapp 11.4\%; bỏ seasonal làm Device giảm 12.2\%, Covid-19 7.9\%, Language 6.6\%;
-bỏ RankUpdate làm VoD giảm 18.6\% và Pythonlib 12.5\%; bỏ outlier làm VoD giảm 6.8\%.
-Dataset không có mẫu tương ứng thì thành phần đó không giúp được gì, ví dụ Language gần như không có lan truyền.
+\textbf{Ablation.} Degradation of MAE when each component is removed ($L_f=26$ weeks / 14 days):
+without diffusion, VoD degrades by 16.9\% and Chatapp by 11.4\%; without seasonality, Device by 12.2\%, Covid-19 by 7.9\% and Language by 6.6\%;
+without RankUpdate, VoD by 18.6\% and Pythonlib by 12.5\%; without the outlier mechanism, VoD by 6.8\%.
+A component does not help on datasets that lack the corresponding pattern; for example, Language shows almost no diffusion.
 
 \subsection{Our Reproduction}
-Nhóm chạy lại D-Tracker bằng code gốc của tác giả trên sáu dataset.
-Bảng~\ref{tab:repro} so sánh MAE và RMSE ở tầm dự báo giữa.
+We re-ran D-Tracker with the authors' code on all six datasets.
+Table~\ref{tab:repro} compares MAE and RMSE at the middle forecast horizon.
 
 \begin{table}[t]
   \centering
-  \caption{Kết quả nhóm chạy lại so với số liệu của paper (D-Tracker, $\times10^{-2}$).}
+  \caption{Our reproduction versus the values reported in the paper (D-Tracker, $\times10^{-2}$).}
   \label{tab:repro}
   \small
   \setlength{\tabcolsep}{4pt}
   \begin{tabular}{@{}lc|cc|cc@{}}
     \toprule
     & & \multicolumn{2}{c|}{MAE} & \multicolumn{2}{c}{RMSE} \\
-    Dataset & $L_f$ & Paper & Nhóm & Paper & Nhóm \\
+    Dataset & $L_f$ & Paper & Ours & Paper & Ours \\
     \midrule
     Device    & 26 & 0.90 & 0.95 & 1.95 & 2.13 \\
     Pythonlib & 26 & 0.32 & 0.33 & 1.54 & 1.54 \\
@@ -100,15 +100,99 @@ Bảng~\ref{tab:repro} so sánh MAE và RMSE ở tầm dự báo giữa.
   \end{tabular}
 \end{table}
 
-Kết quả của nhóm sát với paper: MAE chênh từ 0 (Language) đến $0.07\times10^{-2}$ (VoD), luôn bằng hoặc cao hơn một chút so với số của paper; RMSE cũng có xu hướng tương tự.
-Nếu lấy số của nhóm, D-Tracker vẫn có MAE thấp hơn mọi baseline trong Bảng~\ref{tab:mae}, trừ VoD bằng đúng DISMO (0.66).
+Our results are close to the paper: the MAE gap ranges from 0 (Language) to $0.07\times10^{-2}$ (VoD), always equal to or slightly above the reported value; RMSE follows the same pattern.
+With our numbers, D-Tracker still has a lower MAE than every baseline in Table~\ref{tab:mae}, except on VoD, where it ties with DISMO (0.66).
 
-\textbf{Môi trường chạy:} \pending{phần cứng, phiên bản Python và thư viện, phiên bản code gốc}.
-\textbf{Thời gian chạy:} \pending{thời gian trung bình mỗi bước, tổng thời gian}.
-\textbf{Cấu hình:} \pending{$L_c$, $L_f$, cách tải và chuẩn hóa dữ liệu}.
-\textbf{Khác biệt so với paper:} \pending{nguyên nhân chênh lệch}.
+\textbf{Environment:} Intel i9-13900K CPU, single thread; Python 3.13, NumPy 2.5, TensorLy 0.10.
+\textbf{Runtime:} 12.5\,s per step on average (6--28\,s depending on the dataset); 134 steps per dataset (Covid-19: 229 steps); 14--62 minutes per dataset in total.
+\textbf{Configuration:} $L_c = 104$ weeks (Covid-19: 56 days), $L_f \in \{13, 26, 39\}$ weeks (Covid-19: $\{7, 14, 21\}$ days), the window slides by 4 weeks per step; data are read with \texttt{load\_tensor} into a time $\times$ keyword $\times$ country tensor and min--max normalized to $[0, 1]$.
+\textbf{Differences from the paper:} the authors' script uses \texttt{init=0} (fixed sizes), whereas the paper describes \texttt{init=1} (sizes chosen by MDL); Covid-19 uses a seasonal period of 52 even though the data are daily. As a result, 11 of the 18 MAE cells differ from the paper by at most 0.05.
 
-\subsection{Demo}
-\pending{Demo 1: Trường Giang (theo tỉnh/thành Việt Nam), mô tả dữ liệu, kết quả và nhận xét.}
+% \subsection{Demo}
+% \label{sec:demo}
+% We built a demo web application (FastAPI, Plotly) that replays the exact D-Tracker streaming loop
+% (ModelEstimation, ModelUpdate, RankUpdate) with our own implementation of D-Tracker, storing the result of every step for playback.
+% The demo has four views: \emph{Overview} (map, forecast, step-by-step stream playback),
+% \emph{Inside the model} (the three components $X_d$, $X_s$, $X_o$, the latent series $\mathcal W^{(\mathrm{core})}$, the MDL comparison of keeping vs.\ switching regimes, the matrix $A$ and the tensor $\mathcal D$),
+% \emph{Diffusion} (diffusion flows between location groups, regime timeline) and \emph{Evaluation} (baselines, ablation).
+% Besides the paper's datasets, the demo includes two datasets collected by our team, described below.
+% The source code is in our GitHub repository; the demo runs at \url{https://cs313.lethienquan.site}.
 
-\pending{Demo 2: GTA VI (theo quốc gia), mô tả dữ liệu, kết quả và nhận xét.}
+% \textbf{Demo 1: Global interest in infectious diseases.}
+% The dataset has exactly the keyword $\times$ location $\times$ time form of the paper:
+% Google Trends search volume for 9 infectious diseases (influenza, dengue, measles, mpox, chickenpox, pertussis, norovirus, hand-foot-and-mouth disease, RSV)
+% in 48 countries (the same set of countries as the paper's data), weekly from 06/2017 to 11/2026, i.e.\ a $495\times9\times48$ tensor.
+% Each disease is queried as a Google \emph{topic}, so all languages (``cúm'', ``flu'', ``gripe'', \ldots) are counted together.
+% Since Google Trends returns weekly data only for windows of at most 5 years and at most 5 keywords per query,
+% we stitched two 5-year windows through an overlap of about 27 weeks, and joined two keyword groups through the anchor keyword ``Influenza''.
+% The data are min-max normalized per disease, shared across all countries.
+% The configuration follows the paper: $L_c=104$ weeks, a 52-week period, $L_f$ up to 39 weeks; the model is updated every 4 weeks, 98 stream steps in total.
+% The data show clear seasonality with opposite phases between country groups: most of the Northern Hemisphere searches ``flu'' most in December--February, while Australia, Brazil, South Africa, Argentina and Chile peak in March--June.
+
+% \begin{figure}[t]
+%   \centering
+%   \begin{tikzpicture}[x=1cm,y=0.9cm]
+%     \fill[OutC!8] (1.97,-0.78) rectangle (3.80,1.42);
+%     \node[anchor=north, font=\tiny, text=OutC] at (2.885,1.56) {$d_s=0$};
+%     \draw[LocC, line width=0.5pt, line join=round] (0.019,0.16) \foreach \v [count=\i] in {22,21,17,19,23,23,22,19,13,11,9,8,8,7,8,8,8,11,15,20,22,25,31,28,25,21,20,18,16,15,16,15,15,12,10,9,9,8,8,7,7,7,8,9,11,14,19,25,30,35,43,58,56,37,27,22,21,18,15,13,10,9,8,8,8,8,8,9,18,17,33,96,125,78,55,42,33,23,21,25,23,20,17,14,12,12,12,11,11,11,11,13,17,15,11,11,13,16,21,34,38,35,35,34,26,26,25,21,20,19,15,14,13,12,12,13,18,28,45,39,20,13,12,19,27,29,33,40,47,52,43,37,28,21,19,19,16,16,15,16,18,17,14,13,12,9,8,11,15,20,26,32,37,36,43,46,38,30,26,21,19,19,17,16,16,14,14,13,12,12,11,10,10,12,14,16,20,27,34,40,57,62,42,33,29,27,26,24,19,17,15,16,14,14,12,13,13,14,12,13,15,18,24,31,34,37,44,46,40,33,30,25,25,26,23,20,18,18,19,20,19,24,23,16,13,13,16,21,29,35,36,35,38,40,39,38,30,27,30,32,30,26,22,20,19,18,11} { -- ({0.019+\i*0.03258},{\v/100}) };
+%     \draw[CoreC, line width=0.6pt, line join=round] (0.019,0.07) \foreach \v [count=\i] in {9,9,9,9,10,12,16,19,22,22,21,20,21,29,47,51,51,50,42,31,21,14,10,8,7,7,7,7,6,6,7,9,13,17,22,23,23,22,22,24,30,39,46,40,27,20,16,13,11,10,9,8,7,7,7,7,7,9,13,18,22,25,26,27,30,34,37,40,64,52,77,122,103,55,34,26,21,17,15,15,14,14,16,19,27,38,50,55,42,33,26,25,24,23,19,16,16,15,15,14,13,12,11,12,10,10,11,12,12,13,17,23,30,34,34,32,29,27,31,29,22,16,14,17,23,21,17,15,14,13,12,12,11,10,9,11,14,21,28,33,33,34,39,59,63,39,27,26,25,24,21,17,15,14,13,11,10,9,9,10,11,12,17,25,30,31,31,30,34,40,47,39,34,32,25,20,18,17,15,14,12,12,12,11,10,10,11,13,16,21,27,30,27,26,25,31,48,56,56,59,49,39,28,21,17,13,12,11,10,9,9,9,9,11,16,22,30,34,38,44,55,76,76,53,41,41,35,25,20,18,15,14,13,11,10,10,11,10,11,13,19,28,35,39,37,34,24} { -- ({0.019+\i*0.03258},{\v/100}) };
+%     \foreach \a/\b/\ds in {0.02/0.80/2, 0.80/1.33/1, 1.33/1.97/1, 1.97/2.56/0, 2.56/2.95/0, 2.95/3.80/0, 3.80/4.45/1, 4.45/5.82/2, 5.82/8.07/1} {
+%       \ifnum\ds=0 \colorlet{rc}{OutC!60}\else\ifnum\ds=1 \colorlet{rc}{CoreC!45}\else\colorlet{rc}{CoreC}\fi\fi
+%       \fill[rc] (\a+0.015,-0.7) rectangle (\b-0.015,-0.35);
+%       \node[text=white, font=\tiny] at ({(\a+\b)/2},-0.525) {\ds};
+%     }
+%     \foreach \y/\x in {2018/0.51,2020/2.21,2022/3.91,2024/5.61,2026/7.31}
+%       \node[font=\tiny, text=black!60] at (\x,-0.92) {\y};
+%   \end{tikzpicture}
+%   \caption{Top: average ``flu'' search volume in the Northern Hemisphere (blue, 34 countries) and the Southern Hemisphere (orange, 5 countries), normalized to the peak.
+%   Bottom: the 9 regimes selected by MDL along the stream; the number in each cell is $d_s$; red areas are regimes without a seasonal component.}
+%   \label{fig:demo-regime}
+% \end{figure}
+
+% Fig.~\ref{fig:demo-regime} shows the most notable result: MDL keeps the seasonal component ($d_s=1$ or $2$) in most regimes,
+% but drops it entirely ($d_s=0$) in the regimes starting from 09/2019 to 11/2021, exactly when COVID-19 made the flu season almost disappear,
+% and adds it back by itself when the flu season returns. All 9 regimes and 8 changes of latent dimensions are decided by MDL, with no hand-tuned threshold.
+% In the last window (12/2024--11/2026), $W^{(\mathrm{key})}$ groups norovirus with RSV and separates chickenpox and pertussis into their own group;
+% the strongest diffusion flow in $\mathcal D$ is interest in chickenpox flowing between two country groups, about 17\% of the target group's level per week.
+% As noted in limitation (i), this is diffusion between latent groups, not a causal relationship:
+% for instance, in 2022, 34 of 48 countries saw ``mpox'' searches jump in the same week because of global news, not gradual diffusion.
+
+% \begin{table}[t]
+%   \centering
+%   \caption{Demo 1: MAE ($\times10^{-2}$) of the point forecast $h$ weeks after the end of the window, averaged over 98 stream steps. \textbf{Bold}: best.}
+%   \label{tab:demo-eval}
+%   \scriptsize
+%   \setlength{\tabcolsep}{3pt}
+%   \begin{tabular}{@{}lccccc@{}}
+%     \toprule
+%     Method & $h=1$ & $h=4$ & $h=13$ & $h=26$ & $h=39$ \\
+%     \midrule
+%     D-Tracker & 2.04 & 2.22 & 2.73 & 4.29 & 10.92 \\
+%     \quad without diffusion ($\mathcal D=0$) & 2.04 & 2.31 & 3.64 & 17.13 & 174.56 \\
+%     \quad without seasonality ($d_s=0$) & 2.13 & 2.32 & 2.91 & 4.96 & 14.31 \\
+%     \quad without RankUpdate & 2.05 & 2.25 & 2.66 & 3.53 & 6.84 \\
+%     \midrule
+%     Last value & \textbf{0.73} & \textbf{1.45} & 2.40 & 2.76 & 2.59 \\
+%     Same week last year & 2.08 & 2.12 & 2.11 & \textbf{2.02} & \textbf{2.07} \\
+%     Window mean & 1.98 & 2.03 & \textbf{2.09} & 2.10 & 2.14 \\
+%     \bottomrule
+%   \end{tabular}
+% \end{table}
+
+% Table~\ref{tab:demo-eval} evaluates the forecasts in the same way as Table 3 of the paper.
+% The ablation agrees with the paper: removing diffusion or seasonality both increase the error, most clearly at long horizons;
+% removing RankUpdate, however, gives lower errors for $h\ge13$.
+% Yet D-Tracker \emph{loses} to simple baselines: repeating the last week is best at short horizons, and repeating the same week of the previous year is best at long horizons.
+% The flu season is very regular, so the seasonal baseline is already strong, while the exponential growth term $a\,w$ makes long-range forecasts prone to blowing up (limitation (ii) in the Conclusion).
+% We also observed an empirical point: if each (disease, country) series is normalized separately, almost-all-zero series (mpox before 2022, China) are amplified into noise
+% and MDL drops the seasonal component in every window; normalizing per disease makes MDL choose $d_s=2$.
+
+% \textbf{Demo 2: Air quality in 63 Vietnamese provinces.}
+% Data come from the Open-Meteo Air Quality API (Copernicus CAMS model, about 40\,km resolution) at the capital coordinates of 63 provinces (before the 2025 merger).
+% The hourly version has 6 pollutants (PM2.5, PM10, NO$_2$, O$_3$, CO, SO$_2$), live updates, a 14-day window, 48-hour forecasts and a 24-hour period;
+% the weekly version has 5 pollutants from 08/2022 to 11/2026, a 104-week window and 13-week forecasts.
+% For the hourly version (161 stream steps, 22 regimes), D-Tracker's MAE averaged over the forecast horizon is $4.64\times10^{-2}$, lower than the last-value baseline ($5.46\times10^{-2}$) in 123 of 160 steps;
+% for the weekly version (30 steps, 3 regimes), D-Tracker is slightly worse ($7.12$ vs.\ $6.87\times10^{-2}$).
+% The model separates O$_3$, a secondary pollutant formed by photochemical reactions, from the other pollutants on its own,
+% and groups the provinces into a Red River Delta cluster, a coastal cluster and a Ho Chi Minh City--Binh Duong--Dong Nai cluster.
+% Note that CAMS is model output rather than station measurements, and these are concentrations rather than interest levels, so we treat this as a secondary demo.

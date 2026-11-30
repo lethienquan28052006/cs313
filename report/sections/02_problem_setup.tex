@@ -1,16 +1,16 @@
 \section{Problem Setup}
 \label{sec:problem}
 
-\textbf{Dữ liệu.} Tại mỗi thời điểm $t$ ta quan sát một ma trận $X_t\in\mathbb N^{k\times l}$, trong đó phần tử $x_{ij}(t)$ là số lượt tìm từ khóa $i$ tại địa điểm $j$.
-Xếp các ma trận theo thời gian được một \emph{tensor bậc 3} (keyword $\times$ location $\times$ time)
-$\mathcal X=\{X_1,\dots,X_{t_c}\}\in\mathbb N^{k\times l\times t_c}$, với $t_c$ là thời điểm hiện tại và tăng dần khi có dữ liệu mới.
-Vì luồng dữ liệu dài vô hạn, D-Tracker chỉ giữ \emph{cửa sổ hiện tại} gồm $L_c$ bước gần nhất,
+\textbf{Data.} At each time point $t$ we observe a matrix $X_t\in\mathbb N^{k\times l}$, where $x_{ij}(t)$ is the number of searches for keyword $i$ at location $j$.
+Stacking these matrices over time gives a \emph{3rd-order tensor} (keyword $\times$ location $\times$ time)
+$\mathcal X=\{X_1,\dots,X_{t_c}\}\in\mathbb N^{k\times l\times t_c}$, where $t_c$ is the current time point and grows as new data arrive.
+Because the stream is semi-infinite, D-Tracker keeps only the \emph{current window} of the latest $L_c$ steps,
 $\mathcal X_c=\{X_t\}_{t=t_c-L_c}^{t_c}$.
-Ví dụ, dataset \emph{Device} có $k=8$ từ khóa (iPhone, Galaxy, iPad, \dots), $l=50$ quốc gia và 676 tuần; paper dùng $L_c=104$ tuần, tức mỗi cửa sổ chứa $8\times50=400$ chuỗi thời gian.
+For example, the \emph{Device} dataset has $k=8$ keywords (iPhone, Galaxy, iPad, \dots), $l=50$ countries and 676 weeks; the paper uses $L_c=104$ weeks, so each window contains $8\times50=400$ time series.
 
 \textbf{Problem 1 (stream forecasting)~\cite{higashiguchi2025dtracker}.}
-Cho cửa sổ $\mathcal X_c$ dài $L_c$, cần tìm các động thái thay đổi theo thời gian gồm trend, seasonal pattern và lan truyền mối quan tâm,
-đồng thời dự báo liên tục giá trị $L_f$ bước tới, $X_{t_c+L_f}\in\mathbb R_+^{k\times l}$.
+Given the current window $\mathcal X_c$ of length $L_c$, find the time-varying dynamics, namely trends, seasonal patterns and interest diffusion,
+and continuously forecast the values $L_f$ steps ahead, $X_{t_c+L_f}\in\mathbb R_+^{k\times l}$.
 
-Bài toán khác forecasting thông thường ở hai điểm: kết quả phải \emph{giải thích được} (không chỉ ra con số mà còn cho biết xu hướng, mùa vụ và hướng lan truyền),
-và phải \emph{chạy theo luồng} (dữ liệu đến liên tục, không huấn luyện lại trên toàn bộ lịch sử).
+This differs from ordinary forecasting in two ways: the result must be \emph{interpretable} (not only numbers, but also the trends, seasonality and direction of diffusion),
+and the method must work \emph{in a streaming fashion} (data arrive continuously, and the model is not retrained on the whole history).

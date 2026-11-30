@@ -1,11 +1,11 @@
 # D-Tracker — report đồ án CS313
 
-Report tiếng Việt (giữ thuật ngữ tiếng Anh), khung IEEEtran hai cột theo template của nhóm. Nội dung lấy từ bộ slide ở `../slides/` và paper gốc.
+Report viết bằng tiếng Anh, khung IEEEtran hai cột theo template của nhóm. Nội dung lấy từ bộ slide ở `../slides/` và paper gốc.
 
 ## Layout
 
 - Trang 1: thông tin đồ án (môn, giảng viên, Group 3, 6 thành viên, paper) và mục lục, một cột.
-- Trang 2–5: Abstract, Introduction, Problem Setup, Method (Tucker, phản ứng–khuếch tán, seasonal, outlier, ALS, MDL), Experiments (setup, kết quả paper, reproduce của nhóm, demo), Conclusion, Task Assignment, References.
+- Trang 2–6: Abstract, Introduction, Problem Setup, Method (Tucker, phản ứng–khuếch tán, seasonal, outlier, ALS, MDL), Experiments (setup, kết quả paper, reproduce của nhóm, demo), Conclusion, Task Assignment, References.
 - Hình 1 (Tucker + lát cắt t, t+1) và Hình 2 (pipeline tổng) vẽ bằng TikZ; Hình 3 cắt từ Figure 1(b) của paper.
 - Công thức (1)–(10) đánh số giống paper.
 

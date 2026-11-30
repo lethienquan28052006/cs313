@@ -7,7 +7,7 @@
 3. Main document: `main.tex`.
 4. Bấm **Recompile**.
 
-Kết quả mong đợi: **5 trang** = 1 trang thông tin đồ án + mục lục, 4 trang thân hai cột (Abstract → Task Assignment → References).
+Kết quả mong đợi: **6 trang** = 1 trang thông tin đồ án + mục lục, 5 trang thân hai cột (Abstract → Task Assignment → References). Report viết toàn bộ bằng tiếng Anh; bảng mã T5 vẫn giữ để tên thành viên tiếng Việt hiển thị đúng.
 
 ## Cấu trúc ZIP
 
@@ -24,10 +24,8 @@ OVERLEAF.md       # hướng dẫn này
 
 Các ô `\pending{...}` hiện màu xanh trong PDF:
 
-- `main.tex`: ngày nộp.
-- `sections/04_experiments.tex`: môi trường chạy, thời gian chạy, cấu hình, khác biệt so với paper; hai đoạn Demo (Trường Giang, GTA VI).
-- `sections/05_conclusion.tex`: hướng tiếp theo.
-- `sections/06_tasks.tex`: cột "Công việc" trong bảng phân công (bảng không dùng `\pending`, chỉ để trống).
+- `sections/05_conclusion.tex`: Future work.
+- `sections/04_experiments.tex`: mục Demo đang để dạng comment (`%`), bỏ dấu `%` nếu muốn đưa vào report.
 
 ## Quy ước
 
