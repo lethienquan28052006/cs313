@@ -1,34 +1,35 @@
-# Upload D-Tracker report skeleton to Overleaf
+# Upload report D-Tracker lên Overleaf
 
-## Import
+## Cách dùng
 
-1. Upload `dtracker_report_overleaf.zip` as a new Overleaf project.
-2. Set **Main document** to `main.tex`.
-3. Set **Compiler** to **pdfLaTeX** (not XeLaTeX; the template uses `inputenc` and T5 font encoding).
-4. Click **Recompile**.
+1. Overleaf → **New Project → Upload Project**, chọn `dtracker_report_overleaf.zip`.
+2. **Menu → Compiler** chọn **pdfLaTeX** (không dùng XeLaTeX: template dùng `inputenc` + bảng mã T5 cho tiếng Việt).
+3. Main document: `main.tex`.
+4. Bấm **Recompile**.
 
-Expected current output: **3 pages**. The editable report may grow to at most 4 pages. Do not reduce font size or margins to hide overflow.
+Kết quả mong đợi: **5 trang** = 1 trang thông tin đồ án + mục lục, 4 trang thân hai cột (Abstract → Task Assignment → References).
 
-## Included files
+## Cấu trúc ZIP
 
 ```text
-main.tex          # Thin IEEEtran entry point
-references.bib    # Verified D-Tracker citation and future references
-sections/        # Six required report sections
-images/          # Optional logo copied from supplied user template
-README.md        # Editing/build notes
-OVERLEAF.md      # This quick guide
-latexmkrc        # pdfLaTeX selection
+main.tex          # IEEEtran, trang thông tin, abstract, \input các section
+references.bib    # D-Tracker và các nguồn paper trích (NTD, CP-ALS, LM, MDL, baseline)
+sections/         # 01_introduction ... 06_tasks
+images/           # logo UIT, hình lan truyền iPhone (cắt từ Figure 1(b), CC BY 4.0)
+latexmkrc         # chọn pdfLaTeX
+OVERLEAF.md       # hướng dẫn này
 ```
 
-No paper PDF, experiment outputs, raw template archive, test scripts, local compiler or unrelated template figure is included.
+## Những chỗ nhóm cần tự điền
 
-## Editing
+Các ô `\pending{...}` hiện màu xanh trong PDF:
 
-- Work in `sections/`, not in generated PDF or ZIP.
-- Replace every `\pending{...}` with real report content.
-- Complete course/team/member metadata on page 1 and actual Task Assignment entries.
-- Keep `Results from the Original Paper` and `Our Reproduction` separate. Do not relabel paper values as team results.
-- Add BibTeX entries to `references.bib` and cite them in the corresponding paragraphs.
+- `main.tex`: ngày nộp.
+- `sections/04_experiments.tex`: môi trường chạy, thời gian chạy, cấu hình, khác biệt so với paper; hai đoạn Demo (Trường Giang, GTA VI).
+- `sections/05_conclusion.tex`: hướng tiếp theo.
+- `sections/06_tasks.tex`: cột "Công việc" trong bảng phân công (bảng không dùng `\pending`, chỉ để trống).
 
-When replacing placeholders with longer paragraphs or figures, run `make check` locally if possible and verify the final report stays within four pages.
+## Quy ước
+
+- Mục "Results from the Original Paper" chỉ chứa số của paper; "Our Reproduction" chỉ chứa số nhóm chạy được.
+- Hình 1 và Hình 2 vẽ bằng TikZ; muốn sửa màu, xem các `\definecolor` trong `main.tex`.

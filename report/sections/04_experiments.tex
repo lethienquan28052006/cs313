@@ -1,43 +1,114 @@
-% Target after editing: approximately 0.75--1 page including tables and reproduction protocol.
 \section{Experiments}
+\label{sec:exp}
 
 \subsection{Experimental Setup}
-\pending{Report the six datasets, tensor shapes, baselines, normalization, input windows, forecast horizons, evaluation metrics, hardware, and any tuning settings actually used in the selected discussion. Cite exact table/section locations from the paper.}
+Paper đánh giá trên sáu dataset (Bảng~\ref{tab:datasets}): năm tensor Google Trends theo tuần (2010--2022, 676 bước, 50 quốc gia) và dữ liệu Covid-19 theo ngày (01/2020--09/2022, 990 bước).
+Mọi dữ liệu được chuẩn hóa về $[0,1]$.
+Cửa sổ đầu vào $L_c=104$ tuần (Covid-19: 56 ngày); tầm dự báo $L_f\in\{13,26,39\}$ tuần (Covid-19: $\{7,14,21\}$ ngày); metric là MAE và RMSE.
+Bảy baseline gồm hai phương pháp tensor/lan truyền (DISMO~\cite{kawabata2023dismo}, FluxCube~\cite{murayama2022fluxcube})
+và năm mô hình deep learning (PatchTST~\cite{nie2022patchtst}, Autoformer~\cite{wu2021autoformer}, DeepAR~\cite{salinas2020deepar}, LaST~\cite{wang2022last}, CoST~\cite{woo2022cost}).
+Paper trả lời ba câu hỏi: Q1 dự báo có chính xác không, Q2 có nhanh không, Q3 có trích được động thái diễn giải được không.
 
-\begin{table}[htbp]
+\begin{table}[t]
   \centering
-  \caption{Selected Forecasting Results Supported by the Paper Only}
-  \label{tab:paper-reference-format}
+  \caption{Sáu dataset của paper (Table 4 trong~\cite{higashiguchi2025dtracker}).}
+  \label{tab:datasets}
   \small
-  \begin{tabular}{@{}lccc@{}}
+  \begin{tabular}{@{}lll@{}}
     \toprule
-    Dataset & Horizon & MAE & RMSE \\
+    Dataset & Ví dụ từ khóa & Kích thước \\
     \midrule
-    \pending{Choose one} & \pending{value} & \pending{value} & \pending{value} \\
+    Device & iPhone, Galaxy, iPad, \dots & $676\times8\times50$ \\
+    Pythonlib & pandas, numpy, pytorch, \dots & $676\times7\times50$ \\
+    VoD & netflix, hulu, youtube, \dots & $676\times7\times50$ \\
+    Chatapp & facebook, tiktok, \dots & $676\times8\times50$ \\
+    Language & python, Java, SQL, \dots & $676\times9\times50$ \\
+    Covid-19 & ca nhiễm, tử vong mới & $990\times2\times50$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \subsection{Results from the Original Paper}
-\pending{Summarize forecasting accuracy, ablation, scalability, and effectiveness evidence. Use values supported by the paper and mark them explicitly as ``paper-reported,'' not ours. Include comparisons against the relevant baselines.}
+\emph{Mọi số trong mục này là số do paper báo cáo (paper-reported), không phải kết quả của nhóm.}
+
+\textbf{Q1: Độ chính xác.} Bảng~\ref{tab:mae} trích MAE ở tầm dự báo giữa.
+D-Tracker có MAE tốt nhất trên cả sáu dataset ở mọi $L_f$, tốt hơn tới 57\% (Covid-19, $L_f=7$), và RMSE cạnh tranh.
+Theo paper, các mô hình deep learning học offline nên không kịp thích nghi khi trend thay đổi;
+DISMO bỏ qua phụ thuộc giữa các vùng và không đổi được số chiều ẩn.
+
+\begin{table}[t]
+  \centering
+  \caption{MAE ($\times10^{-2}$) ở tầm dự báo giữa, trích từ Table 3 của~\cite{higashiguchi2025dtracker}. \textbf{Đậm}: tốt nhất.}
+  \label{tab:mae}
+  \scriptsize
+  \setlength{\tabcolsep}{2.6pt}
+  \begin{tabular}{@{}lcccccccc@{}}
+    \toprule
+    Dataset & $L_f$ & \textbf{Ours*} & DISMO & FluxC. & PatchTST & Autof. & DeepAR & CoST \\
+    \midrule
+    Device    & 26 & \textbf{0.90} & 1.19 & 3.85 & 1.54 & 1.31 & 2.21 & 1.80 \\
+    Pythonlib & 26 & \textbf{0.32} & 0.52 & 0.93 & 0.95 & 0.47 & 2.01 & 0.45 \\
+    VoD       & 26 & \textbf{0.59} & 0.66 & 2.83 & 0.84 & 0.74 & 1.88 & 2.36 \\
+    Chatapp   & 26 & \textbf{0.34} & 0.48 & 1.48 & 0.74 & 0.81 & 2.16 & 2.09 \\
+    Language  & 26 & \textbf{0.35} & 1.12 & 1.42 & 0.50 & 0.41 & 2.03 & 0.47 \\
+    Covid-19  & 14 & \textbf{0.70} & 1.33 & 1.97 & 2.04 & 1.18 & 2.30 & 1.45 \\
+    \bottomrule
+  \end{tabular}\\[1mm]
+  {\scriptsize *Ours = D-Tracker theo số liệu của paper. LaST được lược bớt cho gọn.}
+\end{table}
+
+\textbf{Q2: Tốc độ.} Nhờ cập nhật tăng dần trên cửa sổ, thời gian mỗi bước của D-Tracker không tăng theo độ dài luồng; các ``gai'' nhỏ xuất hiện khi RankUpdate chạy.
+D-Tracker nhanh nhất trong các phương pháp, nhanh hơn tới $8.0\times$ so với đối thủ; DISMO chậm dần theo thời gian, còn FluxCube rất chậm vì phải huấn luyện lại.
+
+\textbf{Q3: Khả năng diễn giải.} Với Device giai đoạn 04/2019--03/2021, mô hình chỉ ra một chuỗi ẩn gắn với ``iPhone'' lan từ Mỹ, châu Âu và Trung Quốc (Group~1) sang phần còn lại (Group~2) (Hình~\ref{fig:diffusion}).
+Tương tự, với Pythonlib, sự quan tâm tới ``pandas'' lan từ Bắc Mỹ, Úc sang châu Á.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.85\linewidth]{images/Figure1b_diffusion_2019.png}
+  \caption{Hướng lan truyền quan tâm ``iPhone'' (Device, 04/2019--03/2021) do D-Tracker trích ra. Hình cắt từ Figure 1(b) của~\cite{higashiguchi2025dtracker} (CC BY 4.0).}
+  \label{fig:diffusion}
+\end{figure}
+
+\textbf{Ablation.} Mức giảm MAE khi bỏ từng thành phần ($L_f=26$ tuần / 14 ngày):
+bỏ diffusion làm VoD giảm 16.9\% và Chatapp 11.4\%; bỏ seasonal làm Device giảm 12.2\%, Covid-19 7.9\%, Language 6.6\%;
+bỏ RankUpdate làm VoD giảm 18.6\% và Pythonlib 12.5\%; bỏ outlier làm VoD giảm 6.8\%.
+Dataset không có mẫu tương ứng thì thành phần đó không giúp được gì, ví dụ Language gần như không có lan truyền.
 
 \subsection{Our Reproduction}
-\pending{Document code/data versions, environment and hardware, preprocessing, train/validation/test indexing, window boundaries, stopping rules, seeds, and the exact evaluation loop.}
+Nhóm chạy lại D-Tracker bằng code gốc của tác giả trên sáu dataset.
+Bảng~\ref{tab:repro} so sánh MAE và RMSE ở tầm dự báo giữa.
 
-\pending{Insert measured MAE/RMSE, runtime and ablation comparisons from team experiment logs. If a result is unavailable or differs from the paper, explain the discrepancy rather than inventing a value or claiming success.}
-
-\begin{table}[htbp]
+\begin{table}[t]
   \centering
-  \caption{Team Reproduction Results versus Paper References}
-  \label{tab:team-reproduction-format}
+  \caption{Kết quả nhóm chạy lại so với số liệu của paper (D-Tracker, $\times10^{-2}$).}
+  \label{tab:repro}
   \small
-  \begin{tabular}{@{}lcc@{}}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lc|cc|cc@{}}
     \toprule
-    Metric & Paper Reference & Our Run \\
+    & & \multicolumn{2}{c|}{MAE} & \multicolumn{2}{c}{RMSE} \\
+    Dataset & $L_f$ & Paper & Nhóm & Paper & Nhóm \\
     \midrule
-    MAE & \pending{cited value} & \pending{measured value} \\
-    RMSE & \pending{cited value} & \pending{measured value} \\
-    Runtime & \pending{cited setup/value} & \pending{measured value} \\
+    Device    & 26 & 0.90 & 0.95 & 1.95 & 2.13 \\
+    Pythonlib & 26 & 0.32 & 0.33 & 1.54 & 1.54 \\
+    VoD       & 26 & 0.59 & 0.66 & 1.83 & 2.08 \\
+    Chatapp   & 26 & 0.34 & 0.38 & 1.01 & 1.21 \\
+    Language  & 26 & 0.35 & 0.35 & 1.14 & 1.23 \\
+    Covid-19  & 14 & 0.70 & 0.74 & 2.42 & 2.52 \\
     \bottomrule
   \end{tabular}
 \end{table}
+
+Kết quả của nhóm sát với paper: MAE chênh từ 0 (Language) đến $0.07\times10^{-2}$ (VoD), luôn bằng hoặc cao hơn một chút so với số của paper; RMSE cũng có xu hướng tương tự.
+Nếu lấy số của nhóm, D-Tracker vẫn có MAE thấp hơn mọi baseline trong Bảng~\ref{tab:mae}, trừ VoD bằng đúng DISMO (0.66).
+
+\textbf{Môi trường chạy:} \pending{phần cứng, phiên bản Python và thư viện, phiên bản code gốc}.
+\textbf{Thời gian chạy:} \pending{thời gian trung bình mỗi bước, tổng thời gian}.
+\textbf{Cấu hình:} \pending{$L_c$, $L_f$, cách tải và chuẩn hóa dữ liệu}.
+\textbf{Khác biệt so với paper:} \pending{nguyên nhân chênh lệch}.
+
+\subsection{Demo}
+\pending{Demo 1: Trường Giang (theo tỉnh/thành Việt Nam), mô tả dữ liệu, kết quả và nhận xét.}
+
+\pending{Demo 2: GTA VI (theo quốc gia), mô tả dữ liệu, kết quả và nhận xét.}

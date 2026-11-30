@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
-"""Validate the D-Tracker report skeleton and its four-page limit."""
+"""Validate the D-Tracker report structure and its page limit."""
 from __future__ import annotations
 
 import argparse
 import sys
 from pathlib import Path
 
-import pymupdf
+try:
+    import pymupdf
+except ImportError:  # PDF page check is skipped without PyMuPDF
+    pymupdf = None
+
+MAX_PAGES = 6  # info page + body; group accepted 4-6 pages
 
 REQUIRED_SECTIONS = (
     ("01_introduction", "Introduction"),
@@ -51,10 +56,10 @@ def check(root: Path) -> list[str]:
                     issues.append(f"missing reproduction subsection: {heading}")
 
     pdf = root / "dtracker_report.pdf"
-    if pdf.is_file():
+    if pdf.is_file() and pymupdf is not None:
         with pymupdf.open(pdf) as document:
-            if document.page_count > 4:
-                issues.append(f"PDF exceeds 4 pages: {document.page_count}")
+            if document.page_count > MAX_PAGES:
+                issues.append(f"PDF exceeds {MAX_PAGES} pages: {document.page_count}")
     return issues
 
 
@@ -68,7 +73,7 @@ def main() -> int:
         for issue in issues:
             print(f"  - {issue}")
         return 1
-    print("PASS: report sections, layout, reproduction separation and four-page limit are valid")
+    print("PASS: report sections, layout, reproduction separation and page limit are valid")
     return 0
 
 

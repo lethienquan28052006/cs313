@@ -1,8 +1,18 @@
-% Target after editing: approximately 0.4--0.5 column or as space permits.
 \section{Introduction}
 
-\pending{Introduce social-activity tensor data streams through one concrete example. Explain why forecasting and interpreting keyword/location/time behavior matters in a data-mining project.}\cite{higashiguchi2025dtracker}
+Dữ liệu hoạt động xã hội (social activity data) như lượt tìm kiếm, lượt xem, bài đăng hay số ca nhiễm bệnh phản ánh con người đang quan tâm điều gì, ở đâu và khi nào.
+Một nhà tiếp thị, chẳng hạn, muốn biết người dùng ở \emph{khu vực nào} đang quan tâm sản phẩm, sự quan tâm đã \emph{lan} từ khu vực nào sang khu vực nào, và trong \emph{tương lai} mức quan tâm sẽ thay đổi ra sao.
+Dữ liệu Google Trends về lượt tìm ``iPhone'' là ví dụ điển hình: mỗi mùa thu có một đỉnh khi máy mới ra mắt, và độ cao của đỉnh khác nhau giữa các quốc gia.
 
-\pending{Summarize D-Tracker's interpretability, automatic selection, and scalability claims. Explain why this KDD 2025 paper fits the project scope.}
+Mô hình hóa loại dữ liệu này khó vì ba lý do~\cite{higashiguchi2025dtracker}.
+(i)~\emph{Nhiều mẫu trộn lẫn}: xu hướng (trend), mùa vụ (seasonality), lan truyền giữa các vùng (interest diffusion) và các đỉnh bất thường (outlier) chồng lên nhau.
+(ii)~\emph{Mẫu thay đổi theo thời gian}: lan truyền thường chỉ kéo dài một thời gian ngắn sau khi ra mắt sản phẩm, nên mô hình học từ quá khứ nhanh lỗi thời.
+(iii)~\emph{Nhiều chiều và không có điểm dừng}: hàng chục từ khóa, khoảng 50 quốc gia, và chuỗi thời gian kéo dài vô hạn.
 
-\pending{State this report's scope: explanation of the problem and method, evidence reported by the paper, and a separate team reproduction to be filled only from actual experiments.}
+D-Tracker (KDD 2025)~\cite{higashiguchi2025dtracker} giải quyết cả ba điểm trên với ba đặc tính:
+\textbf{interpretable} (đọc được trend và ``ai lan sang ai''),
+\textbf{automatic} (không có hyperparameter phải tinh chỉnh)
+và \textbf{scalable} (thời gian xử lý mỗi bước không phụ thuộc độ dài luồng dữ liệu).
+
+Báo cáo gồm: phát biểu bài toán (Mục~\ref{sec:problem}); phương pháp, theo thứ tự mô hình rồi đến cách tìm tham số (Mục~\ref{sec:method});
+kết quả của paper, tách riêng với kết quả nhóm chạy lại (Mục~\ref{sec:exp}); kết luận và phân công công việc.

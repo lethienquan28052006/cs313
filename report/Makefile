@@ -12,16 +12,23 @@ endif
 
 PDF := dtracker_report.pdf
 ZIP := dtracker_report_overleaf.zip
-OVERLEAF_FILES := main.tex references.bib sections images OVERLEAF.md README.md latexmkrc
+OVERLEAF_FILES := main.tex references.bib sections images OVERLEAF.md latexmkrc
 
 .PHONY: all pdf check test overleaf-zip clean
 
 all: pdf overleaf-zip
 
-pdf: check
+LATEXMK := $(shell command -v latexmk 2>/dev/null)
+
+pdf:
 	mkdir -p $(BUILD)
+ifneq ($(LATEXMK),)
+	$(LATEXMK) -pdf -interaction=nonstopmode -halt-on-error -outdir=$(BUILD) main.tex
+else
 	$(TECTONIC) --keep-logs --outdir $(BUILD) main.tex
+endif
 	cp $(BUILD)/main.pdf $(PDF)
+	$(MAKE) check
 
 check:
 	PYTHONPATH=$(PY_LIBS) $(PYTHON) scripts/test_check_report.py

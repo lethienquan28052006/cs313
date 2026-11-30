@@ -95,9 +95,9 @@ class CheckReportTest(unittest.TestCase):
         self.write("main.tex", MAIN.replace("\\twocolumn", "\\begin{titlepage}X\\end{titlepage}\n\\twocolumn"))
         self.assert_fails_with(self.run_check(), "unexpected titlepage environment")
 
-    def test_pdf_over_four_pages_fails(self) -> None:
-        self.write_pdf(5)
-        self.assert_fails_with(self.run_check(), "PDF exceeds 4 pages")
+    def test_pdf_over_page_limit_fails(self) -> None:
+        self.write_pdf(7)
+        self.assert_fails_with(self.run_check(), "PDF exceeds 6 pages")
 
     def test_missing_original_paper_subsection_fails(self) -> None:
         path = self.root / "sections/04_experiments.tex"

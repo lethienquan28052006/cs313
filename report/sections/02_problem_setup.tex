@@ -1,8 +1,16 @@
-% Target after editing: approximately 0.5--0.7 column, with at most one formula.
 \section{Problem Setup}
+\label{sec:problem}
 
-\pending{Define the real input: keyword-by-location observations arriving over time. Include a small illustrative table or figure if it improves clarity. Clearly distinguish illustrative examples from real paper datasets.}
+\textbf{Dữ liệu.} Tại mỗi thời điểm $t$ ta quan sát một ma trận $X_t\in\mathbb N^{k\times l}$, trong đó phần tử $x_{ij}(t)$ là số lượt tìm từ khóa $i$ tại địa điểm $j$.
+Xếp các ma trận theo thời gian được một \emph{tensor bậc 3} (keyword $\times$ location $\times$ time)
+$\mathcal X=\{X_1,\dots,X_{t_c}\}\in\mathbb N^{k\times l\times t_c}$, với $t_c$ là thời điểm hiện tại và tăng dần khi có dữ liệu mới.
+Vì luồng dữ liệu dài vô hạn, D-Tracker chỉ giữ \emph{cửa sổ hiện tại} gồm $L_c$ bước gần nhất,
+$\mathcal X_c=\{X_t\}_{t=t_c-L_c}^{t_c}$.
+Ví dụ, dataset \emph{Device} có $k=8$ từ khóa (iPhone, Galaxy, iPad, \dots), $l=50$ quốc gia và 676 tuần; paper dùng $L_c=104$ tuần, tức mỗi cửa sổ chứa $8\times50=400$ chuỗi thời gian.
 
-\pending{Introduce the concise notation for \(X_t\), the current tensor window \(\mathcal X^c\), window length \(L_c\), and forecast horizon \(L_f\); cite the paper when reusing its definitions.}\cite{higashiguchi2025dtracker}
+\textbf{Problem 1 (stream forecasting)~\cite{higashiguchi2025dtracker}.}
+Cho cửa sổ $\mathcal X_c$ dài $L_c$, cần tìm các động thái thay đổi theo thời gian gồm trend, seasonal pattern và lan truyền mối quan tâm,
+đồng thời dự báo liên tục giá trị $L_f$ bước tới, $X_{t_c+L_f}\in\mathbb R_+^{k\times l}$.
 
-\pending{Explain the three challenges in plain English: complex temporal patterns, dynamically changing regimes, and high-dimensional unbounded streams. Finish with the exact forecasting and modeling objective.}
+Bài toán khác forecasting thông thường ở hai điểm: kết quả phải \emph{giải thích được} (không chỉ ra con số mà còn cho biết xu hướng, mùa vụ và hướng lan truyền),
+và phải \emph{chạy theo luồng} (dữ liệu đến liên tục, không huấn luyện lại trên toàn bộ lịch sử).

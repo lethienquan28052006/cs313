@@ -28,7 +28,7 @@ cs313/
 ├── experiments/         # #4 – tái hiện thí nghiệm của paper, so sánh với code gốc
 ├── data/                # #5 + #6 – quy ước dữ liệu, nguồn, cách tải
 ├── demos/               # #5 Trường Giang, #6 GTA VI, phần dùng chung
-├── report/              # #7 – report LaTeX 4 trang
+├── report/              # #7 – report LaTeX (IEEEtran, Overleaf-ready, xem report/README.md)
 ├── slides/              # #1 + #2 – bộ slide Beamer (Overleaf-ready, xem slides/README.md)
 └── tests/               # #3 + #4 – kiểm tra tự động
 ```

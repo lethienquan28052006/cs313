@@ -1,16 +1,203 @@
-% Target after editing: no more than approximately one page, using only decisive equations.
 \section{Method}
+\label{sec:method}
 
-\subsection{Signal Decomposition}
-\pending{Explain why the observed tensor is separated into trend/diffusion, seasonal, and sparse-outlier components. Add one short verbal example before the corresponding equation.}
+\subsection{Tách thành ba thành phần}
+Khó khăn chính là trend và lan truyền bị \emph{che} bởi mùa vụ và các đỉnh bất thường.
+D-Tracker giả sử cửa sổ hiện tại là tổng của ba tensor cùng kích thước $k\times l\times L_c$:
+\begin{equation}
+  \mathcal X_c \approx \widehat{\mathcal X}_d+\widehat{\mathcal X}_s+\widehat{\mathcal X}_o ,
+\end{equation}
+trong đó $\widehat{\mathcal X}_d$ (trend tensor) chứa xu hướng và lan truyền, $\widehat{\mathcal X}_s$ (seasonal tensor) chứa các mẫu lặp theo chu kỳ,
+và $\widehat{\mathcal X}_o$ (outlier tensor) chỉ chứa các giá trị bất thường nên rất thưa.
 
-\subsection{Latent Dynamics and Factors}
-\pending{Explain how Tucker factorization compresses time series into a small core and weighted keyword/location factors. Give one non-negative-factor interpretation before its formulas.}
+\subsection{Trend tensor: phân rã Tucker}
+Mô hình hóa riêng từng cặp (từ khóa, địa điểm) cần quá nhiều tham số, dễ overfit và khó đọc.
+D-Tracker gom từ khóa thành $d_k\ll k$ \emph{nhóm từ khóa ẩn} và địa điểm thành $d_l\ll l$ \emph{nhóm vùng ẩn} bằng phân rã Tucker:
+\begin{equation}
+  \widehat{\mathcal X}_d=\mathcal W^{(\mathrm{core})}\times_{\mathrm{key}}W^{(\mathrm{key})}\times_{\mathrm{loc}}W^{(\mathrm{loc})},
+\end{equation}
+với $\mathcal W^{(\mathrm{core})}\in\mathbb R^{d_k\times d_l\times L_c}$ là $d_kd_l$ \emph{chuỗi ẩn},
+$W^{(\mathrm{key})}\in\mathbb R_+^{d_k\times k}$ cho biết mỗi từ khóa thuộc nhóm nào với mức độ bao nhiêu,
+và $W^{(\mathrm{loc})}\in\mathbb R_+^{d_l\times l}$ tương tự cho địa điểm (Hình~\ref{fig:tucker}).
+Tại mỗi thời điểm $t$, hai phép mode product chỉ là phép nhân ma trận hai phía
+$\widehat X_d(t)=W^{(\mathrm{key})\top}\,\mathcal W^{(\mathrm{core})}(t)\,W^{(\mathrm{loc})}$.
+Với Device, $d_k=3$ và $d_l=2$: sáu chuỗi ẩn được ``phân phối'' ra 400 chuỗi thật.
 
-\subsection{Reaction--Diffusion Modeling}
-\pending{Use two connected water levels to distinguish reaction (local growth/decay) from diffusion (inter-group influence).}
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.95cm,y=0.95cm,font=\scriptsize]
+  % X_d cube
+  \fill[Navy!12] (0,0) rectangle (1.6,1.3);
+  \fill[Navy!22] (0,1.3) -- ++(0.45,0.3) -- ++(1.6,0) -- ++(-0.45,-0.3) -- cycle;
+  \fill[Navy!30] (1.6,0) -- ++(0.45,0.3) -- ++(0,1.3) -- ++(-0.45,-0.3) -- cycle;
+  \draw[Navy] (0,0) rectangle (1.6,1.3) (0,1.3) -- ++(0.45,0.3) -- ++(1.6,0) -- ++(0,-1.3) -- ++(-0.45,-0.3) (1.6,1.3) -- ++(0.45,0.3);
+  \node at (0.8,0.65) {$\widehat{\mathcal X}_d$};
+  \node[left] at (0,0.65) {$k$}; \node[below] at (0.8,0) {$L_c$}; \node at (0.1,1.62) {$l$};
+  \node at (2.45,0.65) {$=$};
+  % core cube
+  \fill[CoreC!14] (2.8,0.35) rectangle (4.4,0.95);
+  \fill[CoreC!26] (2.8,0.95) -- ++(0.3,0.2) -- ++(1.6,0) -- ++(-0.3,-0.2) -- cycle;
+  \fill[CoreC!36] (4.4,0.35) -- ++(0.3,0.2) -- ++(0,0.6) -- ++(-0.3,-0.2) -- cycle;
+  \draw[CoreC!80!black] (2.8,0.35) rectangle (4.4,0.95) (2.8,0.95) -- ++(0.3,0.2) -- ++(1.6,0) -- ++(0,-0.6) -- ++(-0.3,-0.2) (4.4,0.95) -- ++(0.3,0.2);
+  \node[text=CoreC!80!black] at (3.6,0.65) {$\mathcal W^{(\mathrm{core})}$};
+  \node[left] at (2.8,0.65) {$d_k$}; \node[below] at (3.6,0.35) {$L_c$};
+  \node at (5.05,0.65) {$\times_{\mathrm{key}}$};
+  \fill[KeyC!18] (5.5,0.4) rectangle (6.7,0.9); \draw[KeyC!80!black] (5.5,0.4) rectangle (6.7,0.9);
+  \node[text=KeyC!80!black] at (6.1,0.65) {$W^{(\mathrm{key})}$}; \node[below] at (6.1,0.4) {$d_k\times k$};
+  \node at (7.15,0.65) {$\times_{\mathrm{loc}}$};
+  \fill[LocC!18] (7.55,0.45) rectangle (8.6,0.85); \draw[LocC!80!black] (7.55,0.45) rectangle (8.6,0.85);
+  \node[text=LocC!80!black] at (8.07,0.65) {$W^{(\mathrm{loc})}$}; \node[below] at (8.07,0.45) {$d_l\times l$};
+  % slice grids t, t+1
+  \begin{scope}[yshift=-1.6cm]
+    \def\s{0.32}
+    \foreach \gx/\lab in {1.4/{$t$},4.6/{$t+1$}} {
+      \foreach \r in {1,2,3} \foreach \c in {1,2,3}
+        \draw[CoreC!70!black,fill=CoreC!10] ({\gx+(\c-1)*\s},{-(\r-1)*\s}) rectangle ++(\s,-\s);
+      \node at ({\gx+1.5*\s},0.25) {lát cắt tại \lab};
+    }
+    \fill[KeyC!35] (1.4,-\s) rectangle ++(\s,-\s); \draw[CoreC!70!black] (1.4,-\s) rectangle ++(\s,-\s);
+    \fill[LocC!35] ({1.4+\s},-\s) rectangle ++({2*\s},-\s); \draw[CoreC!70!black] ({1.4+\s},-\s) rectangle ++(\s,-\s) ({1.4+2*\s},-\s) rectangle ++(\s,-\s);
+    \fill[CoreC!45] (4.6,-\s) rectangle ++(\s,-\s); \draw[CoreC!70!black] (4.6,-\s) rectangle ++(\s,-\s);
+    \draw[-{Latex[length=1.6mm]},KeyC,line width=0.9pt] (1.56,-0.8) to[out=-30,in=-150] node[below]{phản ứng} (4.76,-0.8);
+    \draw[-{Latex[length=1.6mm]},LocC,line width=0.9pt] (2.2,-0.3) to[out=30,in=150] node[above]{khuếch tán} (4.75,-0.33);
+    \node[anchor=west,align=left] at (5.85,-0.5) {hàng $i$: nhóm từ khóa\\ cột $j$: nhóm vùng};
+  \end{scope}
+\end{tikzpicture}
+\caption{Trên: phân rã Tucker của trend tensor. Dưới: $w_{ij}(t+1)$ phụ thuộc vào chính nó (phản ứng) và vào các ô cùng hàng ở vùng khác (khuếch tán).}
+\label{fig:tucker}
+\end{figure}
 
-\pending{Add a small numerical check if space permits. State that model diffusion is not causal proof.}
+\subsection{Chuỗi ẩn sinh ra từ hệ phản ứng--khuếch tán}
+Xét một lát cắt $d_k\times d_l$ của $\mathcal W^{(\mathrm{core})}$, với $w_{ij}$ là mức quan tâm của nhóm từ khóa $i$ ở nhóm vùng $j$.
+Giá trị ở bước sau phụ thuộc vào chính nó và vào các vùng khác của cùng nhóm từ khóa (Hình~\ref{fig:tucker}, dưới).
+Ý này giống một phản ứng hóa học kèm khuếch tán: chất đi từ nơi nồng độ cao sang nơi nồng độ thấp~\cite{higashiguchi2025dtracker}.
+D-Tracker giả sử $\mathcal W^{(\mathrm{core})}$ được sinh bởi
+\begin{equation}
+  \frac{dw_{ij}}{dt}=\underbrace{a_{ij}w_{ij}}_{\text{phản ứng}}+\underbrace{\sum_{j'}d_{ijj'}\,(w_{ij'}-w_{ij})}_{\text{khuếch tán}},
+\end{equation}
+với $a_{ij}$ là tốc độ tăng tự thân ($a_{ij}>0$: tăng, $a_{ij}<0$: giảm) và $d_{ijj'}\ge 0$ là cường độ lan \emph{từ vùng $j'$ sang vùng $j$}.
+Ví dụ với iPhone mới: phản ứng là sức hút tại chỗ nhờ quảng cáo; khuếch tán là sự quan tâm lan qua biên giới từ thị trường ``nóng'' sang nơi khác.
 
-\subsection{Estimation, MDL Model Selection, and Streaming}
-\pending{Summarize alternating estimation, MDL model/rank switching, candidate creation, and fixed-window updates at a level suitable for students. Keep derivations and extra equations out of the four-page report.}
+\textbf{Definition 1.} $\theta=\{A,\mathcal D\}$ với $A\in\mathbb R^{d_k\times d_l}$, $\mathcal D\in\mathbb R_+^{d_k\times d_l\times d_l}$;
+$f_\theta(\theta,w_0,L)$ là việc sinh chuỗi $\mathcal W^{(\mathrm{core})}\in\mathbb R^{d_k\times d_l\times L}$ dài $L$ từ giá trị đầu $w_0\in\mathbb R_+^{d_k\times d_l}$.
+Nói cách khác, biết ``luật'' $\theta$ và điểm xuất phát $w_0$ là tính được trạng thái ở mọi thời điểm sau.
+
+\textbf{Dự báo.} Chạy tiếp $f_\theta$ thêm $L_f$ bước từ trạng thái cuối cửa sổ $w(t_c)$ để có $\mathcal W^{(\mathrm{core})}$ tương lai,
+rồi nhân qua $W^{(\mathrm{key})}$, $W^{(\mathrm{loc})}$ để về không gian thật và cộng phần seasonal.
+$W^{(\mathrm{key})}$, $W^{(\mathrm{loc})}$ được giữ nguyên trong cùng một giai đoạn.
+
+\textbf{Definition 2.} $\theta_d=\{W^{(\mathrm{key})},W^{(\mathrm{loc})},\theta\}$ là bộ tham số của trend tensor.
+Với Device, $\theta_d$ chỉ gồm $6+12+24+100=142$ số (cộng 6 số của $w_0$) để mô tả $41\,600$ giá trị trend.
+
+\textbf{Tính diễn giải.} Ô $(u,v)$ của trend là $\hat x_{uv}(t)=\sum_{i}\sum_{j}W^{(\mathrm{key})}_{iu}W^{(\mathrm{loc})}_{jv}w_{ij}(t)$; lấy đạo hàm theo $t$:
+\[
+\begin{split}
+  \frac{d\mathcal X_{uv}}{dt}=\sum_{i=1}^{d_k}\sum_{j=1}^{d_l}
+  &\underbrace{W^{(\mathrm{key})}_{iu}W^{(\mathrm{loc})}_{jv}}_{\text{chiếu đa tuyến tính}}\\
+  &\cdot\underbrace{\Big(a_{ij}w_{ij}+\sum_{j'}d_{ijj'}(w_{ij'}-w_{ij})\Big)}_{\text{hệ phản ứng--khuếch tán ẩn}}.
+\end{split}
+\]
+Trọng số chiếu không âm nên không đảo chiều quan hệ giữa các động thái ẩn: nhóm ẩn tăng hay lan sang đâu thì chuỗi thật cũng nhận đúng phần đó.
+
+\subsection{Seasonal tensor và outlier tensor}
+Seasonal tensor được nén thành ba ma trận:
+\begin{equation}
+  \widehat{\mathcal X}_s=S^{(\mathrm{time})}\times_{\mathrm{key}}S^{(\mathrm{key})}\times_{\mathrm{loc}}S^{(\mathrm{loc})},
+\end{equation}
+với $S^{(\mathrm{time})}\in\mathbb R^{d_s\times L_c}$ chứa $d_s$ mẫu mùa vụ theo thời gian (\emph{khi nào} lên đỉnh),
+$S^{(\mathrm{key})}\in\mathbb R^{d_s\times k}$ và $S^{(\mathrm{loc})}\in\mathbb R^{d_s\times l}$ cho biết mỗi mẫu mạnh ở \emph{từ khóa nào}, \emph{nước nào}.
+Mỗi chuỗi thật là các mẫu mùa vụ chung \emph{cộng chồng lên nhau} theo các tỉ lệ khác nhau:
+$\hat x^s_{uv}(t)=\sum_{r=1}^{d_s}S^{(\mathrm{key})}_{ru}S^{(\mathrm{loc})}_{rv}S^{(\mathrm{time})}_{rt}$.
+\textbf{Definition 3:} $\theta_s=\{S^{(\mathrm{time})},S^{(\mathrm{key})},S^{(\mathrm{loc})}\}$, chỉ cần $d_s(L_c+k+l)$ số thay vì $k\,l\,L_c$ (Device, $d_s=2$: 324 số thay vì $41\,600$).
+
+Outlier tensor $\widehat{\mathcal X}_o$ chỉ giữ các giá trị bất thường, ví dụ một tuần tăng đột biến vì tin nóng.
+Nếu không tách riêng, các đỉnh này sẽ kéo lệch cả trend lẫn seasonal.
+
+\textbf{Definition 4--5.} $\Theta=\{\theta_d,\theta_s,\widehat{\mathcal X}_o\}$ mô tả \emph{một giai đoạn} (regime);
+toàn bộ D-Tracker là $\mathcal F=\{\Theta_1,\dots,\Theta_N\}$, khi hành vi thay đổi thì chuyển sang $\Theta$ mới.
+
+\subsection{Tìm tham số}
+Có hai loại ẩn số: \emph{giá trị} của các tham số trong $\Theta$ khi cấu trúc đã biết, và \emph{cấu trúc} gồm $d_k,d_l,d_s$ cùng số mô hình trong $\mathcal F$.
+Mỗi khi có dữ liệu mới, D-Tracker chạy ModelEstimation để có ứng viên $\Theta'$, rồi ModelUpdate để quyết định có giữ nó không (Hình~\ref{fig:pipeline}).
+
+\textbf{ModelEstimation (ALS).} Các nhóm tham số được cập nhật lần lượt, nhóm còn lại giữ cố định; mỗi nhóm khớp với phần dữ liệu mà các thành phần khác chưa giải thích.
+\emph{(a)~$\theta$ và $w_0$}: chọn ``luật'' và điểm xuất phát sao cho trend do mô hình sinh ra khớp với phần trend còn lại,
+\begin{equation}
+\begin{split}
+  &\{\theta,w_0\}=\arg\min_{\theta',w_0'}\big\|\mathcal X_c-\widehat{\mathcal X}_s-\widehat{\mathcal X}_o\\
+  &\quad-f_\theta(\theta',w_0',L_c)\times_{\mathrm{key}}W^{(\mathrm{key})}\times_{\mathrm{loc}}W^{(\mathrm{loc})}\big\|.
+\end{split}
+\end{equation}
+Vì $f_\theta$ phi tuyến theo $\theta$, đây là bài bình phương tối thiểu phi tuyến, được giải bằng Levenberg--Marquardt~\cite{more1978lm}.
+\emph{(b)~$W^{(\mathrm{key})}$, $W^{(\mathrm{loc})}$}: dùng cập nhật nhân của Nonnegative Tucker Decomposition~\cite{kim2007ntd},
+\begin{equation}
+\begin{aligned}
+  P^{(\mathrm m)}&=\max\big(\epsilon,\;X_d^{(\mathrm m)}\cdot G^{(\mathrm m)}\big),\\
+  Q^{(\mathrm m)}&=\max\big(\epsilon,\;W^{(\mathrm m)}\cdot G^{(\mathrm m)}\cdot G^{(\mathrm m)\top}\big),\\
+  W^{(\mathrm m)}&\leftarrow W^{(\mathrm m)}\otimes P^{(\mathrm m)}\oslash Q^{(\mathrm m)},
+\end{aligned}
+\end{equation}
+\begin{equation}
+\begin{aligned}
+  X_d^{(\mathrm m)}&=\mathrm{unfold}(\mathcal X_c-\widehat{\mathcal X}_s-\widehat{\mathcal X}_o,\mathrm m),\\
+  G^{(\mathrm m)}&=\mathrm{unfold}(\mathcal W^{(\mathrm{core})}\times_{\bar{\mathrm m}}W^{(\bar{\mathrm m})},\mathrm m),
+\end{aligned}
+\end{equation}
+với $\mathrm m\in\{\mathrm{key},\mathrm{loc}\}$ và $\bar{\mathrm m}$ là mode còn lại.
+Ý tưởng: mỗi phần tử được \emph{nhân} với tỉ số $P/Q$ giữa mức ``dữ liệu đòi hỏi'' và mức ``mô hình đang cho''; thiếu thì tăng, thừa thì giảm, và vì chỉ nhân với số dương nên $W$ luôn không âm.
+\emph{(c)~$\theta_s$}: dùng CP-ALS~\cite{kolda2009tensor}; khóa hai ma trận thì ma trận thứ ba là bài bình phương tối thiểu tuyến tính có nghiệm đóng:
+\begin{equation}
+\begin{aligned}
+  U^{(\mathrm m)}&=\bigodot_{i\neq\mathrm m}S^{(i)},\qquad V^{(\mathrm m)}=\mathop{\scalebox{1.1}{$\otimes$}}_{i\neq\mathrm m}S^{(i)\top}S^{(i)},\\
+  S^{(\mathrm m)}&=X_s^{(\mathrm m)}U^{(\mathrm m)}V^{(\mathrm m)\dagger},
+\end{aligned}
+\end{equation}
+\begin{equation}
+  X_s^{(\mathrm m)}=\mathrm{unfold}(\mathcal X_c-\widehat{\mathcal X}_d-\widehat{\mathcal X}_o,\mathrm m),
+\end{equation}
+với $\mathrm m\in\{\mathrm{time},\mathrm{key},\mathrm{loc}\}$, $\odot$ là tích Khatri--Rao, $\otimes$ là nhân từng phần tử và $\dagger$ là giả nghịch đảo.
+\emph{(d)~$\widehat{\mathcal X}_o$}: làm thưa phần dư $\mathcal X_c-\widehat{\mathcal X}_d-\widehat{\mathcal X}_s$ theo tiêu chí MDL bên dưới.
+Độ phức tạp của ModelEstimation là $O(d_kd_l^2+kd_k+ld_l)$, không phụ thuộc độ dài luồng (Lemma~1).
+
+\textbf{MDL.} Nguyên lý Minimum Description Length~\cite{rissanen1978mdl}: mô hình tốt nhất là mô hình giúp \emph{nén} dữ liệu ngắn nhất,
+\begin{equation}
+  \langle\mathcal X;\mathcal F\rangle=\langle\mathcal F\rangle+\langle\mathcal X\mid\mathcal F\rangle,
+\end{equation}
+trong đó $\langle\mathcal F\rangle$ là số bit lưu mô hình (mỗi số khác 0 trả tiền cho vị trí và giá trị, $c_F=32$ bit)
+và $\langle\mathcal X\mid\mathcal F\rangle=\sum_x-\log_2p_{\mu,\sigma}(x-\hat x_d-\hat x_s-\hat x_o)$ là số bit lưu sai số.
+Mô hình quá phức tạp tốn bit lưu mô hình, mô hình quá đơn giản thì sai số tốn bit; MDL tự cân bằng hai phía.
+Tiêu chí này dùng ở ba chỗ.
+(1)~\emph{Outlier}: một điểm chỉ được giữ trong $\widehat{\mathcal X}_o$ nếu số bit tiết kiệm được ở phần sai số lớn hơn chi phí lưu nó ($\log n+\log k+\log l+c_F$ bit); đỉnh lớn đáng giữ, nhiễu nhỏ bị đặt về 0, nên không cần ngưỡng đặt tay.
+(2)~\emph{Chọn $d_k,d_l,d_s$}.
+(3)~\emph{Đổi mô hình}.
+
+\textbf{ModelUpdate và RankUpdate.} Thêm $\Theta'$ vào $\mathcal F$ (sang giai đoạn mới) nếu $\langle\mathcal X;\mathcal F\cup\{\Theta'\}\rangle<\langle\mathcal X;\mathcal F\rangle$.
+RankUpdate chỉ thử tăng hoặc giảm \emph{một} trong $d_k,d_l,d_s$ đúng một đơn vị, vì giả định cấu trúc thay đổi từ từ.
+Khởi tạo một lần bằng grid search $(d_k,d_l)\in[2,4]$, $d_s\in[0,4]$ theo cost (10); sau đó mọi thứ tự cập nhật, nên D-Tracker không cần hyperparameter.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+  \tikzset{box/.style={draw=#1,fill=#1!8,rounded corners=1.5pt,align=center,minimum height=0.7cm},
+           arr/.style={-{Latex[length=2mm]},line width=0.8pt,Navy}}
+  \node[box=Navy,text width=2.0cm] (in) at (0,0) {dữ liệu mới\\ $\rightarrow$ cửa sổ $\mathcal X_c$};
+  \node[draw=CoreC,dashed,rounded corners=3pt,minimum width=6.3cm,minimum height=2.5cm] (me) at (4.6,0) {};
+  \node[font=\footnotesize\bfseries,text=CoreC] at (4.6,1.0) {ModelEstimation (ALS)};
+  \node[box=CoreC,minimum width=2.3cm] (e1) at (2.95,0.3) {$\theta,w_0$ (5)};
+  \node[box=KeyC,minimum width=3.0cm] (e2) at (6.0,0.3) {$W^{(\mathrm{key})},W^{(\mathrm{loc})}$ (6)(7)};
+  \node[box=TimeC,minimum width=3.0cm] (e3) at (6.0,-0.75) {$S^{(\cdot)}$ (8)(9)};
+  \node[box=OutC,minimum width=2.3cm] (e4) at (2.95,-0.75) {$\widehat{\mathcal X}_o$ (MDL)};
+  \draw[-{Latex[length=1.4mm]},gray] (e1) -- (e2); \draw[-{Latex[length=1.4mm]},gray] (e2) -- (e3);
+  \draw[-{Latex[length=1.4mm]},gray] (e3) -- (e4); \draw[-{Latex[length=1.4mm]},gray] (e4) -- (e1);
+  \node[draw=CoreC,dashed,rounded corners=3pt,minimum width=3.4cm,minimum height=2.5cm] (mu) at (9.95,0) {};
+  \node[font=\footnotesize\bfseries,text=CoreC] at (9.95,1.0) {ModelUpdate (MDL)};
+  \node[box=Navy,text width=2.8cm] at (9.95,0.25) {cost (10) giảm $\Rightarrow$ thêm $\Theta'$};
+  \node[box=Navy,text width=2.8cm] at (9.95,-0.7) {RankUpdate $d_k,d_l,d_s\pm1$};
+  \node[box=CoreC,text width=3.6cm,minimum height=2.5cm] (fc) at (14.3,0)
+    {\textbf{Forecast}\\ $f_\theta$ chạy tiếp từ $w(t_c)$\\ $\times_{\mathrm{key}}W^{(\mathrm{key})}\times_{\mathrm{loc}}W^{(\mathrm{loc})}$\\ $+$ seasonal $\rightarrow\widehat X_{t_c+L_f}$};
+  \draw[arr] (in) -- (me); \draw[arr] (me) -- node[above]{$\Theta'$} (mu); \draw[arr] (mu) -- node[above]{$\mathcal F$} (fc);
+  \draw[arr,dashed,gray] (fc.south) -- ++(0,-0.4) -| node[pos=0.25,below]{bước sau: $t_c\leftarrow t_c+1$} (in.south);
+\end{tikzpicture}
+\caption{Pipeline tổng của D-Tracker trên luồng dữ liệu. Số trong ngoặc là số công thức.}
+\label{fig:pipeline}
+\end{figure*}
