@@ -1,86 +1,51 @@
 \section{Vấn đề}
 
 % ============================================================
-% SLIDE S1
+% SLIDE S1: mục lục chương
 % ============================================================
 \SectionSlide{01}{CHƯƠNG 1}{Vấn đề}{Dự báo mức quan tâm theo từ khóa, địa điểm, thời gian}{%
-  \SecItem{1.1}{Vì sao dữ liệu tìm kiếm có giá trị}
+  \SecItem{1.1}{Dữ liệu tìm kiếm cho ta biết gì}
   \SecItem{1.2}{Dữ liệu là một tensor 3 chiều}
-  \SecItem{1.3}{Bài toán stream forecasting}}
+  \SecItem{1.3}{Vì sao bài toán này khó}
+  \SecItem{1.4}{Bài toán stream forecasting}}
 
 
 % ============================================================
-% SLIDE 2
+% SLIDE 2: động lực
 % ============================================================
-\begin{frame}{Lượt tìm kiếm là dấu vết của sự quan tâm}{Động lực}
+\begin{frame}{Dữ liệu hoạt động xã hội (Social activity data)}{Động lực}
 \begin{columns}[T,onlytextwidth]
 \begin{column}{0.47\textwidth}
-  \textbf{Social activity data}: lượt tìm kiếm, lượt xem, bài đăng, số ca nhiễm\ldots{}
-  phản ánh \textbf{con người đang quan tâm điều gì}, ở đâu, khi nào.
+  Lượt tìm kiếm, lượt xem, bài đăng mạng xã hội đóng vai trò như một bức tranh toàn cảnh phản ánh mối quan tâm và hoạt động đa dạng của người dùng
 
   \vspace{2mm}
   \begin{questioncard}
-    \small\textbf{Một marketer muốn biết:}\par\vspace{1mm}
-    \numcircle{1}\; Người dùng ở \textbf{đâu} đang quan tâm sản phẩm?\par\vspace{1mm}
-    \numcircle{2}\; Sự quan tâm \textbf{lan} từ vùng nào sang vùng nào?\par\vspace{1mm}
-    \numcircle{3}\; Sắp tới mức quan tâm sẽ \textbf{thay đổi} ra sao?
+    \small\textbf{Ví dụ, một nhà tiếp thị muốn biết:}\par\vspace{1mm}
+    \numcircle{1}\; \textbf{Khu vực} nào người dùng đang quan tâm sản phẩm?\par\vspace{1mm}
+    \numcircle{2}\; sự quan tâm đó đã lan truyền giữa những \textbf{khu vực} nào?\par\vspace{1mm}
+    \numcircle{3}\; mức độ quan tâm sẽ thay đổi ra sao trong \textbf{tương lai}?
   \end{questioncard}
-
   \vspace{2mm}
-  {\small Ứng dụng: dự báo nhu cầu, gợi ý, quảng cáo theo vùng, dịch tễ học.}
+
 \end{column}
 \begin{column}{0.50\textwidth}
   \centering
   \includegraphics[width=\linewidth]{figures/Figure1_a.png}\par
   \vspace{1mm}
-  {\scriptsize\color{DTMuted}Google Trends, dataset Device: 8 từ khóa $\times$ 50 nước, 2010--2022.
-  ``iPhone'' có đỉnh mỗi mùa thu (ra mắt máy mới).}
+  {\scriptsize\color{DTMuted}Google Trends, bộ Device: 8 từ khóa $\times$ 50 nước, 2010--2022.
+  Từ khóa ``iPhone'' có đỉnh vào mỗi mùa thu, khi Apple ra máy mới.}
   \vspace{3mm}
   \begin{intuition}[Câu hỏi của paper]
-    \small Làm sao \textbf{dự báo} và \textbf{giải thích} được dữ liệu này,
-    liên tục khi dữ liệu mới đổ về?
+    \small Làm sao vừa dự báo, vừa giải thích được loại dữ liệu này,
+    khi dữ liệu mới cứ liên tục đổ về?
   \end{intuition}
 \end{column}
 \end{columns}
 \vfill
-\papersource{§1, Figure 1(a).}
 \end{frame}
 
 % ============================================================
-% SLIDE 3
-% ============================================================
-\begin{frame}{Vì sao khó, và D-Tracker hứa gì?}{Động lực}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{0.54\textwidth}
-  \softlabel{BA THÁCH THỨC}\par\vspace{1mm}
-  \begin{enumerate}
-    \item \textbf{Nhiều mẫu trộn lẫn}: xu hướng + mùa vụ + \textbf{lan truyền giữa các nước} + ngoại lai đột ngột.
-    \item \textbf{Mẫu đổi theo thời gian}: lan truyền thường chỉ kéo dài một thời gian ngắn sau khi ra mắt sản phẩm
-      $\Rightarrow$ mô hình học từ quá khứ nhanh lỗi thời.
-    \item \textbf{Nhiều chiều \& không có điểm dừng}: hàng chục từ khóa $\times$ khoảng 50 nước $\times$ một chuỗi thời gian dài vô hạn.
-  \end{enumerate}
-\end{column}
-\begin{column}{0.42\textwidth}
-  \softlabel{BA LỜI HỨA CỦA D-TRACKER}\par\vspace{1mm}
-  \begin{mathcard}[Interpretable]
-    \small Đọc được xu hướng và \emph{ai lan sang ai}.
-  \end{mathcard}\par\vspace{1.5mm}
-  \begin{mathcard}[Automatic]
-    \small Không có hyperparameter cần tinh chỉnh.
-  \end{mathcard}\par\vspace{1.5mm}
-  \begin{mathcard}[Scalable]
-    \small Chỉ giữ cửa sổ dữ liệu gần nhất; thời gian mỗi bước
-    \textbf{không phụ thuộc} độ dài luồng.
-  \end{mathcard}
-\end{column}
-\end{columns}
-\vspace{2mm}
-{\small\color{DTMuted}Mô hình nhỏ, tối ưu kiểu cổ điển, không phải deep learning. (Paper không khẳng định ``chạy thuần CPU''; điều paper đo là tốc độ, xem Q2.)\par}
-\papersource{§1, Abstract, Table 1.}
-\end{frame}
-
-% ============================================================
-% SLIDE 4
+% SLIDE 3: tensor
 % ============================================================
 \begin{frame}{Dữ liệu là một tensor 3 chiều}{Ký hiệu}
 \begin{columns}[c,onlytextwidth]
@@ -101,42 +66,74 @@
   \draw[DTClaret,line width=2pt] (0.05,1.55) -- (\W-0.05,1.55);
   \node[font=\scriptsize,text=DTClaret,anchor=south west] at (0.1,1.58) {1 chuỗi: (iPhone, Việt Nam)};
   % labels
-  \node[rotate=90,font=\small\bfseries,text=DTNavy] at (-0.35,\H/2) {Keyword ($k$)};
-  \node[rotate=38,font=\small\bfseries,text=DTNavy] at (-0.05+\dx/2-0.25,\H+\dy/2+0.25) {Location ($l$)};
-  \draw[dtarrow] (0,-0.3) -- (\W,-0.3) node[right,font=\small\bfseries,text=DTNavy] {Time};
+  \node[rotate=90,font=\small\bfseries,text=DTNavy] at (-0.35,\H/2) {Từ khóa};
+  \node[rotate=38,font=\small\bfseries,text=DTNavy] at (-0.05+\dx/2-0.25,\H+\dy/2+0.25) {Địa điểm};
+  \draw[dtarrow] (0,-0.3) -- (\W,-0.3) node[right,font=\small\bfseries,text=DTNavy] {Thời gian};
   \node[font=\scriptsize,text=DTGold!80!black] at (\W-0.75,1.0) {$\mathcal X_c$};
   \draw[decorate,decoration={brace,amplitude=4pt,mirror},DTGold] (\W-1.5,-0.55) -- (\W,-0.55)
-    node[midway,below=3pt,font=\scriptsize,text=DTGold!80!black] {cửa sổ $L_c$};
-  \node[font=\scriptsize,text=DTMuted,anchor=north east] at (\W,-0.55) {};
-  \node[font=\scriptsize,text=DTMuted] at (\W+0.2,-0.85) {$t_c$};
+    node[midway,below=3pt,font=\scriptsize,text=DTGold!80!black] {cửa sổ $L_c$ bước};
 \end{tikzpicture}
 \end{column}
 \begin{column}{0.50\textwidth}
   \begin{itemize}
-    \item Mỗi thời điểm $t$: ma trận $X_t$ cỡ $k\times l$;\\
-      $x_{ij}(t)$ = số lượt tìm từ khóa $i$ tại địa điểm $j$.
-    \item Xếp theo thời gian:\\
-      $\mathcal X=\{X_1,\dots,X_{t_c}\}\in\mathbb N^{k\times l\times t_c}$\\
-      \textbf{tensor bậc 3}: keyword $\times$ location $\times$ time.
-    \item $t_c$ = hiện tại, tăng mãi $\Rightarrow$ luồng ``bán vô hạn''.
-    \item \textbf{Cửa sổ hiện tại}: $\mathcal X_c=X_{t_c-L_c:t_c}$, chỉ giữ $L_c$ bước gần nhất.
+    \item Dữ liệu có 3 chiều: từ khóa $\times$ địa điểm $\times$ thời gian.
+      Một khối như vậy gọi là \textbf{tensor}.
+    \item Mỗi tuần lại có thêm dữ liệu mới và không có điểm cuối,
+      nên đây là một \textbf{luồng (stream)}.
+    \item Vì giới hạn thời gian và bộ nhớ, mỗi lần dự báo ta chỉ xét \textbf{cửa sổ} $\mathcal X_c$ gồm $L_c$ bước gần nhất.
   \end{itemize}
-  \vspace{1mm}
-  \begin{intuition}[Ví dụ Device]
-    \small $k=8$ từ khóa, $l=50$ nước, 676 tuần;\\
-    $L_c=104$ tuần (2 năm) $\Rightarrow$ 400 chuỗi thời gian.
+  \vspace{2mm}
+  \begin{intuition}[Ví dụ với bộ từ khóa Device]
+    \small Bộ Device có 8 từ khóa, 50 nước và 676 tuần dữ liệu.\\
+Mỗi cặp (từ khóa, nước) là một chuỗi thời gian, nên có $8\times 50 = 400$ chuỗi.\\
+Mỗi lần dự báo, ta chỉ lấy 104 tuần gần nhất (2 năm) của mỗi chuỗi.
   \end{intuition}
 \end{column}
 \end{columns}
 \vfill
-\papersource{§3.1, Table 2, Table 4.}
 \end{frame}
 
 % ============================================================
-% SLIDE 5
+% SLIDE 4: thách thức + các cách làm cũ thiếu gì
 % ============================================================
-\begin{frame}{Bài toán: Stream forecasting}{Problem 1}
+\begin{frame}{Thách thức của bài toán}{Thách thức}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.52\textwidth}
+  \softlabel{BA THÁCH THỨC}\par\vspace{1mm}
+\begin{enumerate}
+  \item \textbf{Mẫu hình phức tạp.} Xu hướng, mùa vụ, sự lan truyền giữa các nước
+    và cả ngoại lai đột ngột, mỗi từ khóa mỗi nước một kiểu.
+  \item \textbf{Mẫu hình đổi theo thời gian.} Sự lan truyền thường chỉ tạm thời,
+    nên mô hình học từ quá khứ nhanh lỗi thời và cần cập nhật theo dữ liệu mới.
+  \item \textbf{Tensor stream nhiều chiều.} Hàng chục đến hơn trăm nước, nhiều từ khóa,
+    thời gian không có điểm kết thúc: tính toán lâu và khó diễn giải.
+\end{enumerate}
+\end{column}
+\begin{column}{0.44\textwidth}
+  \softlabel{CÁCH LÀM CŨ CHƯA ĐỦ}\par\vspace{1mm}
+  \begin{mathcard}[Deep learning]
+    \small PatchTST, Autoformer\ldots dự báo khá tốt nhưng khó giải thích,
+    và huấn luyện lại rất tốn kém khi chạy theo luồng.
+  \end{mathcard}\par\vspace{1.5mm}
+  \begin{mathcard}[DISMO]
+    \small Chạy được theo luồng, nhưng không mô hình hóa được
+    sự lan truyền giữa các vùng.
+  \end{mathcard}\par\vspace{1.5mm}
+  \begin{mathcard}[FluxCube]
+    \small Có mô hình hóa lan truyền, nhưng tính toán quá chậm
+    để dùng cho luồng dữ liệu.
+  \end{mathcard}
+\end{column}
+\end{columns}
+\vfill
+\end{frame}
+
+% ============================================================
+% SLIDE 5: bài toán
+% ============================================================
+\begin{frame}{Bài toán: stream forecasting}{Problem 1}
 \centering
+\vfill
 \begin{tikzpicture}[x=1cm,y=1cm]
   \node[dtbox,minimum width=3.6cm,minimum height=2.2cm,align=center] (in) at (0,0)
     {\textbf{Input}\\[1mm]\small cửa sổ $\mathcal X_c$\\\small ($L_c$ bước gần nhất)};
@@ -144,27 +141,32 @@
     {\textbf{\large D-Tracker}\\[1mm]\small chạy lại mỗi khi\\\small có $X_{t_c+1}$ mới};
   \node[dtaccent,minimum width=5.0cm,minimum height=2.2cm,align=left,text width=4.6cm] (out) at (10.2,0)
     {\textbf{Output}\\[1mm]
-     \small\numcircle{1} Động thái theo thời gian:\\
-     \small\quad \textbf{trend}, \textbf{mùa vụ}, \textbf{lan truyền}\\[0.5mm]
+     \small\numcircle{1} Các mẫu hình theo thời gian:\\
+     \small\quad xu hướng, mùa vụ, lan truyền\\[0.5mm]
      \small\numcircle{2} Dự báo $\widehat X_{t_c+L_f}$ ($L_f$ bước tới)};
   \draw[dtarrow] (in) -- (m);
   \draw[dtarrow] (m) -- (out);
-  \draw[dtdash] ([xshift=-6mm]m.south) -- ++(0,-.45) -| node[pos=.25,below,font=\scriptsize,text=DTMuted] {lặp mỗi bước thời gian} ([xshift=6mm]m.south);
+  \draw[dtdash] ([xshift=-6mm]m.south) -- ++(0,-.45) -| node[pos=.25,below,font=\scriptsize,text=DTMuted] {lặp lại ở mỗi bước thời gian} ([xshift=6mm]m.south);
 \end{tikzpicture}
-
-\vspace{4mm}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{0.48\textwidth}
-\begin{intuition}[Khác forecasting thông thường ở đâu?]
-  \small \textbf{Giải thích được}: không chỉ ra con số, mà còn cho biết trend, mùa vụ, ai lan sang ai.
-\end{intuition}
-\end{column}
-\begin{column}{0.48\textwidth}
-\begin{intuition}[\phantom{Kx}]
-  \small \textbf{Chạy theo luồng}: dữ liệu đến liên tục, không huấn luyện lại trên toàn bộ lịch sử.
-\end{intuition}
-\end{column}
-\end{columns}
 \vfill
-\papersource{§3.1, Problem 1.}
+\end{frame}
+
+
+% ============================================================
+% SLIDE 6: ba điểm chính của D-Tracker
+% ============================================================
+\begin{frame}{D-Tracker nhắm tới điều gì}{Tổng quan}
+\vfill
+\begin{mathcard}[Interpretable]
+  \small Tách riêng xu hướng, mùa vụ, lan truyền; đọc được \emph{ai lan sang ai}.
+\end{mathcard}\par\vspace{3mm}
+\begin{mathcard}[Automatic]
+  \small Tự phát hiện lúc mẫu hình đổi, không có hyperparameter cần chỉnh.
+\end{mathcard}\par\vspace{3mm}
+\begin{mathcard}[Scalable]
+  \small Chỉ giữ cửa sổ gần nhất, thời gian mỗi bước không phụ thuộc độ dài luồng.
+\end{mathcard}
+\vfill
+% Ghi chú nói miệng nếu bị hỏi: paper không khẳng định "chạy thuần CPU";
+% điều paper đo là thời gian chạy (xem Q2).
 \end{frame}

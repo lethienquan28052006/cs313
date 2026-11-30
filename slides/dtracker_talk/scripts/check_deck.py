@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 OUTLINE_RE = re.compile(r"^### Slide (S?[0-9]+|A[0-9]+)\b", re.MULTILINE)
-SLIDE_RE = re.compile(r"^% SLIDE (S?[0-9]+|A[0-9]+)\s*$", re.MULTILINE)
+SLIDE_RE = re.compile(r"^% SLIDE (S?[0-9]+|A[0-9]+)(?::[^\n]*)?\s*$", re.MULTILINE)
 FIGURE_RE = re.compile(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}")
 PLACEHOLDER_RE = re.compile(r"\b(?:TODO|TBD)\b|chưa điền", re.IGNORECASE)
 INPUT_RE = re.compile(r"\\input\{([^}]+)\}")

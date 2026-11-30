@@ -47,10 +47,10 @@
     \shade[left color=Accent, right color=LineBlue] (7.45,7.12) rectangle (8.55,7.17);
     \foreach \t/\tag [count=\k] in {
         Vấn đề: dự báo mức quan tâm theo thời gian thực/,
-        Mô hình D-Tracker/Tucker + phản ứng--khuếch tán,
+        Mô hình D-Tracker/Tucker + reaction-diffusion,
         Tìm tham số/ALS \,·\, MDL,
         Thực nghiệm/6 datasets,
-        Demo/15 phút} {
+        Demo/} {
       \pgfmathsetmacro{\y}{6.25-0.9*(\k-1)}
       \fill[white, opacity=0.92, rounded corners=6pt] (2.9,\y-0.34) rectangle (13.1,\y+0.34);
       \draw[Rule, rounded corners=6pt] (2.9,\y-0.34) rectangle (13.1,\y+0.34);
