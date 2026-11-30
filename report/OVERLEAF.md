@@ -7,7 +7,7 @@
 3. Main document: `main.tex`.
 4. Bấm **Recompile**.
 
-Kết quả mong đợi: **6 trang** = 1 trang thông tin đồ án + mục lục, 5 trang thân hai cột (Abstract → Task Assignment → References). Report viết toàn bộ bằng tiếng Anh; bảng mã T5 vẫn giữ để tên thành viên tiếng Việt hiển thị đúng.
+Kết quả mong đợi: **5 trang** = 1 trang thông tin đồ án + mục lục, 4 trang thân hai cột (Abstract → Task Assignment → References). Report viết toàn bộ bằng tiếng Anh; bảng mã T5 vẫn giữ để tên thành viên tiếng Việt hiển thị đúng.
 
 ## Cấu trúc ZIP
 

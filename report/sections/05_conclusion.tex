@@ -6,9 +6,8 @@ The MDL principle lets the model choose outliers, latent dimensions and regime s
 According to the paper, D-Tracker achieves the best MAE on six datasets and runs up to $8\times$ faster than the baselines; our reproduction with the authors' code is close to the reported numbers.
 
 \textbf{Limitations} (our own observations).
-(i)~Diffusion is modeled between \emph{latent location groups}, not between individual countries, and it is a statistical description rather than causal evidence.
-(ii)~The reaction term $a_{ij}w_{ij}$ grows or decays exponentially, so long-range forecasts may blow up or vanish if the model does not switch in time.
-(iii)~Interest is assumed to flow from high to low levels; global events that happen everywhere at once are not necessarily diffusion.
-(iv)~Google Trends is a normalized relative index, not an absolute number of searches.
+(i)~Diffusion is modeled between \emph{latent location groups}, not countries, and is not causal evidence.
+(ii)~The reaction term $a_{ij}w_{ij}$ is exponential, so long-range forecasts may blow up or vanish.
+(iii)~Simultaneous global events are not necessarily diffusion, and Google Trends is only a relative index.
 
 \textbf{Future work.} \pending{future directions the team wants to list, e.g.\ applying the model to the demo data or adding uncertainty estimates}.

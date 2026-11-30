@@ -11,6 +11,4 @@ For example, the \emph{Device} dataset has $k=8$ keywords (iPhone, Galaxy, iPad,
 \textbf{Problem 1 (stream forecasting)~\cite{higashiguchi2025dtracker}.}
 Given the current window $\mathcal X_c$ of length $L_c$, find the time-varying dynamics, namely trends, seasonal patterns and interest diffusion,
 and continuously forecast the values $L_f$ steps ahead, $X_{t_c+L_f}\in\mathbb R_+^{k\times l}$.
-
-This differs from ordinary forecasting in two ways: the result must be \emph{interpretable} (not only numbers, but also the trends, seasonality and direction of diffusion),
-and the method must work \emph{in a streaming fashion} (data arrive continuously, and the model is not retrained on the whole history).
+Unlike ordinary forecasting, the result must be \emph{interpretable} and the method must work \emph{in a streaming fashion}, without retraining on the whole history.

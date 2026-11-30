@@ -1,18 +1,15 @@
 \section{Introduction}
 
-Social activity data such as search queries, page views, social media posts or numbers of new infections reflect what people care about, where, and when.
+Social activity data such as search queries, page views or numbers of new infections reflect what people care about, where, and when.
 A marketer, for example, wants to know \emph{which regions} are interested in a product, between which regions that interest has \emph{diffused}, and how it will change in the \emph{future}.
-Google Trends search volume for ``iPhone'' is a typical example: every autumn there is a peak when a new model is released, and the height of the peak differs from country to country.
 
 Modeling such data is hard for three reasons~\cite{higashiguchi2025dtracker}.
 (i)~\emph{Mixed patterns}: trends, seasonality, interest diffusion between regions and sudden outliers overlap.
-(ii)~\emph{Patterns change over time}: diffusion is often short-lived, for instance right after a product launch, so a model learned from the past quickly becomes outdated.
-(iii)~\emph{High-dimensional, unbounded streams}: dozens of keywords, about 50 countries, and a time series with no end.
+(ii)~\emph{Patterns change over time}, so a model learned from the past quickly becomes outdated.
+(iii)~\emph{High-dimensional, unbounded streams}: dozens of keywords, about 50 countries, and no end in time.
 
 D-Tracker (KDD 2025)~\cite{higashiguchi2025dtracker} addresses all three with three properties:
 it is \textbf{interpretable} (it reveals trends and ``who diffuses to whom''),
 \textbf{automatic} (it has no hyperparameters to tune)
 and \textbf{scalable} (the cost per step does not depend on the length of the stream).
-
-The report is organized as follows: the problem statement (Section~\ref{sec:problem}); the method, first the model and then how its parameters are estimated (Section~\ref{sec:method});
-the results reported by the paper, kept separate from our own reproduction (Section~\ref{sec:exp}); and finally the conclusion and the task assignment.
+We explain the problem (Section~\ref{sec:problem}) and the method (Section~\ref{sec:method}), then report the paper's results separately from our reproduction (Section~\ref{sec:exp}).

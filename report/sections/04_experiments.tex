@@ -2,31 +2,11 @@
 \label{sec:exp}
 
 \subsection{Experimental Setup}
-The paper evaluates D-Tracker on six datasets (Table~\ref{tab:datasets}): five weekly Google Trends tensors (2010--2022, 676 steps, 50 countries) and a daily Covid-19 dataset (01/2020--09/2022, 990 steps).
-All data are normalized to $[0,1]$.
+The paper uses six datasets: five weekly Google Trends tensors over 50 countries (Device, Pythonlib, VoD, Chatapp, Language; 7--9 keywords, 676 weeks, 2010--2022) and daily Covid-19 infections and deaths ($990\times2\times50$), all normalized to $[0,1]$.
 The input window is $L_c=104$ weeks (Covid-19: 56 days); the forecast horizons are $L_f\in\{13,26,39\}$ weeks (Covid-19: $\{7,14,21\}$ days); the metrics are MAE and RMSE.
 The seven baselines are two tensor/diffusion methods (DISMO~\cite{kawabata2023dismo}, FluxCube~\cite{murayama2022fluxcube})
 and five deep learning models (PatchTST~\cite{nie2022patchtst}, Autoformer~\cite{wu2021autoformer}, DeepAR~\cite{salinas2020deepar}, LaST~\cite{wang2022last}, CoST~\cite{woo2022cost}).
-The paper answers three questions: Q1, is the forecast accurate; Q2, is it fast; Q3, does it extract interpretable dynamics.
 
-\begin{table}[t]
-  \centering
-  \caption{The six datasets of the paper (Table 4 in~\cite{higashiguchi2025dtracker}).}
-  \label{tab:datasets}
-  \small
-  \begin{tabular}{@{}lll@{}}
-    \toprule
-    Dataset & Example keywords & Size \\
-    \midrule
-    Device & iPhone, Galaxy, iPad, \dots & $676\times8\times50$ \\
-    Pythonlib & pandas, numpy, pytorch, \dots & $676\times7\times50$ \\
-    VoD & netflix, hulu, youtube, \dots & $676\times7\times50$ \\
-    Chatapp & facebook, tiktok, \dots & $676\times8\times50$ \\
-    Language & python, Java, SQL, \dots & $676\times9\times50$ \\
-    Covid-19 & new infections, new deaths & $990\times2\times50$ \\
-    \bottomrule
-  \end{tabular}
-\end{table}
 
 \subsection{Results from the Original Paper}
 \emph{All numbers in this subsection are reported by the paper, not obtained by our team.}
@@ -61,19 +41,17 @@ while DISMO ignores dependencies between locations and cannot change its latent 
 D-Tracker is the fastest method, up to $8.0\times$ faster than its competitors; DISMO slows down over time, and FluxCube is very slow because it must be retrained.
 
 \textbf{Q3: Interpretability.} For Device in 04/2019--03/2021, the model reveals a latent series linked to ``iPhone'' diffusing from the US, Europe and China (Group~1) to the rest of the world (Group~2) (Fig.~\ref{fig:diffusion}).
-Similarly, for Pythonlib, interest in ``pandas'' diffuses from North America and Australia to Asia.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.85\linewidth]{images/Figure1b_diffusion_2019.png}
+  \includegraphics[width=0.62\linewidth]{images/Figure1b_diffusion_2019.png}
   \caption{Diffusion of interest in ``iPhone'' (Device, 04/2019--03/2021) extracted by D-Tracker. Cropped from Figure 1(b) of~\cite{higashiguchi2025dtracker} (CC BY 4.0).}
   \label{fig:diffusion}
 \end{figure}
 
 \textbf{Ablation.} Degradation of MAE when each component is removed ($L_f=26$ weeks / 14 days):
-without diffusion, VoD degrades by 16.9\% and Chatapp by 11.4\%; without seasonality, Device by 12.2\%, Covid-19 by 7.9\% and Language by 6.6\%;
-without RankUpdate, VoD by 18.6\% and Pythonlib by 12.5\%; without the outlier mechanism, VoD by 6.8\%.
-A component does not help on datasets that lack the corresponding pattern; for example, Language shows almost no diffusion.
+without diffusion, VoD degrades by 16.9\%; without seasonality, Device by 12.2\%; without RankUpdate, VoD by 18.6\%; without outliers, VoD by 6.8\%.
+A component does not help on datasets lacking the corresponding pattern (e.g.\ Language has almost no diffusion).
 
 \subsection{Our Reproduction}
 We re-ran D-Tracker with the authors' code on all six datasets.
