@@ -585,61 +585,19 @@ Device: $3\times2=6$ số ẩn $\rightarrow$ $8\times50=400$ số thật.\par}
 \end{frame}
 
 % ============================================================
-% SLIDE 18: khôi phục một điểm của trend tensor
-% ============================================================
-\begin{frame}{Khôi phục một điểm của trend tensor}{2.5 Từ $\mathcal W^{(\mathrm{core})}$ về dữ liệu thật}
-\formula{\hat x_{uv}(t)=\sum_{i=1}^{d_k}\sum_{j=1}^{d_l}
-  W^{(\mathrm{key})}_{iu}\,W^{(\mathrm{loc})}_{jv}\,w_{ij}(t)}
-\vspace{4mm}
-\centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-  \def\s{0.42}
-  % column u of W(key)
-  \node[font=\scriptsize,align=center,text=KeyC!80!black] at (0.21,0.6) {cột $u$ của $W^{(\mathrm{key})}$\\(iPhone)};
-  \DTgrid{KeyC}{0}{0}{3}{1}{\s}
-  \DTcell{KeyC}{0}{0}{1}{1}{\s}{55}
-  \DTcell{KeyC}{0}{0}{2}{1}{\s}{15}
-  \DTcell{KeyC}{0}{0}{3}{1}{\s}{25}
-  \node[font=\large] at (1.2,-0.63) {$\times$};
-  % column v of W(loc), written as a row
-  \node[font=\scriptsize,align=center,text=LocC!80!black] at (2.45,0.6) {cột $v$ của $W^{(\mathrm{loc})}$\\(Brazil)};
-  \DTgrid{LocC}{2.03}{-0.42}{1}{2}{\s}
-  \DTcell{LocC}{2.03}{-0.42}{1}{1}{\s}{15}
-  \DTcell{LocC}{2.03}{-0.42}{1}{2}{\s}{55}
-  \node[font=\large] at (3.4,-0.63) {$=$};
-  % weight grid
-  \node[font=\scriptsize,align=center] at (4.35,0.6) {trọng số\\$W^{(\mathrm{key})}_{iu}W^{(\mathrm{loc})}_{jv}$};
-  \DTgrid{Navy}{3.93}{0}{3}{2}{\s}
-  \node[font=\large] at (5.3,-0.63) {$\odot$};
-  % core slice
-  \node[font=\scriptsize,align=center,text=CoreC!80!black] at (6.25,0.6) {lát cắt $\mathcal W^{(\mathrm{core})}$\\tại $t$: $w_{ij}(t)$};
-  \DTgrid{CoreC}{5.83}{0}{3}{2}{\s}
-  \draw[dtarrow] (6.9,-0.63) -- node[above,font=\scriptsize]{cộng hết} node[below,font=\scriptsize]{$d_k d_l$ ô} (8.2,-0.63);
-  \node[circle,draw=Navy,fill=Panel,font=\small,minimum size=1.0cm] at (8.85,-0.63) {$\hat x_{uv}(t)$};
-  \node[font=\scriptsize,align=left,anchor=west,text width=4.0cm] at (9.6,-0.63)
-    {một ô của $\widehat{\mathcal X}_d$:\\``iPhone ở Brazil'' tại tuần $t$};
-\end{tikzpicture}
-
-\vspace{5mm}
-\begin{intuition}[Đọc công thức]
-  \small Một chuỗi thật là \textbf{tổng có trọng số} của $d_k d_l$ chuỗi ẩn. Trọng số của chuỗi ẩn $(i,j)$ là
-  ``từ khóa $u$ thuộc nhóm $i$ bao nhiêu'' nhân ``nước $v$ thuộc nhóm vùng $j$ bao nhiêu''.
-\end{intuition}
-\vfill
-\end{frame}
-
-% ============================================================
-% SLIDE 19: Interpretability of theta_d
+% SLIDE 18: Interpretability of theta_d
 % ============================================================
 \begin{frame}{Tính diễn giải của $\theta_d$}{2.5 Từ $\mathcal W^{(\mathrm{core})}$ về dữ liệu thật}
-\small Lấy đạo hàm theo $t$ của công thức khôi phục một điểm, với từ khóa $u$ và địa điểm $v$ bất kỳ:
+\small Ô $(u,v)$ của $W^{(\mathrm{key})\top}\mathcal W^{(\mathrm{core})}(t)\,W^{(\mathrm{loc})}$ là
+$\hat x_{uv}(t)=\sum_{i}\sum_{j}W^{(\mathrm{key})}_{iu}W^{(\mathrm{loc})}_{jv}\,w_{ij}(t)$.
+Lấy đạo hàm theo $t$ và thay $dw_{ij}/dt$ bằng (3):
 \formula{\frac{d\,\mathcal X_{uv}}{dt}=
 \underbrace{\sum_{i=1}^{d_k}\sum_{j=1}^{d_l}W^{(\mathrm{key})}_{iu}W^{(\mathrm{loc})}_{jv}}_{\text{chiếu đa tuyến tính}}
 \underbrace{\Big(a_{ij}w_{ij}+\sum_{j'=1}^{d_l}d_{ijj'}(w_{ij'}-w_{ij})\Big)}_{\text{hệ phản ứng--khuếch tán ẩn}}}
-\vspace{2mm}
+\vspace{1mm}
 \centering
 \begin{tikzpicture}[x=1cm,y=1cm]
-  \def\s{0.55}
+  \def\s{0.48}
   % latent derivative grid with up/down arrows
   \node[font=\scriptsize,align=center,text=CoreC!80!black] at (0.6,0.55) {đạo hàm ẩn\\$dw_{ij}/dt$};
   \DTgrid{CoreC}{0}{0}{3}{2}{\s}
@@ -664,14 +622,14 @@ Device: $3\times2=6$ số ẩn $\rightarrow$ $8\times50=400$ số thật.\par}
 \end{tikzpicture}
 
 \vspace{2mm}
-\begin{takeaway}[Vì sao đọc được câu chuyện]
-  \small Trọng số $\ge 0$ nên phép chiếu \textbf{không đảo chiều}: nhóm ẩn tăng thì chuỗi thật nhận phần tăng; nhóm vùng $j'$ lan sang $j$ thì các nước thuộc $j$ nhận phần lan.
-\end{takeaway}
+\begin{formulabox}
+  \small\textbf{\color{Accent}Vì sao đọc được câu chuyện:} trọng số $\ge 0$ nên phép chiếu \textbf{không đảo chiều}; nhóm ẩn tăng hay lan sang đâu thì chuỗi thật cũng nhận đúng phần đó.
+\end{formulabox}
 \vfill
 \end{frame}
 
 % ============================================================
-% SLIDE 20: seasonal tensor, công thức và cấu trúc
+% SLIDE 19: seasonal tensor, công thức và cấu trúc
 % ============================================================
 \begin{frame}{Seasonal tensor: nén mùa vụ vào ba ma trận}{2.6 Seasonal tensor}
 \formula[4]{\widehat{\mathcal X}_s = S^{(\mathrm{time})}\times_{\mathrm{key}} S^{(\mathrm{key})}\times_{\mathrm{loc}} S^{(\mathrm{loc})}}
@@ -725,7 +683,7 @@ Device: $3\times2=6$ số ẩn $\rightarrow$ $8\times50=400$ số thật.\par}
 \end{frame}
 
 % ============================================================
-% SLIDE 21: ba thành phần S(time), S(key), S(loc)
+% SLIDE 20: ba thành phần S(time), S(key), S(loc)
 % ============================================================
 \begin{frame}{Ba thành phần: khi nào, từ khóa nào, ở đâu}{2.6 Seasonal tensor}
 \begin{columns}[T,onlytextwidth]
@@ -787,7 +745,7 @@ Device: $3\times2=6$ số ẩn $\rightarrow$ $8\times50=400$ số thật.\par}
 \end{frame}
 
 % ============================================================
-% SLIDE 22: khôi phục một điểm của seasonal tensor + Definition 3
+% SLIDE 21: khôi phục một điểm của seasonal tensor + Definition 3
 % ============================================================
 \begin{frame}{Khôi phục một điểm của seasonal tensor}{2.6 Seasonal tensor}
 \formula{\hat x^{s}_{uv}(t)=\sum_{r=1}^{d_s} S^{(\mathrm{key})}_{ru}\,S^{(\mathrm{loc})}_{rv}\,S^{(\mathrm{time})}_{rt}}
@@ -824,7 +782,7 @@ Device: $3\times2=6$ số ẩn $\rightarrow$ $8\times50=400$ số thật.\par}
 \end{frame}
 
 % ============================================================
-% SLIDE 23: outlier tensor
+% SLIDE 22: outlier tensor
 % ============================================================
 \begin{frame}{Outlier tensor: chỉ giữ những điểm bất thường}{2.7 Outlier tensor}
 \begin{columns}[c,onlytextwidth]
@@ -870,7 +828,7 @@ Device: $3\times2=6$ số ẩn $\rightarrow$ $8\times50=400$ số thật.\par}
 \end{frame}
 
 % ============================================================
-% SLIDE 24: tổng hợp tham số
+% SLIDE 23: tổng hợp tham số
 % ============================================================
 \begin{frame}{Tổng hợp: vì sao có các tham số này}{2.8 Bộ tham số}
 \centering
