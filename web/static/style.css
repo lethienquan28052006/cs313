@@ -517,3 +517,12 @@ footer { max-width: 1580px; margin: 0 auto; display: flex; flex-wrap: wrap; alig
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0ms !important; }
   .aurora, .hero-signature span, .pane, .is-playing .icon-btn { transform: none; }
 }
+
+/* Evaluation view ---------------------------------------------------------- */
+.eval-empty { margin: 24px 0; padding: 18px 20px; border: 1px dashed var(--line); border-radius: 14px; color: var(--muted); }
+.eval-table-wrap { max-height: 420px; }
+.matrix-table td.best { color: var(--ink); font-weight: 760; background: rgba(16, 185, 129, .10); }
+.matrix-table tr.kind-dtracker th { color: var(--ink); font-weight: 760; }
+.matrix-table tr.kind-baseline th { color: var(--muted); }
+#evalNotes li { display: block; }
+body[data-view="eval"] .control-dock { display: none; }

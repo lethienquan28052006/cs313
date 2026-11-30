@@ -21,9 +21,20 @@ Nhóm 7 người tái hiện (reimplement) paper:
 - **Crypto Narrative Radar**: Binance Spot công khai, 15 coin × giá cuối/quote volume/số giao dịch × mốc 5 phút; nhóm chủ đề và nhóm Wloc tự học, xu hướng giá thật và lan truyền tín hiệu mô hình; không gợi ý mua/bán.
 - **COVID-19, 48 quốc gia (dataset của paper)**: ca mắc và tử vong mới mỗi ngày giai đoạn 2020–2022. Dữ liệu tải lại từ nguồn gốc Google COVID-19 Open Data (CC BY 4.0), khớp 99,95% với file của tác giả, cấu hình như paper (cửa sổ 56 ngày, dự báo 7/14/21 ngày). Demo này chỉ phát lại dữ liệu lịch sử.
 - **Demo phụ, mức quan tâm mua sắm**: Google Trends theo tuần, phát lại dữ liệu lịch sử.
+- **Mức quan tâm dịch bệnh, 48 quốc gia** (`?ds=disease`): Google Trends theo tuần, truy vấn theo *topic* nên mọi ngôn ngữ cùng đếm cho một bệnh. Tensor 9 bệnh (cúm, sốt xuất huyết, sởi, mpox, thủy đậu, ho gà, norovirus, tay chân miệng, RSV) × 48 quốc gia của paper × tuần từ 06/2017, đúng dạng từ khóa × địa điểm × thời gian của paper. Có màn hình **Đánh giá** với baseline và ablation. Tải lại: `python -m data_sources.disease_trends --refresh-latest` (cần `requirements-dev.txt`).
 - Kết quả stream được lưu trong `data/processed/state/`. Lần chạy sau chỉ tính thêm các bước mới.
 - Biến môi trường: `PORT=8080`, `SKIP_FETCH=1` (không gọi mạng, mặc định tắt cả updater crypto), `CRYPTO_AUTO=0/1` (bật/tắt updater 5 phút của crypto), `NO_BROWSER=1`.
 - Chi tiết: `web/README.md` (demo) và `dtracker/README.md` (thuật toán, khác biệt so với paper).
+
+### Chia sẻ link công khai cho nhóm
+
+```bash
+./share.sh          # chạy demo nếu chưa chạy + mở Cloudflare quick tunnel, in ra link https://….trycloudflare.com/?ds=disease
+```
+
+- Cần `cloudflared` (script in hướng dẫn cài nếu chưa có). Không cần tài khoản Cloudflare.
+- Link chỉ sống khi máy bạn bật và `./share.sh` còn chạy; mỗi lần chạy ra một link mới.
+- Muốn tên miền cố định như `cs313.lethienquan.site` thì cần một tên miền đã gắn vào Cloudflare và một *named tunnel* (`cloudflared tunnel login`, `cloudflared tunnel create cs313`, `cloudflared tunnel route dns cs313 <tên-miền>`, `cloudflared tunnel run --url http://127.0.0.1:8000 cs313`).
 
 ## Sản phẩm cần nộp
 

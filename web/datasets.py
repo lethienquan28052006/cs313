@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from data_sources.airquality import OUT_DAILY, OUT_HOURLY, POLLUTANTS, UNIT as AQ_UNIT
-from data_sources import covid
+from data_sources import covid, disease_trends
 from data_sources.provinces import PROVINCES
 from data_sources.crypto import ASSETS as CRYPTO_ASSETS, METRICS as CRYPTO_METRICS, OUT as CRYPTO_OUT
 
@@ -181,6 +181,22 @@ DATASETS = {
         # 104 x 7 x 5 is small, so MDL alone collapses to one group; keep the
         # paper's lower bound of 2 groups (its initial grid is dk, dl in [2, 4])
         rank_grid_dk=(2, 3), rank_grid_dl=(2, 3), rank_grid_ds=(0, 1, 2), min_ranks=(2, 2, 0),
+    ),
+    "disease": DatasetSpec(
+        id="disease", short="Dịch bệnh · Trends",
+        title="Mức quan tâm dịch bệnh · 48 quốc gia",
+        subtitle="Google Trends theo tuần (topic, mọi ngôn ngữ): 9 bệnh truyền nhiễm × 48 quốc gia của paper, "
+                 "từ 06/2017, cửa sổ 2 năm, dự báo 13/26/39 tuần",
+        path=disease_trends.OUT, freq="W", lc=104, lf=39, period=52, dt=4,
+        # one [0, 1] range per (disease, country): the season and outbreak timing, not how
+        # popular a disease is as a search term, decides the groups
+        normalize="each", live=False, unit="điểm Trends",
+        source="Google Trends · tìm kiếm web theo topic (Knowledge Graph), ghép 2 cửa sổ 5 năm; "
+               "xem disease_trends.csv.gz.meta.md",
+        keywords=disease_trends.KEYWORDS, locations=tuple(covid.COUNTRIES), map_view="world",
+        noun="mức quan tâm",
+        rank_grid_dk=(2, 3, 4), rank_grid_dl=(2, 3, 4), rank_grid_ds=(0, 1, 2, 3), min_ranks=(2, 2, 0),
+        horizons=(1, 4, 8, 13, 26, 39), default_h=13,
     ),
 }
 

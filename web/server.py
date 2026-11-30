@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import json
 import os
 import threading
 import traceback
@@ -18,6 +19,7 @@ from data_sources import airquality, crypto
 
 from . import store
 from .datasets import DATASETS, load_tensor, normalize
+from .evaluate import eval_path
 from .interpret import analyse, future_dates, group_labels, groups, step_summary
 from .scheduler import start_crypto_scheduler
 
@@ -285,3 +287,16 @@ def status(ds: str):
     if ds not in DATASETS:
         raise HTTPException(404)
     return _jobs[ds]
+
+
+@app.get("/api/{ds}/eval")
+def evaluation(ds: str):
+    """Baselines and ablations precomputed by ``python -m web.evaluate <ds>`` (empty when absent)."""
+    if ds not in DATASETS:
+        raise HTTPException(404)
+    p = eval_path(ds)
+    if not p.exists():
+        return {"dataset": ds, "available": False, "methods": []}
+    out = json.loads(p.read_text(encoding="utf-8"))
+    out["available"] = True
+    return out

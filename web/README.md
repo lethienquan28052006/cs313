@@ -31,6 +31,19 @@ Giao diện Aurora dùng HTML/CSS/JavaScript thuần, không tải font hay asse
 
 Ở **Tổng quan**, thẻ **Dự báo** hướng dẫn từng bước: **Dữ kiện đã biết → Dự báo đã tính → Đối chiếu thực tế**. Vùng tô nhạt từ `window[0]` tới `window[1]` là input window thật của bước đang xem. Đường **Lịch sử trước input window** lấy raw series đã tải sẵn để thêm tối đa `min(24, max(1, floor(lc × 10%)))` mốc ngay trước window, chỉ làm bối cảnh và không nằm trong input mô hình. Nếu window bắt đầu ở đầu dataset thì không có context; nếu history ngắn hơn quota, caption ghi đúng số mốc thật có sẵn, không backfill giả. Backend đã lưu model/forecast của từng bước; frontend chỉ phát lại, không giả lập lượt fit mới. Khi đổi dataset/bước/keyword/vị trí/horizon, render cũ bị xóa ngay và controls tạm khóa cho tới khi detail đúng selection đã tải xong. Dữ liệu thực tế tương lai chỉ mở ở bước đối chiếu; MAE và baseline được tính trên cùng những điểm thật có sẵn, rõ số bước nếu chưa đủ horizon. Chế độ **Toàn cảnh toàn bộ dataset** nằm trong control mở rộng và vẫn phân biệt rolling forecast ngoài mẫu với fit trong window.
 
+4. **Đánh giá** (khi dataset có file `data/processed/eval/<ds>.eval.json`)
+   - MAE/RMSE theo tầm dự báo h của D-Tracker, ba ablation (không khuếch tán, không mùa vụ, không RankUpdate) và ba baseline (giữ tuần cuối, lặp cùng kỳ năm trước, trung bình cửa sổ).
+   - Tính như Table 3 của paper: dự báo điểm cách cuối cửa sổ h bước, trên tensor đã chuẩn hóa, trung bình mọi ô và mọi bước có giá trị thật.
+   - Tạo bằng `python -m web.evaluate <ds>` (chạy sau `python -m web.store <ds>`); kết quả dạng bảng nằm ở `data/processed/eval/<ds>.metrics.csv` theo định dạng `docs/interfaces.md`.
+
+Mở thẳng một dataset bằng `?ds=<id>`, ví dụ `http://localhost:8000/?ds=disease`.
+
+## Dataset `disease`: mức quan tâm dịch bệnh
+
+- `data_sources/disease_trends.py` tải Google Trends cho 9 topic bệnh × 48 quốc gia của paper. Mỗi nước gồm 2 cửa sổ 5 năm (chồng nhau ~27 tuần) × 2 nhóm 5 topic (chung topic Cúm làm neo), tổng 192 truy vấn. Mọi phản hồi được cache trong `data/raw/disease_trends/`, nên tải dở có thể chạy lại để tiếp tục.
+- Chuẩn hóa `each`: mỗi cặp (bệnh, nước) về [0, 1], để thời điểm mùa và đợt bùng phát quyết định nhóm, không phải độ phổ biến của từ khóa.
+- Lưu ý: Google Trends là mẫu lấy ngẫu nhiên và làm tròn 0–100 mỗi truy vấn, nên tải lại sẽ ra số hơi khác. Đây là **mức quan tâm tìm kiếm**, không phải số ca bệnh.
+
 ## API
 
 | Endpoint | Nội dung |
@@ -41,6 +54,7 @@ Giao diện Aurora dùng HTML/CSS/JavaScript thuần, không tải font hay asse
 | `GET /api/{ds}/series?kw&loc&h` | chuỗi thật và dự báo trượt |
 | `GET /api/crypto/group_series?i&loc&lookback` | giá thật tới cutoff + chuẩn hóa mốc 100 của các coin cùng nhóm Wloc |
 | `GET /api/{ds}/regime/{id}` | ma trận A/D đầy đủ precision và nhóm thành viên từ đúng `regime.model`; `-1` là regime mới nhất |
+| `GET /api/{ds}/eval` | baseline/ablation đã tính trước (`available: false` nếu chưa có) |
 | `POST /api/{ds}/refresh`, `GET /api/{ds}/status` | tải dữ liệu mới rồi chạy tiếp stream (chạy nền; status có last success/snapshot/error) |
 
 ## Lưu ý trung thực

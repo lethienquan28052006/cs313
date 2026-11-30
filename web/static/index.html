@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f4f8ff">
 <title>D-Tracker — Thấy trước nhịp thay đổi</title>
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/static/style.css?v=20">
+<link rel="stylesheet" href="/static/style.css?v=21">
 <script src="/static/vendor/plotly-2.35.2.min.js"></script>
 </head>
 <body>
@@ -58,6 +58,7 @@
     <button class="tab active" data-view="overview" data-title="Thấy trước nhịp thay đổi." role="tab" aria-selected="true">Tổng quan</button>
     <button class="tab" data-view="how" data-title="Từ dữ liệu đến dự báo." role="tab" aria-selected="false">Bên trong mô hình</button>
     <button class="tab" data-view="trend" data-title="Nhìn thấy dòng lan truyền." role="tab" aria-selected="false">Lan truyền</button>
+    <button class="tab" data-view="eval" data-title="Dự báo có tốt hơn cách đơn giản không?" role="tab" aria-selected="false">Đánh giá</button>
   </nav>
 
   <section class="toolbar control-dock" aria-label="Điều khiển dữ liệu">
@@ -264,9 +265,36 @@
         </article>
       </div>
     </section>
+    <!-- ======================= EVAL ======================= -->
+    <section id="view-eval" class="pane hidden">
+      <p id="evalEmpty" class="eval-empty" hidden></p>
+      <div id="evalBody">
+        <div class="grid g-2">
+          <article class="card">
+            <div class="card-head"><div><p class="card-kicker">BASELINE · ABLATION</p><h2>Sai số theo tầm dự báo</h2><p class="sub" id="evalSub"></p></div>
+              <div id="evalMetric" class="seg small" aria-label="Thước đo">
+                <button type="button" data-metric="mae" class="on" aria-pressed="true">MAE</button>
+                <button type="button" data-metric="rmse" aria-pressed="false">RMSE</button>
+              </div>
+            </div>
+            <div id="evalPlot" class="plot tall"></div>
+          </article>
+          <article class="card">
+            <div class="card-head"><div><h2>Bảng kết quả</h2><p class="sub">Thấp hơn là tốt hơn · ô đậm là tốt nhất ở mỗi tầm</p></div>
+              <details class="explain"><summary>Cách tính</summary><p>Giống Table 3 của paper: tại mỗi bước stream, mô hình chỉ thấy cửa sổ L<sub>c</sub> gần nhất và dự báo điểm cách cuối cửa sổ h tuần. Sai số tính trên tensor đã chuẩn hóa min-max, trung bình qua mọi bệnh, mọi quốc gia và mọi bước có giá trị thật.</p></details>
+            </div>
+            <div class="table-scroll eval-table-wrap"><table id="evalTable" class="matrix-table"></table></div>
+          </article>
+        </div>
+        <article class="card">
+          <div class="card-head"><div><h2>Đọc kết quả</h2><p class="sub">Mỗi ablation tắt đúng một thành phần của D-Tracker</p></div></div>
+          <ul id="evalNotes" class="insights"></ul>
+        </article>
+      </div>
+    </section>
   </main>
 </div>
 
-<script src="/static/app.js?v=20"></script>
+<script src="/static/app.js?v=21"></script>
 </body>
 </html>

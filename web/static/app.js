@@ -4,7 +4,7 @@
 Plotly.setPlotConfig({ topojsonURL: "/static/vendor/topojson/" });
 
 const S = { ds: null, meta: null, kw: 0, loc: 0, h: 7, step: 0, detail: null, series: null,
-            view: "overview", mapMode: "now", playing: null, jobTimer: null, journeyPhase: 0, journeyReady: false,
+            view: "overview", mapMode: "now", eval: null, evalMetric: "mae", playing: null, jobTimer: null, journeyPhase: 0, journeyReady: false,
             snapshotAvailable: null, freshTimer: null, freshChecking: false, interactionSerial: 0,
             matrixMode: "A", matrixFollow: true, matrixRegimeId: null, matrixData: null, matrixSerial: 0 };
 const $ = (id) => document.getElementById(id);
@@ -29,7 +29,7 @@ const fmtDate = (s) => {
   return time ? `${S.meta && S.meta.freq === "5m" ? time.slice(0, 5) : time.slice(0, 2) + "h"} ${d}/${m}` : `${d}/${m}/${y}`;
 };
 const VALUE_SCALE = [[0, "#ecfdf5"], [0.25, "#fde68a"], [0.5, "#fb923c"], [0.75, "#ef4444"], [1, "#7f1d1d"]];
-const DS_SHORT = { aq_hourly: "Theo giờ", aq_daily: "Theo ngày", vn_air: "Theo tuần", device: "Thiết bị", pythonlib: "Thư viện Python", programming: "Lập trình", chatapp: "Mạng xã hội", crypto: "Crypto · 5m", covid: "COVID", ecommerce: "Mua sắm" };
+const DS_SHORT = { aq_hourly: "Theo giờ", aq_daily: "Theo ngày", vn_air: "Theo tuần", device: "Thiết bị", pythonlib: "Thư viện Python", programming: "Lập trình", chatapp: "Mạng xã hội", crypto: "Crypto · 5m", covid: "COVID", ecommerce: "Mua sắm", disease: "Dịch bệnh" };
 async function api(path, opts) {
   const r = await fetch(path, opts);
   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText);
@@ -104,7 +104,20 @@ async function init() {
   $("matrixDKey").onchange = () => { S.interactionSerial += 1; renderRegimeMatrix(); };
   $("refreshBtn").onclick = startRefresh;
   window.addEventListener("resize", () => fitStatValues(true), { passive: true });
-  const first = list.find((d) => d.ready && d.id === "aq_hourly") || list.find((d) => d.ready) || list[0];
+  // ?ds=<id> opens a dataset directly, so a shared link can point at one demo
+  const wanted = new URLSearchParams(window.location.search).get("ds");
+  const first = list.find((d) => d.ready && d.id === wanted)
+    || list.find((d) => d.ready && d.id === "aq_hourly") || list.find((d) => d.ready) || list[0];
+  document.querySelectorAll("#evalMetric button").forEach((b) => {
+    b.onclick = () => {
+      S.evalMetric = b.dataset.metric;
+      document.querySelectorAll("#evalMetric button").forEach((x) => {
+        x.classList.toggle("on", x === b);
+        x.setAttribute("aria-pressed", String(x === b));
+      });
+      drawEval();
+    };
+  });
   if (first) loadDataset(first.id);
   if (!S.freshTimer) S.freshTimer = setInterval(pollCryptoSnapshot, 30000);
 }
@@ -134,6 +147,7 @@ async function loadDataset(ds) {
   S.snapshotAvailable = null;
   $("snapshotNotice").hidden = true;
   S.ds = ds;
+  S.eval = null;
   $("dsSwitch").querySelectorAll("button").forEach((b) => {
     const active = b.dataset.ds === ds;
     b.classList.toggle("on", active);
@@ -192,6 +206,7 @@ async function loadDataset(ds) {
   $("lcTxt").textContent = `${m.lc} ${unitWord()}`;
   updateStepLabel();
   if (m.job && m.job.running) pollJob();
+  if (S.view === "eval") loadEval();
   await refreshAll();
 }
 function syncChips() {
@@ -352,6 +367,7 @@ function setView(v) {
     if (active) $("heroTitle").textContent = b.dataset.title;
   });
   document.querySelectorAll(".pane").forEach((p) => p.classList.toggle("hidden", p.id !== `view-${v}`));
+  if (v === "eval") { loadEval(); return; }
   if (!S.detail) return;
   drawAllDetail();
   if (v === "overview") drawRolling();
@@ -1084,3 +1100,104 @@ function markTrendStep() {
 }
 
 init().catch((e) => { $("mapTitle").textContent = "Lỗi khởi động"; $("mapSub").textContent = e.message; });
+
+/* ================================================================ evaluation */
+const EVAL_COLORS = { dtracker: "#2563eb", ablation: ["#8b5cf6", "#f59e0b", "#14b8a6"], baseline: ["#94a3b8", "#64748b", "#cbd5e1"] };
+
+async function loadEval() {
+  const ds = S.ds;
+  if (!ds) return;
+  if (!S.eval || S.eval.dataset !== ds) {
+    try {
+      const ev = await api(`/api/${ds}/eval`);
+      if (S.ds !== ds) return;
+      S.eval = ev;
+    } catch (error) {
+      S.eval = { dataset: ds, available: false, methods: [], error: error.message };
+    }
+  }
+  drawEval();
+}
+
+function evalColor(m, counters) {
+  if (m.kind === "dtracker") return EVAL_COLORS.dtracker;
+  const list = EVAL_COLORS[m.kind] || EVAL_COLORS.baseline;
+  counters[m.kind] = (counters[m.kind] || 0) + 1;
+  return list[(counters[m.kind] - 1) % list.length];
+}
+
+function drawEval() {
+  if (S.view !== "eval" || !S.eval) return;
+  const ev = S.eval, metric = S.evalMetric;
+  $("evalEmpty").hidden = ev.available;
+  $("evalBody").hidden = !ev.available;
+  if (!ev.available) {
+    $("evalEmpty").textContent = ev.error
+      ? `Không tải được kết quả đánh giá: ${ev.error}`
+      : `Bộ dữ liệu này chưa có kết quả baseline/ablation. Chạy: python -m web.evaluate ${ev.dataset}`;
+    return;
+  }
+  const hs = ev.horizons.map(String);
+  const unit = S.meta ? unitWord() : "tuần";
+  $("evalSub").textContent = `${ev.n_steps} bước stream · cửa sổ ${ev.lc} ${unit} · dữ liệu ${fmtDate(ev.window[0])} – ${fmtDate(ev.window[1])}`;
+  const counters = {};
+  const traces = ev.methods.map((m) => {
+    const color = evalColor(m, counters);
+    return {
+      x: ev.horizons, y: hs.map((h) => m[metric][h]), name: m.label, mode: "lines+markers",
+      line: { color, width: m.kind === "dtracker" ? 3.2 : 1.8, dash: m.kind === "baseline" ? "dot" : "solid" },
+      marker: { size: m.kind === "dtracker" ? 8 : 6, color },
+      hovertemplate: `%{y:.4f}<extra>${m.label}</extra>`,
+    };
+  });
+  plot("evalPlot", traces, layout({
+    xaxis: { title: { text: `Tầm dự báo h (${unit})` }, tickvals: ev.horizons, tickformat: "d", hoverformat: "d" },
+    yaxis: { title: { text: metric.toUpperCase() } },
+    legend: { orientation: "h", y: -0.28, x: 0, font: { size: 11.5 } },
+    margin: { l: 56, r: 10, t: 7, b: 40 }, hovermode: "x unified",
+  }));
+  const best = {};
+  hs.forEach((h) => {
+    const vals = ev.methods.map((m) => m[metric][h]).filter((v) => v != null);
+    best[h] = Math.min(...vals);
+  });
+  const kindLabel = { dtracker: "D-Tracker", ablation: "Ablation", baseline: "Baseline" };
+  $("evalTable").innerHTML =
+    `<thead><tr><th>Phương pháp</th>${hs.map((h) => `<th>h = ${h}</th>`).join("")}</tr></thead><tbody>` +
+    ev.methods.map((m) => `<tr class="kind-${m.kind}"><th>${m.label}<small>${kindLabel[m.kind] || m.kind}${m.regimes ? ` · ${m.regimes} regime` : ""}</small></th>` +
+      hs.map((h) => {
+        const v = m[metric][h];
+        return `<td class="${v != null && v === best[h] ? "best" : ""}">${v == null ? "–" : v.toFixed(4)}</td>`;
+      }).join("") + "</tr>").join("") + "</tbody>";
+  $("evalNotes").innerHTML = evalNotes(ev, metric).map((t) => `<li>${t}</li>`).join("");
+}
+
+function evalNotes(ev, metric) {
+  const by = Object.fromEntries(ev.methods.map((m) => [m.id, m]));
+  const full = by.dtracker;
+  if (!full) return [];
+  const hs = ev.horizons.map(String);
+  const avg = (m) => {
+    const v = hs.map((h) => m[metric][h]).filter((x) => x != null);
+    return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+  };
+  const f = avg(full), notes = [];
+  const pct = (x) => `${x > 0 ? "+" : ""}${fmt(100 * x, 1)}%`;
+  const describe = {
+    no_diffusion: "Tắt khuếch tán (D = 0): mỗi nhóm quốc gia tự tăng/giảm, không nhận mức quan tâm từ nhóm khác.",
+    no_seasonal: "Tắt mùa vụ (d_s = 0): bỏ thành phần CP lặp theo năm như mùa cúm, mùa sốt xuất huyết.",
+    no_rank_update: "Tắt RankUpdate: giữ nguyên số nhóm chọn lúc đầu cho cả stream.",
+    naive: "Giữ nguyên tuần cuối: baseline mạnh ở tầm ngắn vì mức quan tâm thay đổi chậm.",
+    seasonal_naive: "Lặp lại cùng tuần năm trước: baseline mạnh khi mùa vụ đều đặn.",
+    window_mean: "Trung bình 2 năm gần nhất: dự báo phẳng.",
+  };
+  for (const m of ev.methods) {
+    if (m.id === "dtracker") continue;
+    const a = avg(m);
+    if (a == null || f == null) continue;
+    const rel = (a - f) / f;
+    const verdict = rel > 0.005 ? `sai số cao hơn D-Tracker ${pct(rel)}` : rel < -0.005 ? `sai số thấp hơn D-Tracker ${pct(-rel).replace("+", "")}` : "ngang D-Tracker";
+    notes.push(`<b>${m.label}</b> — ${verdict} (${metric.toUpperCase()} trung bình các tầm ${fmt(a, 4)} so với ${fmt(f, 4)}). ${describe[m.id] || ""}`);
+  }
+  return notes;
+}
