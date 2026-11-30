@@ -68,7 +68,7 @@ def test_source_and_disclosure_landmarks():
     assert required_ids <= document.ids
     assert {"insightMeta", "forecastWindow", "cellsExplain", "regimeExplain"} <= document.disclosed_ids
     assert {"moreInsights", "moreFlows", "jobDetails"} <= document.details_ids
-    assert document.views == {"overview", "how", "trend"}
+    assert document.views == {"overview", "how", "trend", "eval"}
     assert {".ambient-light", ".hero", ".stage", ".control-dock", ".playback-dock", ".explain"} <= {
         f".{name}" for name in document.classes
     }

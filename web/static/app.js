@@ -1152,7 +1152,8 @@ function drawEval() {
   });
   plot("evalPlot", traces, layout({
     xaxis: { title: { text: `Tầm dự báo h (${unit})` }, tickvals: ev.horizons, tickformat: "d", hoverformat: "d" },
-    yaxis: { title: { text: metric.toUpperCase() } },
+    // log scale: one exploding ablation must not flatten every other line
+    yaxis: { title: { text: `${metric.toUpperCase()} (thang log)` }, type: "log" },
     legend: { orientation: "h", y: -0.28, x: 0, font: { size: 11.5 } },
     margin: { l: 56, r: 10, t: 7, b: 40 }, hovermode: "x unified",
   }));

@@ -45,12 +45,12 @@ TOPICS = [
     ("/m/0cycc", "influenza", "Cúm mùa"),
     ("/m/09wsg", "dengue", "Sốt xuất huyết"),
     ("/m/0g2gb", "measles", "Sởi"),
-    ("/m/01k6yf", "mpox", "Mpox (đậu mùa khỉ)"),
+    ("/m/01k6yf", "mpox", "Mpox"),
     ("/m/01r6j", "chickenpox", "Thủy đậu"),
     ("/m/016ygs", "pertussis", "Ho gà"),
     ("/m/015z6_", "norovirus", "Norovirus"),
     ("/m/0175qf", "hfmd", "Tay chân miệng"),
-    ("/m/02f84_", "rsv", "Virus hợp bào hô hấp (RSV)"),
+    ("/m/02f84_", "rsv", "RSV"),
 ]
 ANCHOR = "/m/0cycc"
 GROUPS = [

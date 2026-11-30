@@ -19,7 +19,7 @@ Errors follow the paper: the point forecast ``h`` steps after the window
 averaged over every keyword, location and stream step that has the true value.
 
     python -m web.evaluate disease              # writes data/processed/eval/disease.eval.json + .metrics.csv
-    python -m web.evaluate disease --jobs 3
+    OMP_NUM_THREADS=8 python -m web.evaluate disease --jobs 3   # limit BLAS threads per ablation
 """
 from __future__ import annotations
 
@@ -27,7 +27,6 @@ import argparse
 import csv
 import datetime as dt
 import json
-import os
 import time
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
@@ -78,7 +77,6 @@ def _errors(pred_by_t: dict, X: np.ndarray, horizons) -> dict:
 
 def _run_ablation(args):
     ds, key, X = args
-    os.environ.setdefault("OMP_NUM_THREADS", "2")
     cfg = replace(store._config(DATASETS[ds]), **ABLATIONS[key][1])
     from dtracker import DTrackerStream
     tic = time.time()

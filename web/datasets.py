@@ -188,9 +188,11 @@ DATASETS = {
         subtitle="Google Trends theo tuần (topic, mọi ngôn ngữ): 9 bệnh truyền nhiễm × 48 quốc gia của paper, "
                  "từ 06/2017, cửa sổ 2 năm, dự báo 13/26/39 tuần",
         path=disease_trends.OUT, freq="W", lc=104, lf=39, period=52, dt=4,
-        # one [0, 1] range per (disease, country): the season and outbreak timing, not how
-        # popular a disease is as a search term, decides the groups
-        normalize="each", live=False, unit="điểm Trends",
+        # one [0, 1] range per disease, shared by all countries (each country is already on its
+        # own 0..100 Trends scale).  "each" stretched near-empty series (mpox before 2022, China)
+        # into 0/1 noise and MDL then dropped the seasonal component in every window; with
+        # per_keyword MDL keeps d_s = 2 on both the first and a mid-stream window.
+        normalize="per_keyword", live=False, unit="điểm Trends",
         source="Google Trends · tìm kiếm web theo topic (Knowledge Graph), ghép 2 cửa sổ 5 năm; "
                "xem disease_trends.csv.gz.meta.md",
         keywords=disease_trends.KEYWORDS, locations=tuple(covid.COUNTRIES), map_view="world",
