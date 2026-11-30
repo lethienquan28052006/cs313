@@ -30,39 +30,42 @@
 | 5 | Bài toán: stream forecasting | I | 0:40 | 3:45 |
 | 6 | D-Tracker nhắm tới điều gì | I | 0:30 | 4:15 |
 | S2 | Chương 02 | II. Mô hình | 0:05 | 4:20 |
-| 7 | Ý tưởng tổng quan (1) | II | 0:45 | 5:05 |
-| 8 | Gom nhóm từ khóa và địa điểm | II | 0:40 | 5:45 |
-| 9 | Phân rã Tucker: cấu trúc 3 ma trận (2) | II | 0:40 | 6:25 |
-| 10 | Lát cắt W(core) tại t và t+1 | II | 0:50 | 7:15 |
-| 11 | Phản ứng và khuếch tán ngoài đời | II | 0:40 | 7:55 |
-| 12 | Phương trình phản ứng–khuếch tán (3) | II | 0:50 | 8:45 |
-| 13 | Từ phương trình đến W(core) và dự báo | II | 0:30 | 9:15 |
-| 14 | Vì sao cần ×key W(key), ×loc W(loc) | II | 0:50 | 10:05 |
-| 15 | Tham số của trend tensor (Def. 1, 2) | II | 0:30 | 10:35 |
-| 16 | Khôi phục một điểm của trend tensor | II | 0:40 | 11:15 |
-| 17 | Seasonal tensor: công thức và cấu trúc (4) | II | 0:40 | 11:55 |
-| 18 | Ba thành phần S(time), S(key), S(loc) | II | 0:40 | 12:35 |
-| 19 | Khôi phục một điểm của seasonal + Def. 3 | II | 0:40 | 13:15 |
-| 20 | Outlier tensor | II | 0:30 | 13:45 |
-| 21 | Tổng hợp tham số (Def. 4, 5) | II | 0:40 | 14:25 |
-| S3 | Chương 03 | III. Tìm tham số | 0:05 | 14:30 |
-| 22 | Vòng lặp streaming | III | 0:40 | 15:10 |
-| 23 | ModelEstimation | III | 0:50 | 16:00 |
-| 24 | MDL và ModelUpdate | III | 0:50 | 16:50 |
-| S4 | Chương 04 | IV. Thực nghiệm | 0:05 | 16:55 |
-| 25 | Thiết lập thực nghiệm | IV | 0:30 | 17:25 |
-| 26 | Kết quả đầy đủ: Table 3 | IV | 0:30 | 17:55 |
-| 27 | Q1: đọc bảng | IV | 0:30 | 18:25 |
-| 28 | Q2: tốc độ | IV | 0:30 | 18:55 |
-| 29 | Q3: câu chuyện lan truyền | IV | 0:40 | 19:35 |
-| 30 | Ablation | IV | 0:25 | 20:00 |
-| 31 | Kết quả nhóm reproduce | IV | 0:40 | 20:40 |
-| 32 | Takeaways và hạn chế | IV | 0:30 | 21:10 |
-| 33 | **Demo** (slide chương 05) | — | 15:00 | 36:10 |
-| 34 | Cảm ơn / Q&A | — | — | — |
+| 7 | Ý tưởng tổng quan (1) | II | 0:40 | 5:00 |
+| 8 | Gom nhóm từ khóa và địa điểm | II | 0:35 | 5:35 |
+| 9 | Phân rã Tucker: cấu trúc 3 ma trận (2) | II | 0:35 | 6:10 |
+| 10 | Lát cắt W(core) tại t và t+1 | II | 0:45 | 6:55 |
+| 11 | Phản ứng và khuếch tán ngoài đời | II | 0:35 | 7:30 |
+| 12 | Phương trình phản ứng–khuếch tán (3) | II | 0:45 | 8:15 |
+| 13 | Definition 1 | II | 0:30 | 8:45 |
+| 14 | f_θ sinh W(core) từ w₀ | II | 0:35 | 9:20 |
+| 15 | Chạy tiếp f_θ: W(core) tương lai | II | 0:30 | 9:50 |
+| 16 | Vì sao cần ×key W(key), ×loc W(loc) + pipeline dự báo | II | 0:50 | 10:40 |
+| 17 | Definition 2 | II | 0:30 | 11:10 |
+| 18 | Khôi phục một điểm của trend tensor | II | 0:35 | 11:45 |
+| 19 | Tính diễn giải của θ_d | II | 0:40 | 12:25 |
+| 20 | Seasonal tensor: công thức và cấu trúc (4) | II | 0:35 | 13:00 |
+| 21 | Ba thành phần S(time), S(key), S(loc) | II | 0:35 | 13:35 |
+| 22 | Khôi phục một điểm của seasonal + Def. 3 | II | 0:35 | 14:10 |
+| 23 | Outlier tensor | II | 0:25 | 14:35 |
+| 24 | Tổng hợp tham số (Def. 4, 5) | II | 0:35 | 15:10 |
+| S3 | Chương 03 | III. Tìm tham số | 0:05 | 15:15 |
+| 25 | Vòng lặp streaming | III | 0:40 | 15:55 |
+| 26 | ModelEstimation | III | 0:50 | 16:45 |
+| 27 | MDL và ModelUpdate | III | 0:50 | 17:35 |
+| S4 | Chương 04 | IV. Thực nghiệm | 0:05 | 17:40 |
+| 28 | Thiết lập thực nghiệm | IV | 0:30 | 18:10 |
+| 29 | Kết quả đầy đủ: Table 3 | IV | 0:25 | 18:35 |
+| 30 | Q1: đọc bảng | IV | 0:25 | 19:00 |
+| 31 | Q2: tốc độ | IV | 0:25 | 19:25 |
+| 32 | Q3: câu chuyện lan truyền | IV | 0:40 | 20:05 |
+| 33 | Ablation | IV | 0:20 | 20:25 |
+| 34 | Kết quả nhóm reproduce | IV | 0:40 | 21:05 |
+| 35 | Takeaways và hạn chế | IV | 0:30 | 21:35 |
+| 36 | **Demo** (slide chương 05) | — | 15:00 | 36:35 |
+| 37 | Cảm ơn / Q&A | — | — | — |
 | S5, A1–A8 | Phụ lục (không tính giờ) | — | — | — |
 
-Phần paper ước lượng khoảng 21 phút. Chỗ cắt để về 20 phút: slide 11 chỉ nói ví dụ iPhone, slide 13 lướt nhanh (đã gói ý ở slide 12), slide 27 chỉ đọc hai hộp kết luận, slide 30 lướt nhanh.
+Phần paper ước lượng khoảng 21–22 phút. Chỗ cắt để về 20 phút: slide 11 chỉ nói ví dụ iPhone, slide 15 nói gộp với slide 14, slide 30 chỉ đọc hai hộp kết luận, slide 33 lướt nhanh.
 
 ---
 
@@ -90,7 +93,7 @@ Phần paper ước lượng khoảng 21 phút. Chỗ cắt để về 20 phút:
 
 ## PHẦN II — MÔ HÌNH D-TRACKER
 
-Mạch của chương: tổng quan (1) → gom nhóm → **cấu trúc Tucker (2) bằng hình** → tập trung vào W(core): lát cắt t, t+1 dẫn tới ý tưởng phản ứng–khuếch tán → ví dụ ngoài đời → công thức (3) → vai trò của ×key W(key), ×loc W(loc) bằng hình → Definition 1, 2 → khôi phục một điểm. Seasonal: công thức (4) → từng thành phần → khôi phục một điểm → Definition 3. Outlier: hình tensor thưa + ví dụ. Cuối cùng: tổng hợp tham số, Definition 4, 5.
+Mạch của chương: tổng quan (1) → gom nhóm → **cấu trúc Tucker (2) bằng hình** → tập trung vào W(core): lát cắt t, t+1 dẫn tới ý tưởng phản ứng–khuếch tán → ví dụ ngoài đời → công thức (3) → Definition 1 → f_θ sinh W(core) → chạy tiếp f_θ để có W(core) tương lai → vai trò của ×key W(key), ×loc W(loc) và pipeline dự báo → Definition 2 → khôi phục một điểm → tính diễn giải. Seasonal: công thức (4) → từng thành phần → khôi phục một điểm → Definition 3. Outlier: hình tensor thưa + ví dụ. Cuối cùng: tổng hợp tham số, Definition 4, 5.
 
 Màu dùng thống nhất trong mọi hình: W(core) xanh dương, W(key)/S(key) xanh lá, W(loc)/S(loc) cam, S(time) tím, outlier đỏ.
 
@@ -102,60 +105,65 @@ Màu dùng thống nhất trong mọi hình: W(core) xanh dương, W(key)/S(key)
 - 400 chuỗi → 6 chuỗi ẩn; “nhóm mềm”.
 ### Slide 9 — Phân rã Tucker: cấu trúc ba ma trận
 - Chỉ có công thức (2) và hình TikZ: khối X̂_d (k×l×L_c) = khối W(core) (d_k×d_l×L_c) ×key W(key) (d_k×k) ×loc W(loc) (d_l×l). Dưới mỗi khối: ý nghĩa một dòng và kích thước của Device.
-- **Lời nói:** giới thiệu tên và kích thước ba thành phần; chưa giải thích phép nhân, sẽ quay lại ở slide 14.
+- **Lời nói:** giới thiệu tên và kích thước ba thành phần; chưa giải thích phép nhân, sẽ quay lại ở slide 16.
 ### Slide 10 — Nhìn vào W(core): từ t sang t+1
-- Giữ nguyên hình slide 9, làm mờ các phần khác, tô hai lát cắt của W(core) tại t và t+1.
-- Bên dưới: hai lưới d_k×d_l (ví dụ 3×3), hàng = nhóm từ khóa i, cột = nhóm vùng j. Ô w_21(t+1) nhận mũi tên xanh lá từ chính nó tại t (**phản ứng**) và mũi tên cam từ w_22(t), w_23(t) cùng hàng (**khuếch tán**).
-- **Lời nói:** “w_21 ở tuần sau phụ thuộc vào chính nó và vào các vùng khác của cùng nhóm từ khóa.” Đây là cầu nối sang ý tưởng phản ứng–khuếch tán.
+- Giữ nguyên hình slide 9, làm mờ các phần khác, tô hai lát cắt của W(core) tại t và t+1. Bên dưới là hai lưới d_k×d_l (ví dụ 3×3): ô w_21(t+1) nhận mũi tên xanh lá từ chính nó (**phản ứng**) và mũi tên cam từ w_22(t), w_23(t) cùng hàng (**khuếch tán**).
 ### Slide 11 — Phản ứng và khuếch tán ngoài đời
 - Bảng COVID-19 / iPhone; bản đồ lan truyền iPhone 2019–2021 (Figure 1(b)).
 ### Slide 12 — Phương trình phản ứng–khuếch tán (3)
 - dw_ij/dt = a_ij w_ij + Σ_j′ d_ijj′ (w_ij′ − w_ij); ý nghĩa a_ij, d_ijj′; hình hai bình.
-### Slide 13 — Từ phương trình đến W(core) và dự báo
-- Biết θ và w_0 → giải (3): L_c bước để khớp cửa sổ, chạy tiếp L_f bước để dự báo. (Definition đã chuyển sang slide 15.)
-### Slide 14 — Vì sao cần ×key W(key) và ×loc W(loc)?
-- Hình 1: tại mỗi t, W(key)ᵀ (k×d_k) · W(core)(t) (d_k×d_l) · W(loc) (d_l×l) = X̂_d(t) (k×l): nhân ma trận hai phía, 6 số ẩn → 400 số thật.
-- Hình 2: đồ thị hai phía nhóm từ khóa → từ khóa và nhóm vùng → nước (liên kết theo Figure 1(b), độ đậm minh họa).
-### Slide 15 — Tham số của trend tensor
-- Hình pipeline θ={A,𝒟}, w_0 →(giải ODE (3))→ W(core) →(×key W(key) ×loc W(loc), (2))→ X̂_d; ngoặc Definition 1 và Definition 2.
-- Hộp Definition 1 (θ, f_θ) và Definition 2 (θ_d).
-### Slide 16 — Khôi phục một điểm của trend tensor
-- x̂_uv(t) = Σ_i Σ_j W(key)_iu W(loc)_jv w_ij(t) (paper không đánh số).
-- Hình: cột u của W(key) (iPhone) × cột v của W(loc) (Brazil) = lưới trọng số ⊙ lát cắt W(core) tại t → cộng hết → x̂_uv(t).
-### Slide 17 — Seasonal tensor: công thức và cấu trúc
-- Công thức (4) trước. Hình: X̂_s = mẫu 1 + mẫu 2 + … + mẫu d_s; mỗi mẫu là bộ ba thanh S(time), S(key), S(loc) (dạng rank-1). Ba thẻ kích thước d_s×L_c, d_s×k, d_s×l.
-### Slide 18 — Ba thành phần: khi nào, từ khóa nào, ở đâu
-- S(time): hai đường chu kỳ (đỉnh mùa thu, đỉnh cuối năm); S(key): heatmap mẫu × từ khóa; S(loc): heatmap mẫu × nước. Số liệu minh họa.
-### Slide 19 — Khôi phục một điểm của seasonal tensor + Definition 3
-- x̂^s_uv(t) = Σ_r S(key)_ru S(loc)_rv S(time)_rt; hình tích ba ô cho từng mẫu rồi cộng.
-- Definition 3: θ_s; lưu d_s(L_c+k+l) số thay vì k l L_c (Device, d_s=2: 324 thay vì 41 600).
-### Slide 20 — Outlier tensor
-- Hình khối X̂_o với vài ô đỏ (thưa); hình ví dụ chuỗi có một tuần tăng đột biến đưa vào X̂_o; vì sao phải tách; MDL quyết định (chương 3).
-### Slide 21 — Tổng hợp: vì sao có các tham số này
-- Hình pipeline: (1) tách thành ba nhánh; Trend: θ → W(core) (3) + W(key), W(loc) (2) → θ_d; Seasonal: S(·) (4) → θ_s; Outlier: X̂_o; ngoặc Θ cho một giai đoạn; dải thời gian Θ_1, Θ_2, Θ_3, …, Θ_N.
-- Definition 4 (Θ) và Definition 5 (𝓕).
+### Slide 13 — Definition 1
+- Nguyên ý của paper: θ = {A, 𝒟}; f_θ(θ, w₀, L) sinh chuỗi W(core) ∈ ℝ^{d_k×d_l×L} dài L từ w₀ ∈ ℝ₊^{d_k×d_l}.
+- Hình ba khối tham số: A (d_k×d_l), 𝒟 (mỗi nhóm từ khóa i một ma trận d_l×d_l), w₀ (d_k×d_l); bảng ý nghĩa a_ij, d_ijj′, w₀, L; số lượng cho Device.
+### Slide 14 — f_θ dùng để làm gì? Sinh W(core) từ w₀
+- Hình chuỗi lát cắt w₀ → w(1) → w(2) → … → w(L_c), mỗi mũi tên là một bước áp dụng (3); xếp lại thành khối W(core). Công thức W(core) = f_θ(θ, w₀, L_c).
+- “Giống một mô phỏng: biết luật θ và điểm xuất phát w₀ là tính được mọi thời điểm sau.” Ghi chú: θ, w₀ được chọn để khớp dữ liệu (chương 3); bước rời rạc là minh họa.
+### Slide 15 — Chạy tiếp f_θ: W(core) của tương lai
+- Hình khối W(core) của cửa sổ (L_c bước, khớp dữ liệu) nối với khối nét đứt tương lai (L_f bước, dự báo); lát cắt w(t_c); hình hai chuỗi ẩn liền nét rồi nét đứt.
+- W(core) tương lai = f_θ(θ, w(t_c), L_f): cùng θ, xuất phát từ trạng thái cuối cửa sổ.
+### Slide 16 — Vì sao cần ×key W(key) và ×loc W(loc)? + pipeline dự báo
+- Trái: tại mỗi t, W(key)ᵀ · W(core)(t) · W(loc) = X̂_d(t) (6 số ẩn → 400 số thật). Phải: đồ thị nhóm → từ khóa và nhóm vùng → nước (theo Figure 1(b), độ đậm minh họa).
+- Dưới: **pipeline dự báo** θ, w(t_c) →f_θ→ W(core) tương lai →×key W(key) ×loc W(loc)→ X̂_d tương lai →+ seasonal→ dự báo. Ghi chú: W(key), W(loc) giữ nguyên trong một giai đoạn; paper không mô tả chi tiết cách kéo dài seasonal.
+### Slide 17 — Definition 2
+- θ_d = {W(key), W(loc), θ}; hình pipeline có ngoặc chỉ phần θ (Def. 1) và phần W(key), W(loc); dòng đếm tham số Device: 142 số (+6 của w₀) cho 41 600 giá trị.
+### Slide 18 — Khôi phục một điểm của trend tensor
+- x̂_uv(t) = Σ_i Σ_j W(key)_iu W(loc)_jv w_ij(t); hình cột u (iPhone) × cột v (Brazil) = lưới trọng số ⊙ lát cắt W(core) tại t → cộng hết.
+### Slide 19 — Tính diễn giải của θ_d
+- Lấy d/dt của công thức slide 18 (W(key), W(loc) không đổi theo t) → công thức Interpretability của paper, có ngoặc “chiếu đa tuyến tính” và “hệ phản ứng–khuếch tán ẩn” (paper không đánh số).
+- Hình: lưới đạo hàm ẩn (mũi tên lên/xuống, xanh lá = phản ứng, cam = khuếch tán) ⊙ lưới trọng số ≥ 0 → dX_uv/dt của “iPhone ở Brazil”. Ví dụ đọc: tăng vì lan truyền từ Group 1.
+- Ý chính: trọng số không âm nên phép chiếu không đảo chiều quan hệ giữa các động thái ẩn.
+### Slide 20 — Seasonal tensor: công thức và cấu trúc
+- Công thức (4) trước. Hình: X̂_s = mẫu 1 + mẫu 2 + … + mẫu d_s; mỗi mẫu là bộ ba thanh S(time), S(key), S(loc). Ba thẻ kích thước.
+### Slide 21 — Ba thành phần: khi nào, từ khóa nào, ở đâu
+- S(time): hai đường chu kỳ; S(key), S(loc): heatmap mẫu × từ khóa / nước. Số liệu minh họa.
+### Slide 22 — Khôi phục một điểm của seasonal tensor + Definition 3
+- x̂^s_uv(t) = Σ_r S(key)_ru S(loc)_rv S(time)_rt có hình; Definition 3 và số lượng lưu trữ.
+### Slide 23 — Outlier tensor
+- Hình khối X̂_o thưa; hình ví dụ chuỗi có đỉnh đột biến; vì sao phải tách; MDL quyết định.
+### Slide 24 — Tổng hợp: vì sao có các tham số này
+- Hình pipeline (1) → ba nhánh → Θ → dải giai đoạn Θ_1…Θ_N; Definition 4, 5.
 
 ## PHẦN III — TÌM THAM SỐ
 
 ### Slide S3 — Chương 03: Tìm tham số
-### Slide 22 — Vòng lặp streaming
-### Slide 23 — ModelEstimation: sửa từng nhóm, giữ cố định phần còn lại
-### Slide 24 — MDL và ModelUpdate
+### Slide 25 — Vòng lặp streaming
+### Slide 26 — ModelEstimation: sửa từng nhóm, giữ cố định phần còn lại
+### Slide 27 — MDL và ModelUpdate
 
 ## PHẦN IV — THỰC NGHIỆM
 
 ### Slide S4 — Chương 04: Thực nghiệm
-### Slide 25 — Thiết lập thực nghiệm
-### Slide 26 — Kết quả đầy đủ: Table 3
-### Slide 27 — Q1: Độ chính xác (đọc bảng)
-### Slide 28 — Q2: Tốc độ
-### Slide 29 — Q3: Đọc được câu chuyện lan truyền
-### Slide 30 — Ablation
-### Slide 31 — Kết quả nhóm reproduce
-### Slide 32 — Takeaways và hạn chế
+### Slide 28 — Thiết lập thực nghiệm
+### Slide 29 — Kết quả đầy đủ: Table 3
+### Slide 30 — Q1: Độ chính xác (đọc bảng)
+### Slide 31 — Q2: Tốc độ
+### Slide 32 — Q3: Đọc được câu chuyện lan truyền
+### Slide 33 — Ablation
+### Slide 34 — Kết quả nhóm reproduce
+### Slide 35 — Takeaways và hạn chế
 
-### Slide 33 — Demo (slide chương 05)
-### Slide 34 — Cảm ơn / Q&A
+### Slide 36 — Demo (slide chương 05)
+### Slide 37 — Cảm ơn / Q&A
 
 ---
 
@@ -192,10 +200,10 @@ Màu dùng thống nhất trong mọi hình: W(core) xanh dương, W(key)/S(key)
   ```
   parts/00_cover.tex          # slide 1, S0
   parts/01_problem.tex        # slide S1, 2–6
-  parts/02_model.tex          # slide S2, 7–21 (macro vẽ \DTcube, \DTmat, \DTgrid, \DTtucker ở đầu file)
-  parts/03_estimation.tex     # slide S3, 22–24
-  parts/04_experiments.tex    # slide S4, 25–32
-  parts/05_demo_qa.tex        # slide 33–34
+  parts/02_model.tex          # slide S2, 7–24 (macro vẽ \DTcube, \DTmat, \DTgrid, \DTtucker ở đầu file)
+  parts/03_estimation.tex     # slide S3, 25–27
+  parts/04_experiments.tex    # slide S4, 28–35
+  parts/05_demo_qa.tex        # slide 36–37
   parts/99_appendix.tex       # S5, A1–A8 (\appendix, đánh số A1…)
   ```
 - Hình khái niệm (tensor, Tucker, hai bình khuếch tán, vòng ALS, cân MDL) vẽ bằng **TikZ**; hình kết quả **cắt từ paper** (đã có trong `slides/paper_explore/figures/`), ghi nguồn dưới hình.

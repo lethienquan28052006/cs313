@@ -62,10 +62,12 @@
   \SecItem{2.1}{Tổng quan: tách thành ba thành phần}
   \SecItem{2.2}{Trend tensor: gom nhóm, phân rã Tucker}
   \SecItem{2.3}{$\mathcal W^{(\mathrm{core})}$ và phản ứng--khuếch tán}
-  \SecItem{2.4}{Vai trò của $W^{(\mathrm{key})}$, $W^{(\mathrm{loc})}$}
-  \SecItem{2.5}{Seasonal tensor}
-  \SecItem{2.6}{Outlier tensor}
-  \SecItem{2.7}{Tổng hợp bộ tham số}}
+  \SecItem{2.4}{Definition 1: sinh và dự báo $\mathcal W^{(\mathrm{core})}$}
+  \SecItem{2.5}{Từ $\mathcal W^{(\mathrm{core})}$ về dữ liệu thật, Definition 2}
+  \SecItem{2.6}{Seasonal tensor}
+  \SecItem{2.7}{Outlier tensor}
+  \SecItem{2.8}{Tổng hợp bộ tham số}}
+
 
 % ============================================================
 % SLIDE 7: 2.1 tổng quan
@@ -325,144 +327,267 @@
 \end{frame}
 
 % ============================================================
-% SLIDE 13: 2.3 từ phương trình đến W(core) và dự báo
+% SLIDE 13: Definition 1
 % ============================================================
-\begin{frame}{Từ phương trình đến $\mathcal W^{(\mathrm{core})}$ và dự báo}{2.3 Reaction--diffusion}
-\centering
-\begin{tikzpicture}[x=1cm,y=.5cm]
-  \draw[->,DTMuted] (0,0) -- (13.2,0) node[right,font=\scriptsize] {$t$};
-  \draw[DTTeal,line width=1.3pt] plot[domain=0:8,samples=40] (\x,{0.4+0.9*(1-exp(-0.25*\x))+0.012*\x*\x});
-  \draw[DTTeal,line width=1.3pt,dashed] plot[domain=8:12.5,samples=30] (\x,{0.4+0.9*(1-exp(-0.25*\x))+0.012*\x*\x});
-  \draw[DTGold,line width=1.3pt] plot[domain=0:8,samples=40] (\x,{1.8-0.08*\x});
-  \draw[DTGold,line width=1.3pt,dashed] plot[domain=8:12.5,samples=30] (\x,{1.8-0.08*\x});
-  \fill[DTNavy] (0,0.4) circle (.07) node[left,font=\scriptsize] {$w_0$};
-  \fill[DTNavy] (0,1.8) circle (.07);
-  \draw[DTMuted,dashed] (8,0) -- (8,4.6);
-  \node[font=\scriptsize,text=DTMuted,below] at (8,0) {$t_c$};
-  \draw[decorate,decoration={brace,amplitude=5pt},DTNavy] (0,4.7) -- (8,4.7)
-    node[midway,above=5pt,font=\small,text=DTNavy] {$L_c$ bước: \textbf{khớp} cửa sổ hiện tại};
-  \draw[decorate,decoration={brace,amplitude=5pt},DTGold] (8,4.7) -- (12.5,4.7)
-    node[midway,above=5pt,font=\small,text=DTGold!80!black] {$L_f$ bước: \textbf{dự báo}};
-\end{tikzpicture}
-
+\begin{frame}{Definition 1: tham số của hệ phản ứng--khuếch tán}{2.4 Sinh và dự báo $\mathcal W^{(\mathrm{core})}$}
+\begin{mathcard}[Definition 1 (Reaction--diffusion system: $\theta$)]
+  \small Gọi $\theta=\{A,\mathcal D\}$ là bộ tham số của hệ phản ứng--khuếch tán.
+  Gọi $f_\theta(\theta,w_0,L)$ là việc \textbf{sinh ra chuỗi thời gian dài $L$}, $\mathcal W^{(\mathrm{core})}\in\mathbb R^{d_k\times d_l\times L}$,
+  với $\theta$ cho trước, xuất phát từ giá trị đầu $w_0\in\mathbb R_+^{d_k\times d_l}$.
+\end{mathcard}
 \vspace{4mm}
-\begin{intuition}[Biết $\theta=\{A,\mathcal D\}$ và trạng thái đầu $w_0$]
-  \small Giải phương trình (3) từng bước: chạy $L_c$ bước để \textbf{khớp} toàn bộ $\mathcal W^{(\mathrm{core})}$ của cửa sổ,
-  chạy tiếp $L_f$ bước để có $\mathcal W^{(\mathrm{core})}$ \textbf{tương lai}, tức là dự báo.
-\end{intuition}
-\vfill
-\end{frame}
-
-% ============================================================
-% SLIDE 14: vì sao cần x_key W(key), x_loc W(loc)
-% ============================================================
-\begin{frame}{Vì sao cần $\times_{\mathrm{key}}W^{(\mathrm{key})}$ và $\times_{\mathrm{loc}}W^{(\mathrm{loc})}$?}{2.4 Phân rã Tucker}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.56\textwidth}
 \centering
 \begin{tikzpicture}[x=1cm,y=1cm]
-  \def\s{0.2}
-  % W(key)^T : k x d_k = 8 x 3
-  \node[font=\small,text=KeyC!80!black] at (0.3,0.4) {$W^{(\mathrm{key})\top}$};
-  \DTgrid{KeyC}{0}{0}{8}{3}{\s}
-  \node[tinylabel] at (0.3,-1.85) {$k\times d_k$};
-  \node[font=\large] at (1.1,-0.8) {$\cdot$};
-  % core slice d_k x d_l = 3 x 2
-  \node[font=\small,text=CoreC!80!black] at (1.95,0.4) {$\mathcal W^{(\mathrm{core})}(t)$};
-  \DTgrid{CoreC}{1.75}{-0.5}{3}{2}{\s}
-  \node[tinylabel] at (1.95,-1.35) {$d_k\times d_l$};
-  \node[font=\large] at (2.8,-0.8) {$\cdot$};
-  % W(loc) : d_l x l = 2 x 12
-  \node[font=\small,text=LocC!80!black] at (4.45,0.4) {$W^{(\mathrm{loc})}$};
-  \DTgrid{LocC}{3.25}{-0.6}{2}{12}{\s}
-  \node[tinylabel] at (4.45,-1.25) {$d_l\times l$};
-  \node[font=\large] at (6.0,-0.8) {$=$};
-  % result k x l = 8 x 12
-  \node[font=\small,text=Navy] at (7.65,0.4) {$\widehat{X}_d(t)$};
-  \DTgrid{Navy}{6.45}{0}{8}{12}{\s}
-  \node[tinylabel] at (7.65,-1.85) {$k\times l$};
-  % message
-  \node[anchor=west,align=left,text width=4.6cm,font=\small] at (9.15,-0.75)
-    {Tại mỗi $t$: $\times_{\mathrm{key}}$ và $\times_{\mathrm{loc}}$ là \textbf{nhân ma trận hai phía}.\\[1mm]
-     Device: $3\times2=6$ số ẩn $\;\rightarrow\;$ $8\times50=400$ số thật.};
+  \def\s{0.42}
+  % A
+  \node[font=\small,text=KeyC!80!black] at (0.42,0.45) {$A$};
+  \DTgrid{KeyC}{0}{0}{3}{2}{\s}
+  \node[tinylabel] at (0.42,-1.55) {$d_k\times d_l$};
+  % D: one d_l x d_l matrix per keyword group
+  \node[font=\small,text=LocC!80!black] at (2.95,0.45) {$\mathcal D$};
+  \foreach \i in {1,2,3} {
+    \DTgrid{LocC}{1.6+(\i-1)*0.95}{0}{2}{2}{\s}
+    \node[tinylabel] at ({1.6+(\i-1)*0.95+0.42},-1.0) {$i{=}\i$};
+  }
+  \node[tinylabel] at (2.95,-1.55) {$d_k\times d_l\times d_l$};
+  % w0
+  \node[font=\small,text=CoreC!80!black] at (5.27,0.45) {$w_0$};
+  \DTgrid{CoreC}{4.85}{0}{3}{2}{\s}
+  \node[tinylabel] at (5.27,-1.55) {$d_k\times d_l$, $\ge0$};
 \end{tikzpicture}
+\end{column}
+\begin{column}{0.41\textwidth}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l@{\;\;}l@{}}
+  {\color{KeyC!80!black}$a_{ij}$} & tốc độ tăng của chuỗi ẩn $(i,j)$ \\
+  {\color{LocC!80!black}$d_{ijj'}$} & độ mạnh lan từ vùng $j'$ sang $j$ \\
+  {\color{CoreC!80!black}$w_0$} & $\mathcal W^{(\mathrm{core})}$ ở đầu cửa sổ \\
+  $L$ & số bước cần sinh
+\end{tabular}
 
 \vspace{2mm}
-\begin{tikzpicture}[x=1cm,y=1cm]
-  % W(key): groups -> keywords
-  \node[font=\small\bfseries,text=KeyC!80!black,anchor=west] at (-0.3,1.45) {$W^{(\mathrm{key})}$: nhóm từ khóa $\rightarrow$ từ khóa};
-  \foreach \g/\x in {1/0.8,2/2.6,3/4.4} \node[circle,fill=KeyC,text=white,font=\scriptsize\bfseries,inner sep=1.5pt] (g\g) at (\x,0.8) {\#\g};
-  \foreach \k/\x in {iPhone/0,Galaxy/1.3,iPad/2.6,MacBook/3.9,Watch/5.2}
-    \node[draw=KeyC!60,fill=white,rounded corners=2pt,font=\scriptsize,inner sep=2pt] (k\k) at (\x,-0.4) {\k};
-  \draw[KeyC,line width=2.2pt] (g1) -- (kiPhone);
-  \draw[KeyC,line width=0.6pt] (g1) -- (kGalaxy);
-  \draw[KeyC,line width=2.0pt] (g2) -- (kGalaxy);
-  \draw[KeyC,line width=2.2pt] (g3) -- (kiPad);
-  \draw[KeyC,line width=1.3pt] (g3) -- (kMacBook);
-  \draw[KeyC,line width=1.0pt] (g3) -- (kWatch);
-  % W(loc): region groups -> countries
-  \begin{scope}[xshift=7.3cm]
-  \node[font=\small\bfseries,text=LocC!80!black,anchor=west] at (-0.3,1.45) {$W^{(\mathrm{loc})}$: nhóm vùng $\rightarrow$ nước};
-  \foreach \g/\x in {1/1.3,2/3.9} \node[circle,fill=LocC,text=white,font=\scriptsize\bfseries,inner sep=1.5pt] (r\g) at (\x,0.8) {G\g};
-  \foreach \c/\x [count=\n] in {Mỹ/0,Đức/1.1,Trung Quốc/2.35,Brazil/3.7,Nga/4.75,Indonesia/5.9}
-    \node[draw=LocC!60,fill=white,rounded corners=2pt,font=\scriptsize,inner sep=2pt] (c\n) at (\x,-0.4) {\c};
-  \draw[LocC,line width=2.2pt] (r1) -- (c1);
-  \draw[LocC,line width=1.6pt] (r1) -- (c2);
-  \draw[LocC,line width=1.6pt] (r1) -- (c3);
-  \draw[LocC,line width=0.6pt] (r2) -- (c3);
-  \draw[LocC,line width=2.0pt] (r2) -- (c4);
-  \draw[LocC,line width=1.6pt] (r2) -- (c5);
-  \draw[LocC,line width=1.8pt] (r2) -- (c6);
-  \end{scope}
-\end{tikzpicture}
-
-\vspace{1mm}
-{\small Nét càng đậm, trọng số càng lớn ($\ge 0$): mỗi từ khóa, mỗi nước \textbf{nhận} chuỗi ẩn của nhóm mình theo một tỉ lệ.
-{\scriptsize\color{Muted}(Liên kết theo Figure 1(b), Device 2019--2021; độ đậm minh họa.)}\par}
-\vfill
-\end{frame}
-
-% ============================================================
-% SLIDE 15: tham số của trend tensor
-% ============================================================
-\begin{frame}{Tham số của trend tensor}{2.4 Phân rã Tucker}
-\centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-  \node[dtaccent,minimum width=2.6cm,minimum height=1.0cm,align=center,font=\small] (th) at (0,0)
-    {$\theta=\{A,\mathcal D\}$\\ \scriptsize + trạng thái đầu $w_0$};
-  \node[draw=CoreC,fill=CoreC!12,rounded corners=1.2mm,minimum width=2.4cm,minimum height=1.0cm,font=\small] (core) at (4.4,0)
-    {$\mathcal W^{(\mathrm{core})}$};
-  \node[draw=Navy,fill=Panel,rounded corners=1.2mm,minimum width=2.0cm,minimum height=1.0cm,font=\small] (xd) at (10.6,0)
-    {$\widehat{\mathcal X}_d$};
-  \draw[dtarrow] (th) -- node[above,font=\scriptsize]{giải ODE (3)} node[below,font=\scriptsize]{$f_\theta(\theta,w_0,L)$} (core);
-  \draw[dtarrow] (core) -- node[above,font=\scriptsize]{$\times_{\mathrm{key}}W^{(\mathrm{key})}\times_{\mathrm{loc}}W^{(\mathrm{loc})}$} node[below,font=\scriptsize]{phân rã Tucker (2)} (xd);
-  \draw[decorate,decoration={brace,amplitude=5pt,mirror},CoreC] (-1.3,-0.75) -- (5.6,-0.75)
-    node[midway,below=6pt,font=\scriptsize,text=CoreC!80!black] {Definition 1};
-  \draw[decorate,decoration={brace,amplitude=5pt,mirror},Navy] (-1.3,-1.45) -- (11.6,-1.45)
-    node[midway,below=6pt,font=\scriptsize,text=Navy] {Definition 2};
-\end{tikzpicture}
-
-\vspace{4mm}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{0.49\textwidth}
-\begin{mathcard}[Definition 1: hệ phản ứng--khuếch tán]
-  \small $\theta=\{A,\mathcal D\}$, với $A\in\mathbb R^{d_k\times d_l}$, $\mathcal D\in\mathbb R_+^{d_k\times d_l\times d_l}$.\\
-  $f_\theta(\theta,w_0,L)$ sinh $\mathcal W^{(\mathrm{core})}$ dài $L$ từ $w_0$.\\
-  {\scriptsize\color{DTMuted}Device: $A$ cỡ $3\times2$, $\mathcal D$ cỡ $3\times2\times2$.}
-\end{mathcard}
-\end{column}
-\begin{column}{0.49\textwidth}
-\begin{mathcard}[Definition 2: trend tensor]
-  \small $\theta_d=\{W^{(\mathrm{key})},W^{(\mathrm{loc})},\theta\}$.\\
-  Biết $\theta_d$ (và $w_0$) là dựng lại được toàn bộ $\widehat{\mathcal X}_d$, kể cả phần dự báo.
-\end{mathcard}
+{\scriptsize\color{Muted}Device ($d_k=3$, $d_l=2$): $A$ có 6 số, $\mathcal D$ có 12 số, $w_0$ có 6 số.\par}
 \end{column}
 \end{columns}
 \vfill
 \end{frame}
 
 % ============================================================
-% SLIDE 16: khôi phục một điểm của trend tensor
+% SLIDE 14: f_theta sinh W(core) từ w0
 % ============================================================
-\begin{frame}{Khôi phục một điểm của trend tensor}{2.4 Phân rã Tucker}
+\begin{frame}{$f_\theta$ dùng để làm gì? Sinh $\mathcal W^{(\mathrm{core})}$ từ $w_0$}{2.4 Sinh và dự báo $\mathcal W^{(\mathrm{core})}$}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \def\s{0.32}
+  % successive slices
+  \foreach \lab/\x/\a/\b/\c/\d/\e/\f in {w_0/0/20/10/45/15/10/30, w(1)/2.1/25/12/42/20/12/30, w(2)/4.2/30/15/38/26/15/30, w(L_c)/7.6/45/22/30/40/22/28} {
+    \foreach \v [count=\n] in {\a,\b,\c,\d,\e,\f} {
+      \pgfmathtruncatemacro{\row}{int((\n-1)/2)+1}
+      \pgfmathtruncatemacro{\col}{mod(\n-1,2)+1}
+      \draw[CoreC!70!black,line width=.4pt,fill=CoreC!\v] ({\x+(\col-1)*\s},{-(\row-1)*\s}) rectangle ++(\s,-\s);
+    }
+    \node[font=\small,text=CoreC!80!black] at (\x+\s,0.35) {$\lab$};
+  }
+  \foreach \x in {0.75,2.85} \draw[dtarrow] (\x,-0.48) -- node[above,font=\scriptsize]{(3)} ++(1.2,0);
+  \draw[dtarrow] (4.95,-0.48) -- node[above,font=\scriptsize]{(3)} (5.9,-0.48);
+  \node[font=\large] at (6.6,-0.48) {$\cdots$};
+  \draw[dtarrow] (6.85,-0.48) -- node[above,font=\scriptsize]{(3)} (7.5,-0.48);
+  \node[font=\scriptsize,text=Muted,align=center] at (3.8,-1.35) {mỗi mũi tên: phản ứng (chính ô đó) + khuếch tán (các ô cùng hàng)};
+  % stack into the core cube
+  \draw[decorate,decoration={brace,amplitude=5pt,mirror},CoreC] (0,-1.7) -- (8.25,-1.7)
+    node[midway,below=6pt,font=\scriptsize,text=CoreC!80!black] {xếp các lát cắt theo thời gian};
+  \draw[dtarrow] (8.6,-0.48) -- (9.4,-0.48);
+  \DTcube{CoreC}{9.6}{-1.0}{2.8}{0.96}{0.64}
+  \node[font=\small,text=CoreC!80!black] at (11.0,-0.52) {$\mathcal W^{(\mathrm{core})}$};
+  \node[tinylabel,below] at (11.0,-1.0) {$L_c$ bước};
+\end{tikzpicture}
+
+\vspace{5mm}
+\formula{\mathcal W^{(\mathrm{core})}=f_\theta(\theta,\,w_0,\,L_c)}
+\vspace{2mm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+\begin{intuition}[Giống một mô phỏng]
+  \small Biết \textbf{luật} ($\theta$: ai tự tăng, ai lan sang ai) và \textbf{điểm xuất phát} ($w_0$)
+  thì tính được trạng thái ở mọi thời điểm sau.
+\end{intuition}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{questioncard}
+  \small $\theta$ và $w_0$ được chọn sao cho $\mathcal W^{(\mathrm{core})}$ sinh ra, sau khi nhân Tucker, khớp với dữ liệu (chương 3).\par
+  {\scriptsize\color{Muted}Bước rời rạc trên hình là minh họa; paper giải phương trình vi phân (3).\par}
+\end{questioncard}
+\end{column}
+\end{columns}
+\vfill
+\end{frame}
+
+% ============================================================
+% SLIDE 15: W(core) tương lai
+% ============================================================
+\begin{frame}{Chạy tiếp $f_\theta$: $\mathcal W^{(\mathrm{core})}$ của tương lai}{2.4 Sinh và dự báo $\mathcal W^{(\mathrm{core})}$}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % fitted part
+  \DTcube{CoreC}{0}{0}{6.0}{1.0}{0.7}
+  \node[font=\small,text=CoreC!80!black] at (3.0,0.5) {$\mathcal W^{(\mathrm{core})}$ của cửa sổ: $f_\theta(\theta,w_0,L_c)$};
+  % future part (dashed)
+  \fill[CoreC!6] (6.0,0) rectangle ++(3.6,1.0);
+  \draw[CoreC!75!black,dashed,line width=.6pt] (6.0,0) rectangle ++(3.6,1.0)
+    (6.0,1.0) -- ++(0.42,0.28) -- ++(3.6,0) -- ++(0,-1.0) -- ++(-0.42,-0.28)
+    (9.6,1.0) -- ++(0.42,0.28);
+  \node[font=\small,text=CoreC!80!black] at (7.8,0.5) {tương lai};
+  % slice at t_c
+  \fill[CoreC!75,opacity=.9] (5.85,0) -- ++(0,1.0) -- ++(0.42,0.28) -- ++(0,-1.0) -- cycle;
+  \node[font=\scriptsize,text=CoreC!80!black] at (6.05,-0.25) {$w(t_c)$};
+  % time braces
+  \draw[decorate,decoration={brace,amplitude=5pt,mirror},CoreC] (0,-0.5) -- (6.0,-0.5)
+    node[midway,below=6pt,font=\scriptsize,text=CoreC!80!black] {$L_c$ bước: \textbf{khớp} dữ liệu đã có};
+  \draw[decorate,decoration={brace,amplitude=5pt,mirror},CoreC] (6.0,-0.5) -- (9.6,-0.5)
+    node[midway,below=6pt,font=\scriptsize,text=CoreC!80!black] {$L_f$ bước: \textbf{dự báo}};
+\end{tikzpicture}
+
+\vspace{3mm}
+\begin{tikzpicture}[x=1cm,y=0.42cm]
+  \draw[->,Muted] (0,0) -- (10.2,0) node[right,font=\scriptsize] {$t$};
+  \draw[KeyC,line width=1.2pt] plot[domain=0:6,samples=40] (\x,{0.4+0.9*(1-exp(-0.3*\x))+0.02*\x*\x});
+  \draw[KeyC,line width=1.2pt,dashed] plot[domain=6:9.6,samples=30] (\x,{0.4+0.9*(1-exp(-0.3*\x))+0.02*\x*\x});
+  \draw[LocC,line width=1.2pt] plot[domain=0:6,samples=40] (\x,{2.2-0.1*\x});
+  \draw[LocC,line width=1.2pt,dashed] plot[domain=6:9.6,samples=30] (\x,{2.2-0.1*\x});
+  \draw[Muted,dashed] (6,0) -- (6,3.0);
+  \node[font=\scriptsize,text=Muted,below] at (6,0) {$t_c$};
+  \fill[CoreC] (0,0.4) circle (.06) node[left,font=\scriptsize] {$w_0$};
+  \fill[CoreC] (0,2.2) circle (.06);
+  \node[font=\scriptsize,text=Muted,anchor=west] at (10.4,1.6) {ví dụ hai chuỗi ẩn};
+\end{tikzpicture}
+
+\vspace{2mm}
+\formula{\mathcal W^{(\mathrm{core})}_{\text{tương lai}}=f_\theta\big(\theta,\,w(t_c),\,L_f\big)}
+\vspace{1mm}
+{\small Cùng bộ $\theta$, nhưng xuất phát từ \textbf{trạng thái cuối cửa sổ} $w(t_c)$, không phải $w_0$.\par}
+\vfill
+\end{frame}
+
+% ============================================================
+% SLIDE 16: vì sao cần x_key W(key), x_loc W(loc) + pipeline dự báo
+% ============================================================
+\begin{frame}{Vì sao cần $\times_{\mathrm{key}}W^{(\mathrm{key})}$ và $\times_{\mathrm{loc}}W^{(\mathrm{loc})}$?}{2.5 Từ $\mathcal W^{(\mathrm{core})}$ về dữ liệu thật}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.56\textwidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \def\s{0.17}
+  \node[font=\scriptsize,text=KeyC!80!black] at (0.26,0.35) {$W^{(\mathrm{key})\top}$};
+  \DTgrid{KeyC}{0}{0}{8}{3}{\s}
+  \node[tinylabel] at (0.26,-1.6) {$k\times d_k$};
+  \node[font=\large] at (0.95,-0.68) {$\cdot$};
+  \node[font=\scriptsize,text=CoreC!80!black] at (1.72,0.35) {$\mathcal W^{(\mathrm{core})}(t)$};
+  \DTgrid{CoreC}{1.55}{-0.42}{3}{2}{\s}
+  \node[tinylabel] at (1.72,-1.15) {$d_k\times d_l$};
+  \node[font=\large] at (2.45,-0.68) {$\cdot$};
+  \node[font=\scriptsize,text=LocC!80!black] at (3.82,0.35) {$W^{(\mathrm{loc})}$};
+  \DTgrid{LocC}{2.8}{-0.51}{2}{12}{\s}
+  \node[tinylabel] at (3.82,-1.05) {$d_l\times l$};
+  \node[font=\large] at (5.15,-0.68) {$=$};
+  \node[font=\scriptsize,text=Navy] at (6.52,0.35) {$\widehat{X}_d(t)$};
+  \DTgrid{Navy}{5.5}{0}{8}{12}{\s}
+  \node[tinylabel] at (6.52,-1.6) {$k\times l$};
+\end{tikzpicture}
+
+\vspace{1mm}
+{\small Tại mỗi $t$: nhân ma trận \textbf{hai phía}.
+Device: $3\times2=6$ số ẩn $\rightarrow$ $8\times50=400$ số thật.\par}
+\end{column}
+\begin{column}{0.42\textwidth}
+\centering
+\begin{tikzpicture}[x=0.78cm,y=0.62cm]
+  \node[font=\scriptsize\bfseries,text=KeyC!80!black,anchor=west] at (-0.4,1.5) {$W^{(\mathrm{key})}$: nhóm từ khóa $\rightarrow$ từ khóa};
+  \foreach \g/\x in {1/0.8,2/2.6,3/4.4} \node[circle,fill=KeyC,text=white,font=\tiny\bfseries,inner sep=1.2pt] (g\g) at (\x,0.75) {\#\g};
+  \foreach \k/\x in {iPhone/0,Galaxy/1.3,iPad/2.6,MacBook/3.9,Watch/5.2}
+    \node[draw=KeyC!60,fill=white,rounded corners=2pt,font=\tiny,inner sep=1.5pt] (k\k) at (\x,-0.3) {\k};
+  \draw[KeyC,line width=2.0pt] (g1) -- (kiPhone);
+  \draw[KeyC,line width=0.6pt] (g1) -- (kGalaxy);
+  \draw[KeyC,line width=1.8pt] (g2) -- (kGalaxy);
+  \draw[KeyC,line width=2.0pt] (g3) -- (kiPad);
+  \draw[KeyC,line width=1.2pt] (g3) -- (kMacBook);
+  \draw[KeyC,line width=0.9pt] (g3) -- (kWatch);
+  \begin{scope}[yshift=-2.7cm]
+  \node[font=\scriptsize\bfseries,text=LocC!80!black,anchor=west] at (-0.4,1.5) {$W^{(\mathrm{loc})}$: nhóm vùng $\rightarrow$ nước};
+  \foreach \g/\x in {1/1.1,2/3.9} \node[circle,fill=LocC,text=white,font=\tiny\bfseries,inner sep=1.2pt] (r\g) at (\x,0.75) {G\g};
+  \foreach \c/\x [count=\n] in {Mỹ/0,Đức/0.95,Trung Quốc/2.15,Brazil/3.45,Nga/4.45,Indonesia/5.5}
+    \node[draw=LocC!60,fill=white,rounded corners=2pt,font=\tiny,inner sep=1.5pt] (c\n) at (\x,-0.3) {\c};
+  \draw[LocC,line width=2.0pt] (r1) -- (c1);
+  \draw[LocC,line width=1.5pt] (r1) -- (c2);
+  \draw[LocC,line width=1.5pt] (r1) -- (c3);
+  \draw[LocC,line width=0.6pt] (r2) -- (c3);
+  \draw[LocC,line width=1.8pt] (r2) -- (c4);
+  \draw[LocC,line width=1.5pt] (r2) -- (c5);
+  \draw[LocC,line width=1.6pt] (r2) -- (c6);
+  \end{scope}
+\end{tikzpicture}
+
+{\tiny\color{Muted}Nét đậm = trọng số lớn ($\ge0$). Liên kết theo Figure 1(b), Device 2019--2021; độ đậm minh họa.\par}
+\end{column}
+\end{columns}
+
+\vspace{2mm}
+\softlabel{Pipeline dự báo}\par
+\vspace{1mm}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[dtaccent,font=\scriptsize,align=center,minimum height=0.8cm] (p1) at (0,0) {$\theta$, $w(t_c)$};
+  \node[draw=CoreC,fill=CoreC!12,rounded corners=1.2mm,font=\scriptsize,align=center,minimum height=0.8cm] (p2) at (3.2,0) {$\mathcal W^{(\mathrm{core})}$ tương lai};
+  \node[draw=Navy,fill=Panel,rounded corners=1.2mm,font=\scriptsize,align=center,minimum height=0.8cm] (p3) at (8.4,0) {$\widehat{\mathcal X}_d$ tương lai};
+  \node[draw=Accent,fill=AccentSoft,rounded corners=1.2mm,font=\scriptsize\bfseries,align=center,minimum height=0.8cm] (p4) at (12.2,0) {dự báo};
+  \draw[dtarrow] (p1) -- node[above,font=\scriptsize]{$f_\theta$} (p2);
+  \draw[dtarrow] (p2) -- node[above,font=\scriptsize]{$\times_{\mathrm{key}}W^{(\mathrm{key})}\times_{\mathrm{loc}}W^{(\mathrm{loc})}$} (p3);
+  \draw[dtarrow] (p3) -- node[above,font=\scriptsize]{$+$ seasonal} (p4);
+\end{tikzpicture}\par
+{\scriptsize\color{Muted}$W^{(\mathrm{key})}$, $W^{(\mathrm{loc})}$ giữ nguyên trong một giai đoạn. Paper không mô tả chi tiết cách kéo dài seasonal sang tương lai.\par}
+\vfill
+\end{frame}
+
+% ============================================================
+% SLIDE 17: Definition 2
+% ============================================================
+\begin{frame}{Definition 2: tham số của trend tensor}{2.5 Từ $\mathcal W^{(\mathrm{core})}$ về dữ liệu thật}
+\begin{mathcard}[Definition 2 (Parameters for trend tensor: $\theta_d$)]
+  \small Gọi $\theta_d=\{W^{(\mathrm{key})},W^{(\mathrm{loc})},\theta\}$ là bộ tham số của trend tensor $\widehat{\mathcal X}_d$.
+\end{mathcard}
+\vspace{5mm}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[dtaccent,minimum width=2.4cm,minimum height=1.0cm,align=center,font=\small] (th) at (0,0)
+    {$\theta=\{A,\mathcal D\}$\\ \scriptsize (cùng $w_0$)};
+  \node[draw=CoreC,fill=CoreC!12,rounded corners=1.2mm,minimum width=2.4cm,minimum height=1.0cm,font=\small] (core) at (4.4,0)
+    {$\mathcal W^{(\mathrm{core})}$};
+  \node[draw=Navy,fill=Panel,rounded corners=1.2mm,minimum width=2.0cm,minimum height=1.0cm,font=\small] (xd) at (10.6,0)
+    {$\widehat{\mathcal X}_d$};
+  \draw[dtarrow] (th) -- node[above,font=\scriptsize]{$f_\theta$} node[below,font=\scriptsize]{(3)} (core);
+  \draw[dtarrow] (core) -- node[above,font=\scriptsize]{$\times_{\mathrm{key}}W^{(\mathrm{key})}\times_{\mathrm{loc}}W^{(\mathrm{loc})}$} node[below,font=\scriptsize]{phân rã Tucker (2)} (xd);
+  \draw[decorate,decoration={brace,amplitude=5pt,mirror},KeyC] (-1.2,-0.75) -- (1.2,-0.75)
+    node[midway,below=6pt,font=\scriptsize,text=KeyC!80!black] {$\theta$ (Def.~1)};
+  \draw[decorate,decoration={brace,amplitude=5pt,mirror},LocC] (5.8,-0.75) -- (9.4,-0.75)
+    node[midway,below=6pt,font=\scriptsize,text=LocC!80!black] {$W^{(\mathrm{key})}$, $W^{(\mathrm{loc})}$};
+  \draw[decorate,decoration={brace,amplitude=6pt,mirror},Navy] (-1.2,-1.5) -- (11.6,-1.5)
+    node[midway,below=7pt,font=\small,text=Navy] {$\theta_d$: đủ để dựng lại và dự báo toàn bộ $\widehat{\mathcal X}_d$};
+\end{tikzpicture}
+
+\vspace{5mm}
+\begin{takeaway}[Bao nhiêu tham số? (Device, $d_k=3$, $d_l=2$)]
+  \small $A$: 6 \;+\; $\mathcal D$: 12 \;+\; $W^{(\mathrm{key})}$: $3\times8=24$ \;+\; $W^{(\mathrm{loc})}$: $2\times50=100$
+  \;=\; \textbf{142 số} (cộng 6 số của $w_0$) để mô tả $8\times50\times104=41\,600$ giá trị trend.
+\end{takeaway}
+\vfill
+\end{frame}
+
+% ============================================================
+% SLIDE 18: khôi phục một điểm của trend tensor
+% ============================================================
+\begin{frame}{Khôi phục một điểm của trend tensor}{2.5 Từ $\mathcal W^{(\mathrm{core})}$ về dữ liệu thật}
 \formula{\hat x_{uv}(t)=\sum_{i=1}^{d_k}\sum_{j=1}^{d_l}
   W^{(\mathrm{key})}_{iu}\,W^{(\mathrm{loc})}_{jv}\,w_{ij}(t)}
 \vspace{4mm}
@@ -504,9 +629,51 @@
 \end{frame}
 
 % ============================================================
-% SLIDE 17: seasonal tensor, công thức và cấu trúc
+% SLIDE 19: Interpretability of theta_d
 % ============================================================
-\begin{frame}{Seasonal tensor: nén mùa vụ vào ba ma trận}{2.5 Seasonal tensor}
+\begin{frame}{Tính diễn giải của $\theta_d$}{2.5 Từ $\mathcal W^{(\mathrm{core})}$ về dữ liệu thật}
+\small Lấy đạo hàm theo $t$ của công thức khôi phục một điểm, với từ khóa $u$ và địa điểm $v$ bất kỳ:
+\formula{\frac{d\,\mathcal X_{uv}}{dt}=
+\underbrace{\sum_{i=1}^{d_k}\sum_{j=1}^{d_l}W^{(\mathrm{key})}_{iu}W^{(\mathrm{loc})}_{jv}}_{\text{chiếu đa tuyến tính}}
+\underbrace{\Big(a_{ij}w_{ij}+\sum_{j'=1}^{d_l}d_{ijj'}(w_{ij'}-w_{ij})\Big)}_{\text{hệ phản ứng--khuếch tán ẩn}}}
+\vspace{2mm}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \def\s{0.55}
+  % latent derivative grid with up/down arrows
+  \node[font=\scriptsize,align=center,text=CoreC!80!black] at (0.6,0.55) {đạo hàm ẩn\\$dw_{ij}/dt$};
+  \DTgrid{CoreC}{0}{0}{3}{2}{\s}
+  \foreach \r/\c/\dir/\col in {1/1/1/KeyC,1/2/1/LocC,2/1/-1/KeyC,2/2/1/LocC,3/1/1/KeyC,3/2/-1/KeyC} {
+    \draw[-{Latex[length=1.6mm]},\col,line width=1.2pt]
+      ({(\c-0.5)*\s},{-(\r-0.5)*\s-0.18*\dir}) -- ++(0,{0.36*\dir});
+  }
+  \node[font=\large] at (1.75,-0.9) {$\odot$};
+  % weight grid
+  \node[font=\scriptsize,align=center] at (3.1,0.55) {trọng số $\ge 0$\\$W^{(\mathrm{key})}_{iu}W^{(\mathrm{loc})}_{jv}$};
+  \DTgrid{Navy}{2.5}{0}{3}{2}{\s}
+  \DTcell{Navy}{2.5}{0}{1}{2}{\s}{45}
+  \DTcell{Navy}{2.5}{0}{1}{1}{\s}{10}
+  \DTcell{Navy}{2.5}{0}{2}{2}{\s}{20}
+  \draw[dtarrow] (3.85,-0.9) -- node[above,font=\scriptsize]{cộng} (4.65,-0.9);
+  \node[draw=Navy,fill=Panel,rounded corners=1.2mm,font=\small,align=center,minimum height=1.0cm] at (5.7,-0.9)
+    {$\dfrac{d\,\mathcal X_{uv}}{dt}$\\[-1mm]{\scriptsize iPhone ở Brazil}};
+  % reading
+  \node[anchor=west,align=left,text width=6.0cm,font=\small] at (7.1,-0.9)
+    {Ví dụ: ô (nhóm iPhone, Group 2) có trọng số lớn và đang được \textbf{lan sang} từ Group 1
+     $\Rightarrow$ ``iPhone ở Brazil'' tăng \textbf{vì lan truyền}, không phải do sức hút tại chỗ.};
+\end{tikzpicture}
+
+\vspace{2mm}
+\begin{takeaway}[Vì sao đọc được câu chuyện]
+  \small Trọng số $\ge 0$ nên phép chiếu \textbf{không đảo chiều}: nhóm ẩn tăng thì chuỗi thật nhận phần tăng; nhóm vùng $j'$ lan sang $j$ thì các nước thuộc $j$ nhận phần lan.
+\end{takeaway}
+\vfill
+\end{frame}
+
+% ============================================================
+% SLIDE 20: seasonal tensor, công thức và cấu trúc
+% ============================================================
+\begin{frame}{Seasonal tensor: nén mùa vụ vào ba ma trận}{2.6 Seasonal tensor}
 \formula[4]{\widehat{\mathcal X}_s = S^{(\mathrm{time})}\times_{\mathrm{key}} S^{(\mathrm{key})}\times_{\mathrm{loc}} S^{(\mathrm{loc})}}
 \vspace{5mm}
 \centering
@@ -558,9 +725,9 @@
 \end{frame}
 
 % ============================================================
-% SLIDE 18: ba thành phần S(time), S(key), S(loc)
+% SLIDE 21: ba thành phần S(time), S(key), S(loc)
 % ============================================================
-\begin{frame}{Ba thành phần: khi nào, từ khóa nào, ở đâu}{2.5 Seasonal tensor}
+\begin{frame}{Ba thành phần: khi nào, từ khóa nào, ở đâu}{2.6 Seasonal tensor}
 \begin{columns}[T,onlytextwidth]
 \begin{column}{0.36\textwidth}
 \centering
@@ -620,9 +787,9 @@
 \end{frame}
 
 % ============================================================
-% SLIDE 19: khôi phục một điểm của seasonal tensor + Definition 3
+% SLIDE 22: khôi phục một điểm của seasonal tensor + Definition 3
 % ============================================================
-\begin{frame}{Khôi phục một điểm của seasonal tensor}{2.5 Seasonal tensor}
+\begin{frame}{Khôi phục một điểm của seasonal tensor}{2.6 Seasonal tensor}
 \formula{\hat x^{s}_{uv}(t)=\sum_{r=1}^{d_s} S^{(\mathrm{key})}_{ru}\,S^{(\mathrm{loc})}_{rv}\,S^{(\mathrm{time})}_{rt}}
 \vspace{4mm}
 \centering
@@ -657,9 +824,9 @@
 \end{frame}
 
 % ============================================================
-% SLIDE 20: outlier tensor
+% SLIDE 23: outlier tensor
 % ============================================================
-\begin{frame}{Outlier tensor: chỉ giữ những điểm bất thường}{2.6 Outlier tensor}
+\begin{frame}{Outlier tensor: chỉ giữ những điểm bất thường}{2.7 Outlier tensor}
 \begin{columns}[c,onlytextwidth]
 \begin{column}{0.38\textwidth}
 \centering
@@ -703,9 +870,9 @@
 \end{frame}
 
 % ============================================================
-% SLIDE 21: tổng hợp tham số
+% SLIDE 24: tổng hợp tham số
 % ============================================================
-\begin{frame}{Tổng hợp: vì sao có các tham số này}{2.7 Bộ tham số}
+\begin{frame}{Tổng hợp: vì sao có các tham số này}{2.8 Bộ tham số}
 \centering
 \begin{tikzpicture}[x=1cm,y=0.8cm]
   \node[draw=Navy,fill=Panel,rounded corners=1.2mm,font=\small,minimum height=0.7cm,inner xsep=3mm] (xc) at (6.2,2.6)

@@ -21,35 +21,38 @@ Bảng đối chiếu từng slide với paper. Mọi số liệu trên slide đ
 | 10 | Lát cắt $\mathcal W^{(\mathrm{core})}$ tại $t$, $t+1$ | Eq. (3) (dẫn dắt) | Lưới $3\times3$ là minh họa của nhóm |
 | 11 | Ví dụ COVID / iPhone | §3.2 (giả định cao → thấp); §1.1 và Figure 1(b) (iPhone 2019–2021) | Ví dụ COVID là minh họa của nhóm |
 | 12 | Phương trình phản ứng–khuếch tán | §3.2, Eq. (3), các bullet $a_{ij}$, $d_{ijj'}$ | $d_{ijj'}>0$: $w_{ij'}$ lan sang $w_{ij}$ |
-| 13 | Fit $L_c$ bước, forecast $L_f$ bước | Def. 1; Algorithm 1 | |
-| 14 | $\times_{\mathrm{key}}$, $\times_{\mathrm{loc}}$ là nhân ma trận hai phía | Eq. (2); Figure 1(b) | Độ đậm liên kết là minh họa |
-| 15 | Def. 1, Def. 2 | Def. 1–2 | |
-| 16 | Khôi phục $\hat x_{uv}(t)$ | Đoạn “Interpretability of $\theta_d$” sau Def. 2 | Paper không đánh số công thức này |
-| 17 | Seasonal tensor | Eq. (4); Figure 2 | Hình rank-1 là cách nhóm vẽ lại |
-| 18 | $S^{(\mathrm{time})}$, $S^{(\mathrm{key})}$, $S^{(\mathrm{loc})}$ | Eq. (4), Def. 3 | Đường cong và heatmap là minh họa |
-| 19 | Khôi phục $\hat x^s_{uv}(t)$, Def. 3 | Eq. (4), Def. 3 | |
-| 20 | Outlier thưa | §3.3 (outlier tensor), §4.1.3 | Chuỗi có đỉnh là minh họa |
-| 21 | Def. 4–5, đổi mô hình | Def. 4–5 | |
-| 22 | Algorithm 1 | §4, Algorithm 1 | |
-| 23 | ALS, LM, multiplicative update, CP-ALS, sparsify | §4.1.1–4.1.3, Eq. (5)(6)(8), footnote 1, Lemma 1 | |
-| 24 | MDL, ModelUpdate, RankUpdate | §4.2; §4.3 | |
-| 25 | Dataset, $L_c$, $L_f$, baseline, metric | §5; Table 4; Appendix B.1 | |
-| 26 | Table 3 đầy đủ | Table 3; Appendix B.1 | Script kiểm tra 18/18 dòng |
-| 27 | Table 3 rút gọn; “tới 57%” | Table 3; §1 | 57% = Covid-19, $L_f=7$: 1 − 0.47/1.10 |
-| 28 | Scalability, “tới 8.0×” | Figure 4; §5 Q2; §1 | |
-| 29 | Diễn giải Device; pandas | §1.1, Figure 1(b); §5 Q3, Figure 5 | |
-| 30 | Ablation | Figure 3; §5 “Ablation study” | |
-| 31 | Kết quả nhóm reproduce | Cột Paper: Table 3 (D-Tracker, $L_f$ giữa) | Cột Nhóm là kết quả nhóm chạy lại |
-| 32 | Takeaways; hạn chế | §6 | Hạn chế là nhận xét của nhóm |
+| 13 | Definition 1 | Def. 1 | Kích thước $A$, $\mathcal D$, $w_0$ theo §3.3 |
+| 14 | $f_\theta$ sinh $\mathcal W^{(\mathrm{core})}$ từ $w_0$ | Def. 1; Eq. (3) | Bước rời rạc trên hình là minh họa; paper không nêu phương pháp giải số |
+| 15 | $\mathcal W^{(\mathrm{core})}$ tương lai | Def. 1; Algorithm 1 (Forecast) | Xuất phát từ $w(t_c)$ là cách nhóm trình bày việc chạy tiếp hệ |
+| 16 | $\times_{\mathrm{key}}$, $\times_{\mathrm{loc}}$; pipeline dự báo | Eq. (2); Figure 1(b); Algorithm 1 | Độ đậm liên kết là minh họa; paper không mô tả chi tiết cách kéo dài seasonal |
+| 17 | Definition 2 | Def. 2 | Số tham số Device tính từ $d_k=3$, $d_l=2$, $k=8$, $l=50$ |
+| 18 | Khôi phục $\hat x_{uv}(t)$ | Eq. (2) viết theo từng phần tử | Paper không đánh số công thức này |
+| 19 | Tính diễn giải của $\theta_d$ | Đoạn “Interpretability of $\theta_d$” sau Def. 2 | Paper không đánh số; hình và ví dụ đọc là minh họa của nhóm |
+| 20 | Seasonal tensor | Eq. (4); Figure 2 | Hình rank-1 là cách nhóm vẽ lại |
+| 21 | $S^{(\mathrm{time})}$, $S^{(\mathrm{key})}$, $S^{(\mathrm{loc})}$ | Eq. (4), Def. 3 | Đường cong và heatmap là minh họa |
+| 22 | Khôi phục $\hat x^s_{uv}(t)$, Def. 3 | Eq. (4), Def. 3 | |
+| 23 | Outlier thưa | §3.3 (outlier tensor), §4.1.3 | Chuỗi có đỉnh là minh họa |
+| 24 | Def. 4–5, đổi mô hình | Def. 4–5 | |
+| 25 | Algorithm 1 | §4, Algorithm 1 | |
+| 26 | ALS, LM, multiplicative update, CP-ALS, sparsify | §4.1.1–4.1.3, Eq. (5)(6)(8), footnote 1, Lemma 1 | |
+| 27 | MDL, ModelUpdate, RankUpdate | §4.2; §4.3 | |
+| 28 | Dataset, $L_c$, $L_f$, baseline, metric | §5; Table 4; Appendix B.1 | |
+| 29 | Table 3 đầy đủ | Table 3; Appendix B.1 | Script kiểm tra 18/18 dòng |
+| 30 | Table 3 rút gọn; “tới 57%” | Table 3; §1 | 57% = Covid-19, $L_f=7$: 1 − 0.47/1.10 |
+| 31 | Scalability, “tới 8.0×” | Figure 4; §5 Q2; §1 | |
+| 32 | Diễn giải Device; pandas | §1.1, Figure 1(b); §5 Q3, Figure 5 | |
+| 33 | Ablation | Figure 3; §5 “Ablation study” | |
+| 34 | Kết quả nhóm reproduce | Cột Paper: Table 3 (D-Tracker, $L_f$ giữa) | Cột Nhóm là kết quả nhóm chạy lại |
+| 35 | Takeaways; hạn chế | §6 | Hạn chế là nhận xét của nhóm |
 | A1–A8 | Công thức đầy đủ | Eq. (2)–(10); Appendix A.1–A.4 | |
 
 ## Đối chiếu tự động Table 3
 
-Bảng ở slide 26, 27 và cột Paper ở slide 31 được so với text trích từ `paper.pdf` (`pdftotext`). Thứ tự cột của paper: D-Tracker, DISMO, FluxCube, PatchTST, Autoformer, DeepAR, LaST, CoST; mỗi phương pháp có MAE ×3 rồi RMSE ×3. Kết quả: 18/18 dòng khớp. Ô tô đậm đúng là giá trị nhỏ nhất theo từng metric, và D-Tracker có MAE nhỏ nhất ở cả 18 dòng.
+Bảng ở slide 29, 30 và cột Paper ở slide 34 được so với text trích từ `paper.pdf` (`pdftotext`). Thứ tự cột của paper: D-Tracker, DISMO, FluxCube, PatchTST, Autoformer, DeepAR, LaST, CoST; mỗi phương pháp có MAE ×3 rồi RMSE ×3. Kết quả: 18/18 dòng khớp. Ô tô đậm đúng là giá trị nhỏ nhất theo từng metric, và D-Tracker có MAE nhỏ nhất ở cả 18 dòng.
 
 ## Đánh số công thức
 
-Số "(n)" canh phải trên slide lấy đúng theo paper (đã kiểm bằng cách render trang 4–6 của PDF): (1) slide 7, (2) slide 9, (3) slide 12, (4) slide 17, (5) A3, , (6)(7) A4, (8)(9) A5. Công thức (10) hiện không có trên slide nào vì slide 24 (MDL) không còn ghi tổng cost. Các công thức paper không đánh số (dạng tổng quát của phản ứng–khuếch tán ở §3.2, công thức diễn giải sau Def. 2, các biểu thức cost chi tiết ở §4.2) và các công thức do nhóm viết thêm (ví dụ $\hat x_{uv}(t)$ ở slide 16, $\hat x^s_{uv}(t)$ ở slide 19) để không số.
+Số "(n)" canh phải trên slide lấy đúng theo paper (đã kiểm bằng cách render trang 4–6 của PDF): (1) slide 7, (2) slide 9, (3) slide 12, (4) slide 20, (5) A3, , (6)(7) A4, (8)(9) A5. Công thức (10) hiện không có trên slide nào vì slide 27 (MDL) không còn ghi tổng cost. Các công thức paper không đánh số (dạng tổng quát của phản ứng–khuếch tán ở §3.2, công thức diễn giải sau Def. 2, các biểu thức cost chi tiết ở §4.2) và các công thức do nhóm viết thêm (ví dụ $\hat x_{uv}(t)$ ở slide 18, $\hat x^s_{uv}(t)$ ở slide 22; công thức diễn giải ở slide 19) để không số.
 
 ## Hình
 
