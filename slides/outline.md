@@ -63,27 +63,25 @@ Thời lượng không giới hạn theo quyết định của nhóm. Danh sách
 - Công thức neo ⟨F⟩ = Σ⟨Θ⟩, ⟨Θ⟩ = ⟨θ_d⟩+⟨θ_s⟩+⟨X̂_o⟩; ý tưởng: mỗi con số là một món hàng (vị trí + giá trị); mô hình gọn rẻ, mô hình phình to đắt.
 ### Slide 32 — Hóa đơn phần 2: tiền lưu sai số $\langle\mathcal X\mid\mathcal F\rangle$
 - Công thức neo ⟨X|F⟩ = Σ −log₂ p(sai số); ý tưởng: chuyện hay gặp thì gõ tắt; sai số nhỏ mã ngắn, sai số lớn mã dài.
-### Slide 33 — Sự đánh đổi: không đơn giản quá, không học vẹt
-- Biểu đồ ba cột; quá đơn giản (sai số phình to) vs học vẹt (quy luật dài dằng dặc); thuật toán tự dò điểm cân bằng vàng.
-### Slide 34 — Một hóa đơn, ba quyết định
-- Áp MDL vào 3 câu hỏi: outlier (bit phải trả vs bit tiết kiệm), RankUpdate (±1), ModelUpdate (so tổng bit); kết luận: không cần hyperparameter.
-### Slide 35 — Pipeline tổng của D-Tracker
+### Slide 33 — Dùng hóa đơn bit để chọn mô hình
+- Quy trình 4 bước: sinh ứng viên (±1) → ALS → tính ⟨F⟩+⟨X|F⟩ → chọn rẻ nhất (rank và giữ/đổi mô hình); outlier giữ nếu tổng bit giảm; lần đầu grid search; không cần hyperparameter.
+### Slide 34 — Pipeline tổng của D-Tracker
 ### Slide S4 — CHƯƠNG 4: Thực nghiệm
-### Slide 36 — Thiết lập thực nghiệm
-### Slide 37 — Kết quả đầy đủ
-### Slide 38 — Tốc độ
-### Slide 39 — Đọc được câu chuyện lan truyền
-### Slide 40 — Ablation: thành phần nào có ích?
-### Slide 41 — Kết quả nhóm reproduce
-### Slide 42 — Ưu điểm và hạn chế
-### Slide 43 — CHƯƠNG 5: Demo
-### Slide 44 — Nền tảng demo: D-Tracker chạy trên dữ liệu thật
-### Slide 45 — Demo 1 · Mức quan tâm dịch bệnh toàn cầu
-### Slide 46 — MDL tự phát hiện thời điểm COVID-19
-### Slide 47 — Mô hình đọc ra gì? Regime cuối (05/2023 $\rightarrow$ nay)
-### Slide 48 — Đánh giá: D-Tracker so với baseline của paper
-### Slide 49 — Demo 2 · Chất lượng không khí 63 tỉnh Việt Nam
-### Slide 50 — Cảm ơn / Q&A
+### Slide 35 — Thiết lập thực nghiệm
+### Slide 36 — Kết quả đầy đủ
+### Slide 37 — Tốc độ
+### Slide 38 — Đọc được câu chuyện lan truyền
+### Slide 39 — Ablation: thành phần nào có ích?
+### Slide 40 — Kết quả nhóm reproduce
+### Slide 41 — Ưu điểm và hạn chế
+### Slide 42 — CHƯƠNG 5: Demo
+### Slide 43 — Nền tảng demo: D-Tracker chạy trên dữ liệu thật
+### Slide 44 — Demo 1 · Mức quan tâm dịch bệnh toàn cầu
+### Slide 45 — MDL tự phát hiện thời điểm COVID-19
+### Slide 46 — Mô hình đọc ra gì? Regime cuối (05/2023 $\rightarrow$ nay)
+### Slide 47 — Đánh giá: D-Tracker so với baseline của paper
+### Slide 48 — Demo 2 · Chất lượng không khí 63 tỉnh Việt Nam
+### Slide 49 — Cảm ơn / Q&A
 ### Slide S5 — PHỤ LỤC: Chi tiết toán học
 ### Slide A1 — A1. Mode product và unfolding
 ### Slide A2 — A2. Algorithm 2 --- ModelEstimation
@@ -111,9 +109,9 @@ Thời lượng không giới hạn theo quyết định của nhóm. Danh sách
   parts/00_cover.tex          # slide 1, S0
   parts/01_problem.tex        # slide S1, 2–6
   parts/02_model.tex          # slide S2, 7–22 (macro vẽ \DTcube, \DTmat, \DTgrid, \DTtucker ở đầu file)
-  parts/03_estimation.tex     # slide S3, 23–35
-  parts/04_experiments.tex    # slide S4, 36–42
-  parts/05_demo_qa.tex        # slide 43–50
+  parts/03_estimation.tex     # slide S3, 23–34
+  parts/04_experiments.tex    # slide S4, 35–41
+  parts/05_demo_qa.tex        # slide 42–49
   parts/99_appendix.tex       # S5, A1–A3 (\appendix, đánh số A1…)
   ```
 - Hình khái niệm (tensor, Tucker, hai bình khuếch tán, vòng ALS, cân MDL) vẽ bằng **TikZ**; hình kết quả **cắt từ paper** (đã có trong `docs/paper_explore/figures/`), ghi nguồn dưới hình.

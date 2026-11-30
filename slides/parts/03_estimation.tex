@@ -429,103 +429,43 @@
 \end{frame}
 
 % ============================================================
-% SLIDE 33: sự đánh đổi
+% SLIDE 33: dùng hóa đơn bit để chọn mô hình
 % ============================================================
-\begin{frame}{Sự đánh đổi: không đơn giản quá, không học vẹt}{3.3 Automatic tensor compression}
-{\small Ghép hai phần lại: mô hình chi tiết hơn thì phần 2 rẻ đi nhưng phần 1 đắt lên, đó là bẫy \textbf{đánh đổi}.\par}
-\vspace{1mm}
-\begin{columns}[c,onlytextwidth]
-\begin{column}{0.50\textwidth}
+\begin{frame}{Dùng hóa đơn bit để chọn mô hình}{3.4 Chọn mô hình bằng MDL}
+{\small Hai phần hóa đơn \textbf{không tự tìm ra tham số}; chúng là \textbf{thước đo để chấm điểm}. Mỗi khi có dữ liệu mới:\par}
+\vspace{3mm}
 \centering
-\begin{tikzpicture}[x=1cm,y=0.72cm]
-  \foreach \x/\m/\e/\lab in {0/0.5/3.0/quá đơn giản,1.7/1.1/1.0/vừa đủ,3.4/2.6/0.5/quá phức tạp} {
-    \fill[Accent!45] (\x,0) rectangle ++(1.1,\m);
-    \fill[DTClaret!35] (\x,\m) rectangle ++(1.1,\e);
-    \draw[Navy!60] (\x,0) rectangle ++(1.1,{\m+\e});
-    \node[font=\scriptsize,align=center,text width=1.6cm] at (\x+0.55,-0.35) {\lab};
-    \node[font=\scriptsize\bfseries,text=Navy] at (\x+0.55,{\m+\e+0.22}) {\pgfmathparse{\m+\e}\pgfmathprintnumber[fixed,precision=1]{\pgfmathresult}};
-  }
-  \draw[dtarrow] (2.25,3.5) -- (2.25,2.4);
-  \node[font=\scriptsize\bfseries,text=Accent] at (2.25,3.75) {điểm cân bằng vàng};
-  \fill[Accent!45] (0,-1.2) rectangle ++(0.3,0.3); \node[font=\scriptsize,anchor=west] at (0.35,-1.05) {$\langle\mathcal F\rangle$: lưu quy luật};
-  \fill[DTClaret!35] (2.4,-1.2) rectangle ++(0.3,0.3); \node[font=\scriptsize,anchor=west] at (2.75,-1.05) {$\langle\mathcal X\mid\mathcal F\rangle$: lưu sai số};
-\end{tikzpicture}\par
-{\scriptsize\color{Muted}(độ cao các cột là minh họa)\par}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=Navy,fill=Navy!8,rounded corners=1.2mm,align=center,font=\scriptsize,text width=2.55cm,minimum height=1.45cm] (a) at (0,0) {\numcircle[Navy]{1}\\[0.5mm]\textbf{Sinh ứng viên}\\ giữ $(d_k,d_l,d_s)$ hoặc đổi một giá trị $\pm1$};
+  \node[draw=CoreC,fill=CoreC!8,rounded corners=1.2mm,align=center,font=\scriptsize,text width=2.55cm,minimum height=1.45cm] (b) at (3.35,0) {\numcircle[CoreC]{2}\\[0.5mm]\textbf{Khớp từng ứng viên}\\ bằng ALS $\Rightarrow$ $\Theta'$};
+  \node[draw=TimeC,fill=TimeC!8,rounded corners=1.2mm,align=center,font=\scriptsize,text width=2.55cm,minimum height=1.45cm] (c) at (6.7,0) {\numcircle[TimeC]{3}\\[0.5mm]\textbf{Tính hóa đơn}\\ $\langle\mathcal F\rangle+\langle\mathcal X\mid\mathcal F\rangle$};
+  \node[draw=KeyC,fill=KeyC!8,rounded corners=1.2mm,align=center,font=\scriptsize,text width=2.55cm,minimum height=1.45cm] (d) at (10.05,0) {\numcircle[KeyC]{4}\\[0.5mm]\textbf{Chọn rẻ nhất}\\ cả $d_k,d_l,d_s$ lẫn ``giữ $\mathcal F$ hay thêm $\Theta'$''};
+  \draw[dtarrow] (a) -- (b); \draw[dtarrow] (b) -- (c); \draw[dtarrow] (c) -- (d);
+\end{tikzpicture}
+
+\vspace{4mm}
+\raggedright
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+\begin{questioncard}
+  \small\textbf{Outlier} cũng chọn như vậy: một điểm chỉ được giữ trong $\widehat{\mathcal X}_o$ nếu nó làm \textbf{tổng bit giảm}; đỉnh lớn được giữ, nhiễu nhỏ về 0.
+\end{questioncard}
 \end{column}
-\begin{column}{0.47\textwidth}
-\begin{caution}[Mô hình quá đơn giản]
-  \small Phần lưu quy luật $\langle\mathcal F\rangle$ rất nhẹ, nhưng mô hình đoán trật lất nhiều $\Rightarrow$ phần lưu sai số $\langle\mathcal X\mid\mathcal F\rangle$ \textbf{phình to}.
-\end{caution}
-\vspace{2mm}
-\begin{caution}[Mô hình quá phức tạp (học vẹt)]
-  \small Đoán đúng từng li từng tí nên sai số gần bằng 0, nhưng bộ quy luật $\langle\mathcal F\rangle$ lại \textbf{dài dằng dặc}, tốn dung lượng chẳng kém dữ liệu gốc.
-\end{caution}
+\begin{column}{0.49\textwidth}
+\begin{questioncard}
+  \small\textbf{Lần đầu tiên}: chưa có gì để so, nên thử hết $(d_k,d_l)\in[2,4]$, $d_s\in[0,4]$ và chọn bộ có tổng bit nhỏ nhất.
+\end{questioncard}
 \end{column}
 \end{columns}
 \vspace{3mm}
-\begin{takeaway}[Thuật toán tự dò điểm cân bằng]
-  \small Số nhóm ẩn $d_k,d_l,d_s$ vừa đủ và thời điểm đổi mô hình hợp lý được chọn sao cho \textbf{tổng hai phần nhỏ nhất}, không cần con người chỉnh tham số bằng tay.
+\begin{takeaway}[Tóm lại]
+  \small ALS tìm \textbf{giá trị} tham số; hóa đơn bit \textbf{chấm điểm} các phương án; chọn phương án \textbf{rẻ nhất} $\Rightarrow$ D-Tracker \textbf{không cần hyperparameter}.
 \end{takeaway}
 \vfill
 \end{frame}
 
 % ============================================================
-% SLIDE 34: một hóa đơn, ba quyết định
-% ============================================================
-\begin{frame}{Một hóa đơn, ba quyết định}{3.4 Áp MDL vào 3 câu hỏi}
-{\small Cả 3 câu hỏi đều được trả lời bằng \textbf{cùng một câu}: ``phương án nào làm \textbf{tổng bit} $\langle\mathcal X;\mathcal F\rangle$ nhỏ hơn?''\par}
-\vspace{2mm}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{0.32\textwidth}
-\begin{questioncard}
-  \centering\numcircle[DTClaret]{1} \small\textbf{Outlier}\par\vspace{1mm}
-  \begin{tikzpicture}[x=1cm,y=1cm]
-    \foreach \y/\lab/\keep/\save/\res in {0/A/0.9/2.3/giữ,-0.6/B/0.9/0.5/về 0} {
-      \node[font=\scriptsize\bfseries,anchor=east] at (-0.05,\y) {\lab};
-      \fill[Accent!45] (0,{\y+0.02}) rectangle ++(\keep,0.18);
-      \fill[KeyC!45] (0,{\y-0.2}) rectangle ++(\save,0.18);
-      \node[font=\scriptsize,anchor=west] at (2.4,\y) {\textbf{\res}};
-    }
-    \fill[Accent!45] (0,-1.15) rectangle ++(0.22,0.14); \node[font=\tiny,anchor=west] at (0.25,-1.08) {phần 1 đắt thêm (lưu điểm đó)};
-    \fill[KeyC!45] (0,-1.4) rectangle ++(0.22,0.14); \node[font=\tiny,anchor=west] at (0.25,-1.33) {phần 2 rẻ đi (bớt sai số lớn)};
-  \end{tikzpicture}\par
-  \raggedright\scriptsize Giữ một điểm làm outlier thì \textbf{phần 1 đắt thêm}, nhưng nó không còn là sai số lớn nên \textbf{phần 2 rẻ đi}. Đỉnh lớn A: \textbf{giữ}; nhiễu nhỏ B: \textbf{về 0}.
-\end{questioncard}
-\end{column}
-\begin{column}{0.32\textwidth}
-\begin{questioncard}
-  \centering\numcircle[KeyC]{2} \small\textbf{$d_k,d_l,d_s$ (RankUpdate)}\par\vspace{1mm}
-  \begin{tikzpicture}[x=1cm,y=1cm]
-    \node[draw=Navy,fill=Panel,rounded corners=1pt,font=\tiny] (c) at (0,0) {$(d_k,d_l,d_s)$};
-    \foreach \a/\lab in {90/{d_k{+}1},30/{d_l{+}1},-30/{d_s{+}1},-90/{d_k{-}1},-150/{d_l{-}1},150/{d_s{-}1}} {
-      \node[draw=Accent!60,fill=white,rounded corners=1pt,font=\tiny,inner sep=1pt] (n\a) at (\a:1.0) {$\lab$};
-      \draw[Accent!60] (c) -- (n\a);
-    }
-  \end{tikzpicture}\par
-  \raggedright\scriptsize Thêm nhóm thì mô hình \textbf{nặng thêm}; chỉ giữ khi sai số giảm \textbf{nhiều hơn}. Mỗi lần thử $\pm1$ \textbf{một} giá trị.
-\end{questioncard}
-\end{column}
-\begin{column}{0.32\textwidth}
-\begin{questioncard}
-  \centering\numcircle[CoreC]{3} \small\textbf{Đổi mô hình (ModelUpdate)}\par\vspace{1mm}
-  \begin{tikzpicture}[x=1cm,y=1cm]
-    \fill[DTClaret!35] (0,0) rectangle ++(0.8,1.2); \node[font=\tiny,align=center] at (0.4,-0.25) {giữ $\mathcal F$};
-    \fill[KeyC!40] (1.4,0) rectangle ++(0.8,0.8); \node[font=\tiny,align=center] at (1.8,-0.25) {thêm $\Theta'$};
-    \node[font=\tiny,text=KeyC!80!black] at (1.8,1.0) {rẻ hơn};
-  \end{tikzpicture}\par
-  \raggedright\scriptsize So $\langle\mathcal X;\mathcal F\rangle$ với $\langle\mathcal X;\mathcal F\cup\{\Theta'\}\rangle$: chỉ đổi khi $\Theta'$ làm \textbf{tổng bit giảm}.
-\end{questioncard}
-\end{column}
-\end{columns}
-\vspace{2mm}
-\begin{takeaway}[Kết luận]
-  \small Ba quyết định ``khó đặt tay'' thành \textbf{một bài toán kinh tế}: chọn \textbf{hóa đơn bit rẻ nhất}. Khởi tạo một lần (grid search theo (10)), sau đó tự cập nhật $\Rightarrow$ \textbf{không cần hyperparameter}.
-\end{takeaway}
-\vfill
-\end{frame}
-
-% ============================================================
-% SLIDE 35: pipeline tổng
+% SLIDE 34: pipeline tổng
 % ============================================================
 \begin{frame}{Pipeline tổng của D-Tracker}{3.5 Pipeline tổng}
 \centering
