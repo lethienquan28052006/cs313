@@ -18,6 +18,7 @@ from pathlib import Path
 import numpy as np
 
 from dtracker import DTrackerStream, Regime, StepRecord, StreamConfig, StreamState
+from data_sources.locks import dataset_lock, temporary_output
 
 from .datasets import DATASETS, ROOT, DatasetSpec, as_kl, load_tensor, norm_constants, normalize
 
@@ -63,10 +64,10 @@ def save(ds: str, bundle: dict) -> None:
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     out = {"dataset": ds, "dates": bundle["dates"], "lo": bundle["lo"].tolist(),
            "hi": bundle["hi"].tolist(), "stream": _state_to_json(bundle["stream"])}
-    tmp = state_path(ds).with_suffix(".tmp")
-    with gzip.open(tmp, "wt", encoding="utf-8") as f:
-        json.dump(out, f, separators=(",", ":"))
-    tmp.replace(state_path(ds))
+    with temporary_output(state_path(ds)) as tmp:
+        with gzip.open(tmp, "wt", encoding="utf-8") as f:
+            json.dump(out, f, separators=(",", ":"))
+        tmp.replace(state_path(ds))
 
 
 def load(ds: str) -> dict | None:
@@ -122,9 +123,17 @@ def build(ds: str, rebuild: bool = False, progress=print) -> dict:
     return bundle
 
 
+def build_locked(ds: str, rebuild: bool = False, progress=print, fetch=None) -> dict:
+    """Serialize the complete optional-source-fetch plus build across host processes."""
+    with dataset_lock(ds):
+        if fetch:
+            fetch()
+        return build(ds, rebuild, progress)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("dataset", choices=sorted(DATASETS))
     ap.add_argument("--rebuild", action="store_true")
     a = ap.parse_args()
-    build(a.dataset, a.rebuild)
+    build_locked(a.dataset, a.rebuild)

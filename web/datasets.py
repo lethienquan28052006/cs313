@@ -11,6 +11,7 @@ import numpy as np
 from data_sources.airquality import OUT_DAILY, OUT_HOURLY, POLLUTANTS, UNIT as AQ_UNIT
 from data_sources import covid
 from data_sources.provinces import PROVINCES
+from data_sources.crypto import ASSETS as CRYPTO_ASSETS, METRICS as CRYPTO_METRICS, OUT as CRYPTO_OUT
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -41,6 +42,11 @@ class DatasetSpec:
     map_view: str = "vn"           # "vn" or "world"
     noun: str = "mức quan tâm"      # word used in the generated sentences
     start_at: str = ""             # step the UI opens on (replay datasets); latest when empty
+    date_from: str = ""            # inclusive ISO cutoff for static source snapshots
+    date_to: str = ""              # inclusive ISO cutoff for static source snapshots
+    sum_duplicates: bool = False   # upstream Google Trends files group duplicate keys by sum
+    horizons: tuple = ()           # optional explicit UI horizons; empty keeps frequency defaults
+    default_h: int = 0             # optional default horizon; 0 keeps current third-choice behavior
 
 
 ECOM_LOCATIONS = (
@@ -72,6 +78,82 @@ DATASETS = {
         path=OUT_DAILY, freq="D", lc=84, lf=14, period=7, dt=7,
         normalize="per_keyword", live=True, unit=AQ_UNIT, source=AQ_SOURCE,
         keywords=AQ_KEYWORDS, locations=tuple(PROVINCES), noun="nồng độ",
+    ),
+    "vn_air": DatasetSpec(
+        id="vn_air", short="Không khí · theo tuần",
+        title="Chất lượng không khí theo tuần · 63 tỉnh",
+        subtitle="224 tuần × 5 chất × 63 tỉnh, cửa sổ 2 năm, dự báo 13 tuần — phát lại dữ liệu lịch sử",
+        path=ROOT / "data" / "processed" / "vn_air_raw.csv.gz", freq="W", lc=104, lf=13,
+        period=52, dt=4, normalize="per_keyword", live=False, unit=AQ_UNIT,
+        source=AQ_SOURCE + "; snapshot demo/vn-air-quality",
+        keywords=(("CO", "CO"), ("NO2", "NO₂"), ("O3", "O₃"), ("PM10", "PM10"), ("PM2.5", "PM2.5")),
+        locations=tuple(PROVINCES), noun="nồng độ",
+        rank_grid_dk=(2, 3), rank_grid_dl=(2, 3, 4), rank_grid_ds=(0, 1, 2), min_ranks=(1, 2, 0),
+    ),
+    "device": DatasetSpec(
+        id="device", short="Thiết bị · Trends",
+        title="Thiết bị · mức quan tâm Google Trends",
+        subtitle="Dataset gốc của tác giả: 678 tuần × 8 thiết bị × 48 quốc gia (2010–2022), dự báo 13/26/39 tuần",
+        path=ROOT / "data" / "processed" / "device.csv.gz", freq="W", lc=104, lf=39,
+        period=52, dt=4, normalize="full", live=False, unit="điểm Trends",
+        source="D-Tracker authors · Google Trends · device.csv.gz (2010–2022, phát lại dữ liệu lịch sử)",
+        keywords=tuple((k, k) for k in ("Apple Watch", "Fitbit", "Galaxy", "Google Pixel", "MacBook", "Xperia", "iPad", "iPhone")),
+        locations=tuple(covid.COUNTRIES), map_view="world", noun="mức quan tâm",
+        rank_grid_dk=(2, 3, 4), rank_grid_dl=(2, 3, 4), rank_grid_ds=(0, 1, 2, 3, 4), min_ranks=(2, 2, 0),
+        date_from="2010-01-01", date_to="2022-12-31", sum_duplicates=True,
+        horizons=(1, 4, 8, 13, 26, 39), default_h=13,
+    ),
+    "pythonlib": DatasetSpec(
+        id="pythonlib", short="Thư viện Python · Trends",
+        title="Thư viện Python · mức quan tâm Google Trends",
+        subtitle="Dataset gốc của tác giả: 678 tuần × 7 thư viện × 48 quốc gia (2010–2022), dự báo 13/26/39 tuần",
+        path=ROOT / "data" / "processed" / "pythonlib.csv.gz", freq="W", lc=104, lf=39,
+        period=52, dt=4, normalize="full", live=False, unit="điểm Trends",
+        source="D-Tracker authors · Google Trends · pythonlib.csv.gz (2010–2022, phát lại dữ liệu lịch sử)",
+        keywords=tuple((k, k) for k in ("matplotlib", "numpy", "pandas", "pytorch", "scipy", "sklearn", "tensorflow")),
+        locations=tuple(covid.COUNTRIES), map_view="world", noun="mức quan tâm",
+        rank_grid_dk=(2, 3, 4), rank_grid_dl=(2, 3, 4), rank_grid_ds=(0, 1, 2, 3, 4), min_ranks=(2, 2, 0),
+        date_from="2010-01-01", date_to="2022-12-31", sum_duplicates=True,
+        horizons=(1, 4, 8, 13, 26, 39), default_h=13,
+    ),
+    "programming": DatasetSpec(
+        id="programming", short="Lập trình · Trends",
+        title="Lập trình · mức quan tâm Google Trends",
+        subtitle="Dataset gốc của tác giả: 678 tuần × 9 ngôn ngữ/công nghệ × 48 quốc gia (2010–2022), dự báo 13/26/39 tuần",
+        path=ROOT / "data" / "processed" / "programming.csv.gz", freq="W", lc=104, lf=39,
+        period=52, dt=4, normalize="full", live=False, unit="điểm Trends",
+        source="D-Tracker authors · Google Trends · programming.csv.gz (2010–2022, phát lại dữ liệu lịch sử)",
+        keywords=tuple((k, k) for k in ("CSS", "HTML", "Java", "JavaScript", "PHP", "Ruby", "SQL", "python", "swift")),
+        locations=tuple(covid.COUNTRIES), map_view="world", noun="mức quan tâm",
+        rank_grid_dk=(2, 3, 4), rank_grid_dl=(2, 3, 4), rank_grid_ds=(0, 1, 2, 3, 4), min_ranks=(2, 2, 0),
+        date_from="2010-01-01", date_to="2022-12-31", sum_duplicates=True,
+        horizons=(1, 4, 8, 13, 26, 39), default_h=13,
+    ),
+    "chatapp": DatasetSpec(
+        id="chatapp", short="Mạng xã hội · Trends",
+        title="Mạng xã hội · mức quan tâm Google Trends",
+        subtitle="Dataset gốc của tác giả: 678 tuần × 8 ứng dụng × 48 quốc gia (2010–2022), dự báo 13/26/39 tuần",
+        path=ROOT / "data" / "processed" / "chatapp.csv.gz", freq="W", lc=104, lf=39,
+        period=52, dt=4, normalize="full", live=False, unit="điểm Trends",
+        source="D-Tracker authors · Google Trends · chatapp.csv.gz (2010–2022, phát lại dữ liệu lịch sử)",
+        keywords=tuple((k, k) for k in ("facebook", "instagram", "slack", "snapchat", "tiktok", "twitter", "viber", "whatsapp")),
+        locations=tuple(covid.COUNTRIES), map_view="world", noun="mức quan tâm",
+        rank_grid_dk=(2, 3, 4), rank_grid_dl=(2, 3, 4), rank_grid_ds=(0, 1, 2, 3, 4), min_ranks=(2, 2, 0),
+        date_from="2010-01-01", date_to="2022-12-31", sum_duplicates=True,
+        horizons=(1, 4, 8, 13, 26, 39), default_h=13,
+    ),
+    "crypto": DatasetSpec(
+        id="crypto", short="Crypto · 5 phút",
+        title="Crypto Narrative Radar · nhóm coin và xu hướng 5 phút",
+        subtitle="15 coin × giá/volume/số giao dịch · nhóm chủ đề và nhóm tự học · không gợi ý giao dịch",
+        path=CRYPTO_OUT, freq="5m", lc=576, lf=12,
+        period=288, dt=1, normalize="max_each", live=True, unit="đơn vị gốc",
+        source="Binance Spot public klines · 15 cặp USDT · dữ liệu 5 phút đã đóng",
+        keywords=CRYPTO_METRICS,
+        locations=tuple((asset, label, None, None, narrative) for asset, label, narrative in CRYPTO_ASSETS),
+        map_view="network", noun="tín hiệu",
+        rank_grid_dk=(1, 2, 3), rank_grid_dl=(2, 3, 4), rank_grid_ds=(0, 1, 2), min_ranks=(1, 2, 0),
+        time_scale=12, horizons=(1, 3, 6, 12), default_h=6,
     ),
     "covid": DatasetSpec(
         id="covid", short="COVID-19 · 48 nước",
@@ -118,8 +200,14 @@ def load_tensor(spec: DatasetSpec) -> Tensor:
     values = {}
     with gzip.open(spec.path, "rt", encoding="utf-8") as f:
         for row in csv.DictReader(f):
-            if row["query"] in kidx and row["geo"] in lidx:
-                values[(row["date"], kidx[row["query"]], lidx[row["geo"]])] = float(row["volume"])
+            if (row["query"] in kidx and row["geo"] in lidx
+                    and (not spec.date_from or row["date"] >= spec.date_from)
+                    and (not spec.date_to or row["date"] <= spec.date_to)):
+                key = (row["date"], kidx[row["query"]], lidx[row["geo"]])
+                if spec.sum_duplicates:
+                    values[key] = values.get(key, 0.0) + float(row["volume"])
+                else:
+                    values[key] = float(row["volume"])
     dates = sorted({d for d, _, _ in values})
     tidx = {d: t for t, d in enumerate(dates)}
     raw = np.zeros((len(dates), len(kidx), len(lidx)))   # missing cells stay 0 (docs/interfaces.md)
@@ -136,7 +224,12 @@ def norm_constants(spec: DatasetSpec, raw: np.ndarray):
     series (reference code, scale="each").
     """
     K, L = raw.shape[1:]
-    if spec.normalize == "full":
+    if spec.normalize == "max_each":
+        # Live causal scale: zero baseline and only the first known window's max.
+        # Later drops remain non-negative; later highs may exceed 1 and are not clipped.
+        lo = np.zeros((K, L))
+        hi = np.maximum(raw[:spec.lc].max(axis=0), 1e-9)
+    elif spec.normalize == "full":
         lo, hi = np.full((K, L), raw.min()), np.full((K, L), raw.max())
     elif spec.normalize == "each":
         lo, hi = raw.min(axis=0), raw.max(axis=0)

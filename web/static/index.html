@@ -3,182 +3,270 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>D-Tracker Việt Nam</title>
-<link rel="stylesheet" href="/static/style.css?v=15">
+<meta name="theme-color" content="#f4f8ff">
+<title>D-Tracker — Thấy trước nhịp thay đổi</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css?v=20">
 <script src="/static/vendor/plotly-2.35.2.min.js"></script>
 </head>
 <body>
 
+<div class="ambient-light" aria-hidden="true">
+  <span class="aurora aurora-cyan"></span>
+  <span class="aurora aurora-violet"></span>
+  <span class="aurora aurora-lime"></span>
+  <span class="light-grid"></span>
+</div>
+
 <header class="topbar">
-  <div class="brand">
-    <span class="logo" aria-hidden="true"></span>
-    <div>
-      <div class="brand-name">D-Tracker <span>Việt Nam</span></div>
-      <div class="brand-sub">Xu hướng · mùa vụ · lan truyền giữa các vùng</div>
-    </div>
+  <div class="brand" aria-label="D-Tracker">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 36 36" width="36" height="36">
+        <ellipse cx="18" cy="18" rx="14" ry="6.5" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(-35 18 18)"/>
+        <circle cx="18" cy="18" r="5" fill="currentColor"/>
+        <circle cx="29" cy="9" r="3" fill="currentColor"/>
+      </svg>
+    </span>
+    <div class="brand-name">D—TRACKER</div>
   </div>
   <div id="dsSwitch" class="switch" role="tablist" aria-label="Bộ dữ liệu"></div>
   <div class="status">
     <span id="liveBadge" class="pill"></span>
+    <span id="snapshotNotice" class="snapshot-notice" hidden></span>
     <button id="refreshBtn" class="btn">Cập nhật dữ liệu</button>
   </div>
 </header>
 
-<div id="jobLog" class="joblog hidden"></div>
+<details id="jobDetails" class="job-details">
+  <summary id="jobStatus">Nhật ký cập nhật</summary>
+  <div id="jobLog" class="joblog hidden"></div>
+</details>
 
-<section class="toolbar">
-  <div class="tb-row">
-    <div id="kwChips" class="chips" aria-label="Đại lượng"></div>
-    <div class="tb-right">
-      <label class="field"><span>Địa điểm</span><select id="locSel"></select></label>
-      <div class="field"><span>Dự báo</span><div id="hSeg" class="seg"></div></div>
+<div class="page-shell">
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="hero-copy">
+      <p class="eyebrow">D-TRACKER / KDD 2025</p>
+      <h1 id="heroTitle">Thấy trước nhịp thay đổi.</h1>
+      <p id="heroContext" class="hero-context">Đang kết nối dữ liệu…</p>
     </div>
-  </div>
-  <div class="timeline">
-    <button id="playBtn" class="icon-btn" title="Phát lại các bước stream" aria-label="Phát lại">
-      <svg viewBox="0 0 24 24" width="16" height="16"><path id="playIcon" d="M7 5v14l12-7z" fill="currentColor"/></svg>
-    </button>
-    <input id="stepRange" type="range" min="0" max="0" value="0" aria-label="Bước stream">
-    <span id="stepLabel" class="step-label"></span>
-  </div>
-</section>
+    <div class="hero-signature" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </div>
+  </section>
 
-<nav class="tabs" role="tablist">
-  <button class="tab active" data-view="overview">Tổng quan</button>
-  <button class="tab" data-view="how">D-Tracker dự đoán thế nào</button>
-  <button class="tab" data-view="trend">Xu hướng &amp; lan truyền</button>
-</nav>
+  <nav class="tabs" role="tablist" aria-label="Khu vực demo">
+    <button class="tab active" data-view="overview" data-title="Thấy trước nhịp thay đổi." role="tab" aria-selected="true">Tổng quan</button>
+    <button class="tab" data-view="how" data-title="Từ dữ liệu đến dự báo." role="tab" aria-selected="false">Bên trong mô hình</button>
+    <button class="tab" data-view="trend" data-title="Nhìn thấy dòng lan truyền." role="tab" aria-selected="false">Lan truyền</button>
+  </nav>
 
-<main>
-  <!-- ======================= OVERVIEW ======================= -->
-  <section id="view-overview" class="pane">
-    <div class="grid g-hero">
-      <article class="card map-card">
-        <div class="card-head">
-          <div>
-            <h2 id="mapTitle">Bản đồ</h2>
-            <p id="mapSub" class="sub"></p>
+  <section class="toolbar control-dock" aria-label="Điều khiển dữ liệu">
+    <div class="tb-row">
+      <div id="kwChips" class="chips" aria-label="Đại lượng"></div>
+      <div class="tb-right">
+        <label class="field"><span>Địa điểm</span><select id="locSel"></select></label>
+        <div class="field"><span>Dự báo</span><div id="hSeg" class="seg"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <!-- ======================= OVERVIEW ======================= -->
+    <section id="view-overview" class="pane">
+      <div class="grid g-hero stage">
+        <article class="card map-card">
+          <div class="card-head">
+            <div>
+              <p class="card-kicker">63 ĐIỂM DỮ LIỆU</p>
+              <h2 id="mapTitle">Bản đồ</h2>
+              <p id="mapSub" class="sub"></p>
+            </div>
+            <div id="mapMode" class="seg small" aria-label="Chế độ bản đồ">
+              <button data-m="now" class="on">Hiện tại</button>
+              <button data-m="forecast">Dự báo</button>
+              <button data-m="group">Nhóm vùng</button>
+            </div>
           </div>
-          <div id="mapMode" class="seg small">
-            <button data-m="now" class="on">Hiện tại</button>
-            <button data-m="forecast">Dự báo</button>
-            <button data-m="group">Nhóm vùng</button>
-          </div>
+          <div id="mapPlot" class="plot map"></div>
+          <details id="groupTrends" class="explain group-trends" hidden>
+            <summary>So sánh xu hướng các coin cùng nhóm</summary>
+            <p id="groupTrendSub">Mỗi đường bắt đầu từ 100 tại đầu khoảng xem; đây là giá đã quan sát, không phải dự báo.</p>
+            <div id="groupTrendPlot" class="plot mini"></div>
+          </details>
+        </article>
+
+        <div class="stack stage-side">
+          <article class="card location-card">
+            <div class="card-head">
+              <div><p class="card-kicker">ĐỊA ĐIỂM ĐANG CHỌN</p><h2 id="locName">—</h2><p id="locRegion" class="sub"></p></div>
+              <span id="aqiBadge" class="aqi hidden"></span>
+            </div>
+            <div class="stats">
+              <div class="stat"><div class="k">Hiện tại</div><div id="stNow" class="v">—</div><div id="stNowD" class="d"></div></div>
+              <div class="stat stat-forecast"><div class="k" id="stFcK">Dự báo</div><div id="stFc" class="v">—</div><div id="stFcD" class="d"></div></div>
+              <div class="stat stat-change"><div class="k">Thay đổi</div><div id="stChg" class="v">—</div><div class="d">sau dự báo</div></div>
+            </div>
+            <div id="miniForecast" class="plot mini"></div>
+          </article>
+
+          <article class="card insight-card">
+            <div class="card-head"><div><h2>Tín hiệu nổi bật</h2><p class="sub" id="insightSub"></p></div></div>
+            <ul id="sentences" class="insights insights-primary"></ul>
+            <details id="moreInsights" class="explain" hidden>
+              <summary>Chi tiết mô hình</summary>
+              <p id="insightMeta" class="detail-line"></p>
+              <ul id="sentencesMore" class="insights"></ul>
+            </details>
+          </article>
         </div>
-        <div id="mapPlot" class="plot map"></div>
-        <p class="hint">Bấm vào một chấm để chọn tỉnh.</p>
-      </article>
+      </div>
 
-      <div class="stack">
+      <div class="timeline playback-dock">
+        <button id="playBtn" class="icon-btn" title="Phát lại các bước stream" aria-label="Phát lại" disabled>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path id="playIcon" d="M7 5v14l12-7z" fill="currentColor"/></svg>
+        </button>
+        <input id="stepRange" type="range" min="0" max="0" value="0" aria-label="Bước stream">
+        <span id="stepLabel" class="step-label"></span>
+      </div>
+
+      <article class="card history-card journey-card">
+        <div class="card-head">
+          <div><h2>Dự báo</h2></div>
+          <span class="pill replay">REPLAY · kết quả đã tính trước</span>
+        </div>
+        <div class="journey-controls">
+          <button id="journeyPrev" class="journey-prev" type="button" aria-label="Về bước stream trước" disabled>← Bước trước</button>
+          <span id="journeyStep" class="journey-step"></span>
+          <button id="journeyAction" class="journey-action" type="button" disabled>Xem dự báo đã tính →</button>
+        </div>
+        <p id="journeyWindow" class="sub journey-window"></p>
+        <div id="journeyPlot" class="plot"></div>
+        <div id="journeyCompare" class="mae-summary journey-compare" hidden>
+          <div><span>MAE TRÊN CÙNG CÁC ĐIỂM THỰC TẾ</span><strong id="journeyMetrics">—</strong></div>
+          <p id="journeySummary"></p>
+        </div>
+        <details id="fullHistory" class="explain">
+          <summary>Toàn cảnh toàn bộ dataset</summary>
+          <div id="rollingPlot" class="plot"></div>
+        </details>
+      </article>
+    </section>
+
+    <!-- ======================= HOW ======================= -->
+    <section id="view-how" class="pane hidden">
+      <ol class="flow" aria-label="Năm bước của D-Tracker">
+        <li><span>1</span><div><b>Cửa sổ</b><p><em id="lcTxt"></em> gần nhất</p></div></li>
+        <li><span>2</span><div><b>Phân rã</b><p>Xu hướng · mùa vụ · bất thường</p></div></li>
+        <li><span>3</span><div><b>Động lực</b><p>Phản ứng · khuếch tán</p></div></li>
+        <li><span>4</span><div><b>MDL</b><p>Giữ hay đổi regime</p></div></li>
+        <li><span>5</span><div><b>Dự báo</b><p>ODE · chu kỳ</p></div></li>
+      </ol>
+
+      <div class="grid g-2">
         <article class="card">
-          <div class="card-head"><div><h2 id="locName">—</h2><p id="locRegion" class="sub"></p></div>
-            <span id="aqiBadge" class="aqi hidden"></span></div>
-          <div class="stats">
-            <div class="stat"><div class="k">Hiện tại</div><div id="stNow" class="v">—</div><div id="stNowD" class="d"></div></div>
-            <div class="stat"><div class="k" id="stFcK">Dự báo</div><div id="stFc" class="v">—</div><div id="stFcD" class="d"></div></div>
-            <div class="stat"><div class="k">Thay đổi</div><div id="stChg" class="v">—</div><div class="d">so với hiện tại</div></div>
+          <div class="card-head"><div><h2>Cửa sổ &amp; dự báo</h2><p class="sub" id="fcSub"></p></div>
+            <details class="explain"><summary>Giải thích</summary><p>Mô hình chỉ nhìn cửa sổ gần nhất: tensor thời gian × đại lượng × địa điểm. Phần sau vạch là ngoại suy từ ODE và mùa vụ.</p><p id="forecastWindow" class="detail-line"></p></details>
           </div>
-          <div id="miniForecast" class="plot mini"></div>
-        </article>
-
-        <article class="card">
-          <div class="card-head"><div><h2>D-Tracker nhận thấy</h2><p class="sub" id="insightSub"></p></div></div>
-          <ul id="sentences" class="insights"></ul>
-        </article>
-      </div>
-    </div>
-
-    <article class="card">
-      <div class="card-head">
-        <div><h2>Toàn bộ chuỗi &amp; dự báo trượt</h2>
-          <p class="sub">Đường xám là dữ liệu thật. Mỗi chấm là giá trị D-Tracker đã dự báo <b>trước <span class="hTxt"></span></b>; màu chấm và dải nền thể hiện regime.</p></div>
-      </div>
-      <div id="rollingPlot" class="plot"></div>
-    </article>
-  </section>
-
-  <!-- ======================= HOW ======================= -->
-  <section id="view-how" class="pane hidden">
-    <ol class="flow">
-      <li><span>1</span><div><b>Cửa sổ</b><p>Chỉ nhìn <em id="lcTxt"></em> gần nhất: tensor thời gian × đại lượng × địa điểm.</p></div></li>
-      <li><span>2</span><div><b>Tách 3 lớp</b><p>X ≈ xu hướng X<sub>d</sub> + mùa vụ X<sub>s</sub> + bất thường X<sub>o</sub>.</p></div></li>
-      <li><span>3</span><div><b>Động lực</b><p>X<sub>d</sub> sinh từ hệ phản ứng–khuếch tán: mỗi nhóm tự tăng/giảm (a) và lan sang nhóm khác (d).</p></div></li>
-      <li><span>4</span><div><b>MDL</b><p>Chọn giữ hay đổi regime, và số nhóm, bằng số bit mô tả ít nhất.</p></div></li>
-      <li><span>5</span><div><b>Dự báo</b><p>Giải tiếp ODE và lặp lại mùa vụ.</p></div></li>
-    </ol>
-
-    <div class="grid g-2">
-      <article class="card">
-        <div class="card-head"><div><h2>Cửa sổ &amp; dự báo</h2><p class="sub" id="fcSub"></p></div></div>
-        <div id="fcPlot" class="plot tall"></div>
-      </article>
-      <article class="card">
-        <div class="card-head"><div><h2>Ba lớp phân rã</h2><p class="sub" id="decompSub"></p></div></div>
-        <div id="decompPlot" class="plot tall"></div>
-      </article>
-    </div>
-    <div class="grid g-2">
-      <article class="card">
-        <div class="card-head"><div><h2>Động lực ẩn W<sub>core</sub></h2><p class="sub">Mỗi đường là một cặp (nhóm đại lượng K<sub>i</sub>, nhóm vùng L<sub>j</sub>). Phần sau vạch là ngoại suy.</p></div></div>
-        <div id="latentPlot" class="plot"></div>
-      </article>
-      <article class="card">
-        <div class="card-head"><div><h2>Giữ hay đổi regime?</h2><p class="sub">Chi phí MDL = bit lưu tham số + bit mã hóa phần dư. Ít hơn là tốt hơn.</p></div></div>
-        <div id="mdlBox" class="mdl"></div>
-        <div id="rankBox" class="rank-log"></div>
-      </article>
-    </div>
-    <div class="grid g-2">
-      <article class="card">
-        <div class="card-head"><div><h2>Nhóm đại lượng · W<sub>key</sub></h2><p class="sub">Ô càng đậm thì đại lượng càng thuộc về nhóm đó.</p></div></div>
-        <div id="wkeyPlot" class="plot hm"></div>
-      </article>
-      <article class="card">
-        <div class="card-head"><div><h2>Nhóm vùng · W<sub>loc</sub></h2><p class="sub">Mô hình tự gom các tỉnh có diễn biến giống nhau.</p></div></div>
-        <div id="wlocPlot" class="plot hm"></div>
-      </article>
-    </div>
-  </section>
-
-  <!-- ======================= TREND ======================= -->
-  <section id="view-trend" class="pane hidden">
-    <div class="grid g-hero">
-      <article class="card map-card">
-        <div class="card-head"><div><h2>Bản đồ lan truyền</h2>
-          <p class="sub">Màu chấm là nhóm vùng; vòng tròn L1, L2… đặt ở tỉnh tiêu biểu nhất của nhóm. Mũi tên là dòng khuếch tán đang hoạt động ở cuối cửa sổ.</p></div></div>
-        <div id="diffMap" class="plot map"></div>
-      </article>
-      <div class="stack">
-        <article class="card">
-          <div class="card-head"><div><h2>Tăng / giảm theo nhóm</h2><p class="sub" id="cellsSub"></p></div></div>
-          <div id="cellsTable"></div>
+          <div id="fcPlot" class="plot tall"></div>
         </article>
         <article class="card">
-          <div class="card-head"><div><h2>Dòng lan truyền</h2></div></div>
-          <ul id="arrowList" class="insights"></ul>
+          <div class="card-head"><div><h2>Ba lớp phân rã</h2><p class="sub" id="decompSub"></p></div>
+            <details class="explain"><summary>Giải thích</summary><p>X ≈ xu hướng X<sub>d</sub> + mùa vụ X<sub>s</sub> + bất thường X<sub>o</sub>. Cộng ba lớp lại sẽ ra đường “D-Tracker khớp”.</p></details>
+          </div>
+          <div id="decompPlot" class="plot tall"></div>
         </article>
       </div>
-    </div>
-    <div class="grid g-2">
-      <article class="card">
-        <div class="card-head"><div><h2>Dòng thời gian regime</h2><p class="sub" id="regimeSub"></p></div></div>
-        <div id="regimePlot" class="plot regime"></div>
-        <p class="hint">Rê chuột lên một thanh để xem khoảng thời gian và số nhóm (d<sub>k</sub>, d<sub>l</sub>, d<sub>s</sub>).</p>
-      </article>
-      <article class="card">
-        <div class="card-head"><div><h2>Sai số dự báo</h2><p class="sub" id="maeSub"></p></div></div>
-        <div id="maePlot" class="plot short"></div>
-      </article>
-    </div>
-  </section>
-</main>
 
-<footer>
-  <span>Tái cài đặt <a href="https://arxiv.org/abs/2505.00242" target="_blank" rel="noopener">D-Tracker (KDD 2025)</a> cho đồ án CS313.</span>
-  <span id="dsSource"></span>
-  <span>Câu diễn giải chỉ mô tả tăng/giảm và hướng lan, không suy diễn nguyên nhân.</span>
-</footer>
+      <div class="grid g-2">
+        <article class="card">
+          <div class="card-head"><div><h2>Động lực ẩn W<sub>core</sub></h2><p class="sub">Tăng/giảm và lan giữa các nhóm</p></div>
+            <details class="explain"><summary>Giải thích</summary><p>X<sub>d</sub> sinh từ hệ phản ứng–khuếch tán: mỗi nhóm tự tăng/giảm (a) và lan sang nhóm khác (d). Mỗi đường là một cặp nhóm đại lượng K<sub>i</sub>, nhóm vùng L<sub>j</sub>; phần sau vạch là ngoại suy.</p></details>
+          </div>
+          <div id="latentPlot" class="plot"></div>
+        </article>
+        <article class="card">
+          <div class="card-head"><div><h2>Giữ hay đổi?</h2><p class="sub">Ít bit mô tả hơn là tốt hơn</p></div>
+            <details class="explain"><summary>Giải thích</summary><p>Chi phí MDL = bit lưu tham số + bit mã hóa phần dư. MDL chọn giữ hay đổi regime, và số nhóm, bằng mô hình mô tả dữ liệu với ít bit nhất.</p></details>
+          </div>
+          <div id="mdlBox" class="mdl"></div>
+          <details class="explain rank-details"><summary>Xem lịch sử số nhóm</summary><div id="rankBox" class="rank-log"></div></details>
+        </article>
+      </div>
 
-<script src="/static/app.js?v=15"></script>
+      <article class="card matrix-card">
+        <div class="card-head"><div><p class="card-kicker">MÔ HÌNH THẬT CỦA REGIME</p><h2>Ma trận động lực A / D</h2><p class="sub" id="matrixMeta">Chọn regime để xem hệ số đã lưu.</p></div></div>
+        <div class="matrix-controls">
+          <label class="field"><span>Regime</span><select id="regimeMatrixSelect" aria-label="Regime của ma trận"></select></label>
+          <div id="matrixMode" class="seg small" aria-label="Loại ma trận">
+            <button type="button" data-matrix-mode="A" class="on" aria-pressed="true">Ma trận A · reaction</button>
+            <button type="button" data-matrix-mode="D" aria-pressed="false">Tensor D · diffusion</button>
+          </div>
+          <label id="matrixDKeyWrap" class="field" hidden><span>Nhóm latent i</span><select id="matrixDKey" aria-label="Nhóm latent i của tensor D"></select></label>
+        </div>
+        <p id="matrixNote" class="sub matrix-note">Dữ liệu đọc từ regime.model, không phải window_model được fit lại tại bước.</p>
+        <div id="matrixTableScroll" class="matrix-scroll" tabindex="0" role="region" aria-label="Bảng ma trận regime">
+          <table id="matrixTable" class="matrix-table"></table>
+        </div>
+      </article>
+
+      <div class="grid g-2">
+        <article class="card">
+          <div class="card-head"><div><h2>Nhóm đại lượng</h2><p class="sub">W<sub>key</sub> · độ thuộc nhóm</p></div>
+            <details class="explain"><summary>Giải thích</summary><p>Ô càng đậm thì đại lượng càng thuộc về nhóm đó. Mô hình tự gom các đại lượng có diễn biến giống nhau.</p></details>
+          </div>
+          <div id="wkeyPlot" class="plot hm"></div>
+        </article>
+        <article class="card">
+          <div class="card-head"><div><h2>Nhóm vùng</h2><p class="sub">W<sub>loc</sub> · độ thuộc nhóm</p></div>
+            <details class="explain"><summary>Giải thích</summary><p>Mô hình tự gom các địa phương có diễn biến giống nhau. Ô càng đậm thì địa phương càng thuộc về nhóm đó.</p></details>
+          </div>
+          <div id="wlocPlot" class="plot hm"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================= TREND ======================= -->
+    <section id="view-trend" class="pane hidden">
+      <div class="grid g-hero stage">
+        <article class="card map-card">
+          <div class="card-head"><div><p class="card-kicker">PHẢN ỨNG — KHUẾCH TÁN</p><h2>Dòng lan truyền</h2>
+            <p class="sub">Nhóm vùng và luồng đang hoạt động</p></div>
+            <details class="explain"><summary>Cách đọc</summary><p>Màu chấm là nhóm vùng; vòng tròn L1, L2… đặt ở tỉnh tiêu biểu nhất của nhóm. Mũi tên là dòng khuếch tán đang hoạt động ở cuối cửa sổ.</p></details>
+          </div>
+          <div id="diffMap" class="plot map"></div>
+        </article>
+        <div class="stack stage-side">
+          <article class="card">
+            <div class="card-head"><div><h2>Tăng / giảm theo nhóm</h2><p class="sub" id="cellsSub"></p></div>
+              <details class="explain"><summary>Giải thích</summary><p id="cellsExplain">Thay đổi của lớp xu hướng X_d trong các bước tới, đã gồm khuếch tán và <strong>chưa gồm mùa vụ</strong>.</p></details>
+            </div>
+            <div id="cellsTable" class="table-scroll"></div>
+          </article>
+          <article class="card">
+            <div class="card-head"><div><h2>Dòng nổi bật</h2></div></div>
+            <ul id="arrowList" class="insights"></ul>
+            <details id="moreFlows" class="explain" hidden><summary>Xem thêm dòng lan truyền</summary><ul id="arrowListMore" class="insights"></ul></details>
+          </article>
+        </div>
+      </div>
+
+      <div class="grid g-2">
+        <article class="card">
+          <div class="card-head"><div><h2>Dòng thời gian regime</h2><p class="sub" id="regimeSub"></p></div>
+            <details class="explain"><summary>Cách đọc</summary><p id="regimeExplain">Mỗi thanh là một khoảng thời gian dùng chung một mô hình. Rê chuột lên một thanh để xem khoảng thời gian và số nhóm (d<sub>k</sub>, d<sub>l</sub>, d<sub>s</sub>).</p></details>
+          </div>
+          <div id="regimePlot" class="plot regime"></div>
+        </article>
+        <article class="card mae-card">
+          <div class="card-head"><div><h2>Sai số dự báo</h2><p class="sub" id="maeSub"></p></div></div>
+          <div class="mae-summary"><div><span>D-TRACKER · MAE</span><strong id="maeValue">—</strong></div><p id="maeCompare"></p></div>
+          <div id="maePlot" class="plot short"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="/static/app.js?v=20"></script>
 </body>
 </html>

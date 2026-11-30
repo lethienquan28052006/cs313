@@ -20,6 +20,8 @@ data/raw/
 *.npz
 !data/processed/*.csv.gz
 !data/processed/*.npy
+# Runtime inter-process lock markers stay local to the current machine
+data/processed/.locks/
 
 # Official D-Tracker code is cloned locally, not committed (see third_party/README.md)
 third_party/D-Tracker/

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # One command to start the D-Tracker demo locally:  ./run.sh
 #   PORT=8000          port to serve on
-#   SKIP_FETCH=1       do not try to fetch new air quality data on start
+#   SKIP_FETCH=1       do not fetch on start; CRYPTO_AUTO defaults to 0 as well
+#   CRYPTO_AUTO=1      explicitly enable the five-minute crypto updater even with SKIP_FETCH
 #   NO_BROWSER=1       do not open a browser
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -33,10 +34,12 @@ fi
 if [ "${SKIP_FETCH:-0}" != "1" ]; then
   echo "==> Lấy dữ liệu chất lượng không khí mới nhất (Open-Meteo)"
   "$VPY" -m data_sources.airquality || echo "   (không tải được, dùng dữ liệu đã có trong data/processed/)"
+  echo "==> Lấy dữ liệu Binance Spot 5 phút mới nhất"
+  "$VPY" -m data_sources.crypto || echo "   (không tải được, dùng snapshot crypto hiện có nếu có)"
 fi
 
 # 4. run / resume the D-Tracker stream (cached in data/processed/state/)
-for ds in aq_hourly aq_daily covid ecommerce; do
+for ds in aq_hourly aq_daily vn_air device pythonlib programming crypto covid ecommerce; do
   echo "==> D-Tracker stream: $ds"
   "$VPY" -m web.store "$ds"
 done
@@ -47,4 +50,7 @@ echo "==> Demo chạy tại $URL  (Ctrl+C để dừng)"
 if [ "${NO_BROWSER:-0}" != "1" ]; then
   ( sleep 2; (command -v open >/dev/null && open "$URL") || (command -v xdg-open >/dev/null && xdg-open "$URL") || true ) >/dev/null 2>&1 &
 fi
-exec "$VPY" -m uvicorn web.server:app --host 127.0.0.1 --port "$PORT"
+if [ -z "${CRYPTO_AUTO+x}" ]; then
+  if [ "${SKIP_FETCH:-0}" = "1" ]; then CRYPTO_AUTO=0; else CRYPTO_AUTO=1; fi
+fi
+CRYPTO_AUTO="$CRYPTO_AUTO" exec "$VPY" -m uvicorn web.server:app --host 127.0.0.1 --port "$PORT"

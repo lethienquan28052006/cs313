@@ -13,6 +13,7 @@ from dtracker import DTrackerModel
 from dtracker.ode import flux
 
 from .datasets import DatasetSpec
+from .network import network_layout
 
 
 def _r(a, n=4):
@@ -20,6 +21,9 @@ def _r(a, n=4):
 
 
 def future_dates(last: str, n: int, freq: str) -> list[str]:
+    if freq == "5m":
+        t0 = dt.datetime.fromisoformat(last)
+        return [(t0 + dt.timedelta(minutes=5 * (i + 1))).strftime("%Y-%m-%dT%H:%M") for i in range(n)]
     if freq == "H":
         t0 = dt.datetime.fromisoformat(last)
         return [(t0 + dt.timedelta(hours=i + 1)).strftime("%Y-%m-%dT%H:00") for i in range(n)]
@@ -72,15 +76,16 @@ def analyse(spec: DatasetSpec, dates: list, raw: np.ndarray, X: np.ndarray, lo, 
 
     sc, off = _scale(lo, hi, kw, loc)
     actual = raw[t - lc: t + lf, kw, loc]
+    precision = 12 if spec.map_view == "network" else 3
     series = {
         "dates": win_dates + fut_dates,
         "n_window": lc,
-        "actual": _r(actual, 3),
-        "trend": _r(trend[:, kw, loc] * sc + off, 3),
-        "seasonal": _r(seas[:, kw, loc] * sc, 3),
-        "outlier": _r(outl[:lc, kw, loc] * sc, 3),
-        "fit": _r(fit[:lc, kw, loc] * sc + off, 3),
-        "forecast": _r(fit[lc:, kw, loc] * sc + off, 3),
+        "actual": _r(actual, precision),
+        "trend": _r(trend[:, kw, loc] * sc + off, precision),
+        "seasonal": _r(seas[:, kw, loc] * sc, precision),
+        "outlier": _r(outl[:lc, kw, loc] * sc, precision),
+        "fit": _r(fit[:lc, kw, loc] * sc + off, precision),
+        "forecast": _r(fit[lc:, kw, loc] * sc + off, precision),
     }
 
     key_names = [k[1] for k in spec.keywords]
@@ -123,7 +128,9 @@ def analyse(spec: DatasetSpec, dates: list, raw: np.ndarray, X: np.ndarray, lo, 
     # the middle of the country and hides the arrows
     cents = []
     for g in lgroups:
-        if g["members"]:
+        if spec.map_view == "network":
+            cents.append(None)
+        elif g["members"]:
             v = g["members"][0]          # members are sorted by loading
             cents.append([float(spec.locations[v][2]), float(spec.locations[v][3])])
         else:
@@ -137,7 +144,7 @@ def analyse(spec: DatasetSpec, dates: list, raw: np.ndarray, X: np.ndarray, lo, 
                 "actual_h": float(raw[t + h - 1, kw, v]) if have_future else None}
                for v, l in enumerate(spec.locations)]
 
-    return {
+    out = {
         "t": t, "window": [win_dates[0], win_dates[-1]], "forecast_dates": fut_dates,
         "horizon": h, "horizon_date": fut_dates[h - 1], "future_known": len(fut_avail),
         "ranks": list(step.ranks), "regime": step.regime, "switched": step.switched,
@@ -153,10 +160,14 @@ def analyse(spec: DatasetSpec, dates: list, raw: np.ndarray, X: np.ndarray, lo, 
         "n_outliers": int(np.count_nonzero(m.Xo)),
         "sentences": sentences(spec, kgroups, lgroups, cells, arrows, lf),
     }
+    if spec.map_view == "network":
+        out["network"] = network_layout(spec, lgroups)
+    return out
 
 
 def sentences(spec, kgroups, lgroups, cells, arrows, lf) -> list[str]:
-    unit = {"H": "giờ", "D": "ngày"}.get(spec.freq, "tuần")
+    unit = {"5m": "mốc 5 phút", "H": "giờ", "D": "ngày"}.get(spec.freq, "tuần")
+    group_word = "nhóm coin" if spec.map_view == "network" else "nhóm vùng"
     n = noun(spec)
     out = []
     for c in sorted(cells, key=lambda c: -abs(c["pct"])):
@@ -164,13 +175,13 @@ def sentences(spec, kgroups, lgroups, cells, arrows, lf) -> list[str]:
             continue
         verb = "tăng" if c["pct"] > 0 else "giảm"
         out.append(f"Xu hướng nền của {kgroups[c['key_group']]['label']} dự kiến {verb} "
-                   f"{abs(c['pct']):.0f}% trong {lf} {unit} tới ở nhóm vùng "
+                   f"{abs(c['pct']):.0f}% trong {lf} {unit} tới ở {group_word} "
                    f"{c['loc_group'] + 1} ({lgroups[c['loc_group']]['label']}).")
         if len(out) >= 4:
             break
     for a in arrows[:3]:
-        out.append(f"{n.capitalize()} {kgroups[a['key_group']]['label']} đang lan từ nhóm vùng {a['src'] + 1} "
-                   f"({lgroups[a['src']]['label']}) sang nhóm vùng {a['dst'] + 1} ({lgroups[a['dst']]['label']}).")
+        out.append(f"{n.capitalize()} {kgroups[a['key_group']]['label']} đang lan từ {group_word} {a['src'] + 1} "
+                   f"({lgroups[a['src']]['label']}) sang {group_word} {a['dst'] + 1} ({lgroups[a['dst']]['label']}).")
     if not out:
         out.append(f"Không có thay đổi xu hướng nền đáng kể (dưới 5%) trong {lf} {unit} tới.")
     return out
