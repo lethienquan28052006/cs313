@@ -78,9 +78,34 @@ Không tinh chỉnh tham số. Dùng mặc định của repo DISMO; model tự 
 
 | Model | Số lần thử | Epoch tối đa | Dừng sớm sau |
 |---|---|---|---|
+| PatchTST | 5 | 30 | 5 epoch không cải thiện |
 | Autoformer | 20 | 100 | 10 epoch không cải thiện |
 | DeepAR | 20 | 100 | 10 epoch không cải thiện |
 | LaST | 5 | 30 | 5 epoch không cải thiện |
+
+### PatchTST
+
+Transformer chia chuỗi thành các đoạn ngắn (patch), mỗi đoạn là một "token". Mỗi chuỗi được chuẩn hóa riêng theo mức gần đây của nó (RevIN). Lưu ý: PatchTST chỉ được tinh chỉnh với ngân sách nhỏ (5 lần thử, tối đa 30 epoch).
+
+| Tham số | Nghĩa |
+|---|---|
+| patch | mỗi đoạn dài bao nhiêu bước |
+| heads | số "góc nhìn" attention song song |
+| lr | tốc độ học |
+| dropout | tỉ lệ tắt ngẫu nhiên nơ-ron để chống học vẹt |
+
+Cố định: d_model 16, d_ff 128, 3 lớp, stride = patch, bật RevIN.
+
+Giá trị được chọn:
+
+| Dataset | patch | heads | lr | dropout | lc |
+|---|---|---|---|---|---|
+| Device | 16 | 8 | 1e-3 | 0 | 52 |
+| Pythonlib | 16 | 8 | 1e-3 | 0 | 52 |
+| VoD | 16 | 8 | 1e-3 | 0 | 52 |
+| Chatapp | 16 | 8 | 1e-3 | 0 | 52 |
+| Language | 4 | 4 | 1e-3 | 0.1 | 104 |
+| Covid-19 | 4 | 16 | 1e-3 | 0.3 | 56 |
 
 ### Autoformer
 

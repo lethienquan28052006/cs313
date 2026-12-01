@@ -21,9 +21,9 @@ BLN = {"dismo": "DISMO", "patchtst": "PatchTST", "autoformer": "Autoformer", "au
        "last": "LaST", "cost": "CoST", "deepar": "DeepAR"}
 # where each column's outputs live (autoformer_small = first run with d_model 64, kept for comparison)
 OUTDIR = {"autoformer_small": os.path.join("bench_out_v1", "autoformer_dmodel64")}
-SKIP = {"cost", "patchtst"}   # excluded by the team (2026-11-29): paper values only
-# patchtst ran, but only under a reduced tuning budget (5 trials, <=30 epochs), so it is left out of the comparison
-SKIP_LABEL = {"PatchTST": "excluded"}
+SKIP = {"cost"}   # dropped by the team (2026-11-29): paper values only
+# PatchTST is shown again (2026-12-01); it was tuned with a reduced budget (5 trials, <=30 epochs, patience 5)
+SKIP_LABEL = {}
 
 
 def running(m, ds):
@@ -64,9 +64,8 @@ def main():
     out = ["# Table 3 reproduction (MAE / RMSE, ×10⁻², lower is better)", "",
            "Bold = best MAE in the row among our runs. `not run (paper MAE x)` = we did not run it; "
            "the paper's MAE is shown for reference and is not part of the bold ranking. "
-           "`excluded (paper MAE x)` = PatchTST ran, but only under a reduced tuning budget "
-           "(5 trials, ≤30 epochs, patience 5 vs 20 / 100 / 10 for the other tuned baselines), so the team left it out "
-           "of the comparison; the paper's MAE is shown instead. "
+           "PatchTST was tuned with a reduced budget "
+           "(5 trials, ≤30 epochs, patience 5 vs 20 / 100 / 10 for Autoformer and DeepAR). "
            "† = raw forecasts diverged; scored after clipping to [0,1] (our post-processing).", "",
            "| Dataset | lf | " + " | ".join(cols) + " |",
            "|---|---|" + "---|" * len(cols)]

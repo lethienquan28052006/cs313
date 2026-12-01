@@ -105,11 +105,11 @@ The trend tensor is then `trend[t, keyword, country] = Σ_i Σ_g  W(key)[keyword
 
 ## 4. Baseline hyperparameters (our Table 3 runs)
 
-Search spaces follow Sec. 5 of the paper. Tuning: Optuna TPE (seed 0), trained before 2015, validated on 2015 (Covid: Jan 2021), early stopping on validation MAE (DeepAR: on its validation loss), Adam, batch 32. **Full budget** (20 trials, ≤ 100 epochs, patience 10): Autoformer, DeepAR. **Reduced budget** (user-approved; 5 trials, ≤ 30 epochs, patience 5): PatchTST, LaST. **PatchTST is excluded from Table 3 because of this reduced budget** (team decision, 2026-11-29); its settings are kept below for the record. CoST was dropped (paper numbers only).
+Search spaces follow Sec. 5 of the paper. Tuning: Optuna TPE (seed 0), trained before 2015, validated on 2015 (Covid: Jan 2021), early stopping on validation MAE (DeepAR: on its validation loss), Adam, batch 32. **Full budget** (20 trials, ≤ 100 epochs, patience 10): Autoformer, DeepAR. **Reduced budget** (user-approved; 5 trials, ≤ 30 epochs, patience 5): PatchTST, LaST. CoST was dropped (paper numbers only).
 
 | Method | Tuned (search space) | Fixed by us | What the tuned knobs do |
 |---|---|---|---|
-| PatchTST (excluded from Table 3) | patch ∈ {2,4,8,16,24}, heads ∈ {4,8,16}, lr ∈ {1e-3,1e-4}, dropout ∈ {0,.1,.2,.3}, lc ∈ {52,104,156} | d_model 16, d_ff 128, 3 layers, stride = patch, RevIN on | patch = how many weeks form one input "token"; heads = parallel attention views; RevIN normalises each series by its own recent level |
+| PatchTST | patch ∈ {2,4,8,16,24}, heads ∈ {4,8,16}, lr ∈ {1e-3,1e-4}, dropout ∈ {0,.1,.2,.3}, lc ∈ {52,104,156} | d_model 16, d_ff 128, 3 layers, stride = patch, RevIN on | patch = how many weeks form one input "token"; heads = parallel attention views; RevIN normalises each series by its own recent level |
 | Autoformer | heads ∈ {2,4,8,16}, enc layers ∈ {1,2,3}, dec layers ∈ {1,2,3}, factor ∈ {1,2,3}, lr ∈ {1e-3,1e-4}, lc ∈ {52,104,156} | **d_model 512, d_ff 2048 (repo default)**; first run used d_model 64, d_ff 128 ("Autoformer (small)"); moving avg 25, dropout 0.05, calendar features | factor = how many top autocorrelation lags are used; layers = depth; d_model = width of every layer (bigger = more capacity, more overfitting on small data) |
 | DeepAR | layers ∈ {2,3,4}, hidden ∈ {32,64,128,256}, lr ∈ {1e-3,5e-3,1e-4}, dropout ∈ {0,.1,.2,.3}, lc ∈ {52,104,156} | GluonTS defaults: Student-t output, mean scaling, lag and calendar features, 50 batches/epoch; 100 sample paths, median = forecast | layers/hidden = depth/width of the LSTM; it learns one model shared by all K·L series and outputs a probability distribution, not one number |
 | LaST | latent ∈ {16,32,64,128}, dropout ∈ {.1,.2,.3}, lr 1e-3, lc 104 | float64 | latent = size of the seasonal/trend latent space. **latent 128 needs ~24 GB RAM per job** |
@@ -118,7 +118,7 @@ Search spaces follow Sec. 5 of the paper. Tuning: Optuna TPE (seed 0), trained b
 
 Chosen values per dataset (from `results/baselines/<method>/<ds>/best_hp.json`):
 
-| Dataset | PatchTST, excluded (patch, heads, dropout, lc) | Autoformer d512 (heads, enc, dec, factor, lr, lc) | DeepAR (layers, hidden, lr, dropout, lc) |
+| Dataset | PatchTST (patch, heads, dropout, lc) | Autoformer d512 (heads, enc, dec, factor, lr, lc) | DeepAR (layers, hidden, lr, dropout, lc) |
 |---|---|---|---|
 | Device | 16, 8, 0, 52 | 8, 2, 2, 3, 1e-3, 52 | 3, 256, 1e-3, 0.1, 104 |
 | Pythonlib | 16, 8, 0, 52 | 8, 3, 2, 3, 1e-4, 52 | 4, 32, 5e-3, 0, 52 |

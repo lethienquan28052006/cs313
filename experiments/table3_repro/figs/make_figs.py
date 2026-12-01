@@ -287,7 +287,7 @@ def fig_table3():
     from parse_results import PAPER
     csv = pd.read_csv(os.path.join(W, "logs", "table3.csv"))
     fig, axs = plt.subplots(2, 3, figsize=(13, 7))
-    order = ["Paper: D-Tracker", "D-Tracker (init=0)", "D-Tracker (init=1)", "DISMO",
+    order = ["Paper: D-Tracker", "D-Tracker (init=0)", "D-Tracker (init=1)", "DISMO", "PatchTST",
              "Autoformer", "Autoformer (small)", "DeepAR", "LaST"]
     for ax, ds in zip(axs.ravel(), DSN):
         h = 14 if ds == "covid" else 26
